@@ -67,7 +67,8 @@
     );
 }
 
-:root {
+:root,
+.light {
     --grid-major: 128px;
     --grid-minor: 32px;
 

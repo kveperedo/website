@@ -1,5 +1,6 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
+import { FileTextIcon } from "lucide-react";
 import { startTransition, useEffect, useOptimistic, useState } from "react";
 import { z } from "zod";
 
@@ -12,6 +13,7 @@ import {
 import { AppContainer } from "@/components/app-container";
 import { AppHeader } from "@/components/app-header";
 import { BreadcrumbItem, BreadcrumbPage, TanstackBreadcrumbLink } from "@/components/ui/breadcrumb";
+import { TanstackLinkButton } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { dateOnlyToDatabaseDate, todayDateOnly } from "@/lib/date-only";
 
@@ -105,7 +107,21 @@ function RouteComponent() {
                 main: "min-h-0 flex-1",
             }}
             header={
-                <AppHeader trailingElement={<CreateApplicationDialog />}>
+                <AppHeader
+                    trailingElement={
+                        <div className="flex items-center gap-2">
+                            <TanstackLinkButton
+                                to="/applications/resume"
+                                variant="outline"
+                                size="sm"
+                            >
+                                <FileTextIcon data-icon="inline-start" />
+                                My resume
+                            </TanstackLinkButton>
+                            <CreateApplicationDialog />
+                        </div>
+                    }
+                >
                     <BreadcrumbItem>
                         <TanstackBreadcrumbLink to="/">Home</TanstackBreadcrumbLink>
                     </BreadcrumbItem>

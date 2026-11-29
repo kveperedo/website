@@ -1,0 +1,1 @@
+export const INITIAL_RESUME_PREVIEW_ZOOM = 0.72;
