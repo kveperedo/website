@@ -43,9 +43,7 @@ const ApplicationTextInput = ({
             name={name}
             render={({ field, fieldState }) => (
                 <Field>
-                    <FieldLabel htmlFor={fieldId} className="text-sm tracking-wide text-foreground">
-                        {label}
-                    </FieldLabel>
+                    <FieldLabel htmlFor={fieldId}>{label}</FieldLabel>
                     <Input
                         id={fieldId}
                         {...field}
@@ -104,9 +102,7 @@ export const NotesTextareaField = ({ isDisabled }: ApplicationFieldProps) => {
             name="notes"
             render={({ field, fieldState }) => (
                 <Field>
-                    <FieldLabel htmlFor={fieldId} className="text-sm tracking-wide text-foreground">
-                        Notes
-                    </FieldLabel>
+                    <FieldLabel htmlFor={fieldId}>Notes</FieldLabel>
                     <Textarea
                         id={fieldId}
                         {...field}
@@ -134,9 +130,7 @@ export const ApplicationStatusField = ({ isDisabled }: ApplicationFieldProps) =>
             name="status"
             render={({ field, fieldState }) => (
                 <Field>
-                    <FieldLabel className="text-sm tracking-wide text-foreground">
-                        Status
-                    </FieldLabel>
+                    <FieldLabel>Status</FieldLabel>
                     <Select
                         selectedKey={field.value}
                         onSelectionChange={(key) => {
@@ -187,9 +181,7 @@ export const ApplicationAppliedAtField = ({ isDisabled }: ApplicationFieldProps)
             name="appliedAt"
             render={({ field, fieldState }) => (
                 <Field>
-                    <FieldLabel className="text-sm tracking-wide text-foreground">
-                        Applied date
-                    </FieldLabel>
+                    <FieldLabel>Applied date</FieldLabel>
                     <DatePicker
                         aria-label="Applied date"
                         isDisabled={isDisabled}
