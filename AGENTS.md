@@ -3,29 +3,29 @@
 ## Commands
 
 - **pnpm** (lockfile is `pnpm-lock.yaml`)
-- `pnpm run dev` — `CLOUDFLARE_PREVIEW_BUILD=true cf dev`; port 3000 and `--host` live in `vite.config.ts` because `cf dev` forwards no extra arguments to Vite. That env var is what makes local dev take the `ctx.isPreview` config branch — without it `E2E_PASSWORD` is undeclared, `isE2EAvailable()` is false, and `/api/e2e` answers 404.
+- `pnpm run dev` — `CLOUDFLARE_PREVIEW_BUILD=true cf dev --port 3000 --host`; `cf dev` forwards its extra arguments to the project's Vite server. That env var is what makes local dev take the `ctx.isPreview` config branch — without it `E2E_PASSWORD` is undeclared, `isE2EAvailable()` is false, and `/api/e2e` answers 404.
 - `pnpm run db:local:up` — starts the local Postgres container and waits for health; run `pnpm run db:deploy` afterwards to apply migrations. `db:local:down` stops it.
 - `pnpm run lint` — type-aware oxlint run: syntax + type-aware rules + TypeScript diagnostics. The only type check; there is no `tsc` step. Needs `.cloudflare/types` (`cf:generate`) and a generated Prisma client (`db:generate`); `pnpm run checks` generates the Worker types first, and pre-commit generates either tree only when it is missing
 - `pnpm run db:generate` → `pnpm run db:deploy` — required before build if schema changed
 - `pnpm run test` — Vitest unit tests
-- `pnpm run build` — `cf build`, writes Build Output to `.cloudflare/output/v0/`
+- `pnpm run build` — `cf build`, writes Build Output to `.cloudflare/output/v1/`
 - `pnpm run deploy` — `cf deploy`, which builds first (production → `kevinperedo.com`)
-- **Preview deploy**: `pnpm run preview:deploy` (= `cf previews deploy`) — creates or updates a Worker Preview named after the current git branch; override by passing the name (`pnpm run preview:deploy pr-123`)
-- **Preview delete**: `pnpm run preview:delete pr-123-website` — `cf` has no `previews delete`, so this is `cf workers delete <worker-name>`, which prompts; pass `--force` to skip the prompt (CI does)
+- **Preview deploy**: `pnpm run preview:deploy` (= `cf previews deploy`) — creates or updates a Worker Preview named after the current git branch; override with `pnpm exec cf previews deploy --preview-name pr-123`
+- **Preview delete**: `pnpm run preview:delete pr-123 --worker website --force` — specify the parent Worker; `--force` skips the prompt
 - `pnpm run preview:vite` — Vite's own preview server, unrelated to Worker Previews
 - `pnpm run cf:generate` — regenerates `.cloudflare/types/index.d.ts` from `cloudflare.config.ts`
 
 ## Previews
 
-- CI uses a single Preview name, `pr-<number>`. The `cleanup-preview` job in `pipeline.yml` is commented out because `cf` has no `previews delete`, so CI does **not** remove Previews on PR close — remove them via the Cloudflare dashboard until `cf previews delete` lands, then re-enable the job. Pushing to `main` deploys production only, and `deploy.outputs.url` is therefore empty on `push`.
+- CI uses a single Preview name, `pr-<number>`. The `cleanup-preview` job in `pipeline.yml` runs `cf previews delete` when a PR closes. Pushing to `main` deploys production only, and `deploy.outputs.url` is therefore empty on `push`.
 - Preview settings live in the `ctx.isPreview` branch of `cloudflare.config.ts` — these are Worker Previews, not environments, so nothing is inherited. Every binding read from `env` must be redeclared there, and `cf migrate` copies the whole Worker block into both branches; `defineWebsiteWorker()` in that file is the shared part.
 - The preview branch deliberately omits `domains` and `triggers`, so a Preview never claims `kevinperedo.com` and never receives `scheduled()` invocations. `cf migrate` puts them in both branches — that is a bug to keep from re-introducing.
 - Secrets (`SESSION_SECRET`, `ADMIN_PASSWORD_HASH`) are declared with `bindings.secret()` in both branches; the values live on the account, not in the config file. Set one with `pnpm exec cf workers secrets update <KEY> --worker website --text <VALUE>`, or upload several at once with `cf deploy --secrets-file <PATH>`. Locally they come from `.env`/`.dev.vars`.
 - `E2E_PASSWORD` is declared only in the `ctx.isPreview` branch. A declared secret must be set on the Worker or the deploy is refused, and E2E never runs against production, so declaring it there only broke `pnpm run deploy`. Bindings that exist in just one branch are typed as optional on `env`, which is why `src/lib/env.ts` strips optionality (`-?`) before filtering.
 - A PR preview is public for as long as the PR is open, and it has `E2E_PASSWORD` on it, so `isE2EAvailable()` is true. `createRateLimitMiddleware()` skips entirely when `env.E2E_PASSWORD` is set — including `loginFn`'s 10-request limit — so rate limits do not run on Previews; production has no `E2E_PASSWORD`, so rate limits apply and the E2E routes 404. Protected endpoints use `authMiddleware`.
-- A local `pnpm run preview:deploy` is not deleted for you, and the Preview carries its own secret values — run `pnpm run preview:delete` when you are done with the branch.
+- A local `pnpm run preview:deploy` is not deleted for you, and the Preview carries its own secret values — run `pnpm run preview:delete` with the Preview name and Worker name when you are done with the branch.
 - `X-Robots-Tag: noindex` is applied by Cloudflare to `workers.dev` Preview URLs only — a Preview served on a custom domain needs Cloudflare Access instead.
-- `cf previews deploy` prints its JSON result after the delegated Vite build log, so do not pipe it into `jq` expecting clean JSON. CI reconstructs the Preview URL as `<preview-name>-website.kevinperedo.workers.dev`.
+- `cf previews deploy` writes prompts and progress to stderr, so stdout carries only the command result. CI still derives the Preview URL as `<preview-name>-website.kevinperedo.workers.dev`.
 
 ## Architecture
 
@@ -100,8 +100,9 @@
 ## Gotchas
 
 - Build artifacts (`.output`, `.tanstack`, `.cloudflare`) are all gitignored
-- `cf` (the Cloudflare CLI) replaced Wrangler for build, deploy, and previews. Wrangler is no longer installed and `wrangler.jsonc` is gone — secrets go through `cf workers secrets update <KEY> --worker website --text <VALUE>` and live logs through `cf o11y telemetry live-tail`
-- `cloudflare.config.ts` must stay loadable by Node (Node >= 22.18, `"type": "module"` already set). It is imported by every `cf` command, including plain API commands
+- `cf` (the Cloudflare CLI) replaced Wrangler for build, deploy, and previews. Wrangler is no longer installed and `wrangler.jsonc` is gone — secrets go through `cf workers secrets update <KEY> --worker website --text <VALUE>` and live logs through `cf observability tail --worker website`
+- `cf` and `@cloudflare/vite-plugin` are version-paired: cf ≥ 1.0.0-rc.0 requires plugin ≥ 2.0.0-rc.0 and dropped the internal `cf-vite` executable, so `cf dev`/`cf build` run the project's own Vite
+- `cloudflare.config.ts` must stay loadable by Node (Node >= 22.23, `"type": "module"` already set). It is imported by every `cf` command, including plain API commands
 - Oxlint runs type-aware: `options.typeAware` + `options.typeCheck` in `.oxlintrc.json`, so every run needs `.cloudflare/types` and a generated Prisma client. The semantic backend is `tsrs` (`tsrs-lint`), not `oxlint-tsgolint`; oxlint auto-detects it at 1.92+, and `OXLINT_TSGOLINT_PATH=node_modules/.bin/tsrs-lint` is the manual override. Lint only type-checks files oxlint sends, which is every hand-written `.ts`/`.tsx` — generated code and `src/routeTree.gen.ts` are the only gaps
 - Oxlint ignores `src/routeTree.gen.ts` and `src/generated/**`; oxfmt ignores `src/routeTree.gen.ts` plus `.agents/*`, `.claude/skills/*`, `CLAUDE.md`, and `.cloudflare/*`
 - Skills in `.agents/skills/`; remotely-sourced skills mirrored in `skills-lock.json`
