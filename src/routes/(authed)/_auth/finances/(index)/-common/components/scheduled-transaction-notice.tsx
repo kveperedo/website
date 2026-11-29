@@ -5,8 +5,9 @@ import { useOptimistic, useState, useTransition } from "react";
 
 import { acknowledgeScheduledTransactionNoticesFn } from "@/app/finance/scheduled/scheduled.functions";
 import { Button } from "@/components/ui/button";
-import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardAction, CardHeader, CardTitle } from "@/components/ui/card";
 import { GridList } from "@/components/ui/grid-list";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { formatCurrency } from "@/lib/currency";
 
 import { Route } from "../..";
@@ -72,7 +73,7 @@ export const ScheduledTransactionNotice = () => {
                     </Button>
                 </CardAction>
             </CardHeader>
-            <CardContent className="max-h-[9.5rem] overflow-y-auto p-0">
+            <ScrollArea className="max-h-[9.5rem] overflow-x-hidden">
                 <GridList
                     items={queue}
                     aria-label="Recently added transactions"
@@ -91,7 +92,7 @@ export const ScheduledTransactionNotice = () => {
                         </TransactionListItem>
                     )}
                 </GridList>
-            </CardContent>
+            </ScrollArea>
         </Card>
     );
 };

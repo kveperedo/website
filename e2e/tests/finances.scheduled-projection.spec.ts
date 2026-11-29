@@ -396,7 +396,7 @@ test.describe("scheduled transaction notices", () => {
 
             const content = page
                 .getByTestId("scheduled-transaction-notice")
-                .locator('[data-slot="card-content"]');
+                .locator('[data-slot="scroll-area"]');
             await expect(content).toBeVisible();
 
             const { scrollHeight, clientHeight } = await content.evaluate((element) => ({

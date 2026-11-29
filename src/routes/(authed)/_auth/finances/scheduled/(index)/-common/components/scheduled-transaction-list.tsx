@@ -1,8 +1,9 @@
 import { useRouter } from "@tanstack/react-router";
 
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { GridList } from "@/components/ui/grid-list";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 import { Route } from "../..";
 import { ScheduledTemplateListItem } from "../../../-common/components/scheduled-template-list-item";
@@ -38,7 +39,7 @@ export const ScheduledTransactionList = ({
 
     return (
         <Card variant="flat" className="flex min-h-0 min-w-0 flex-1 flex-col border-0 py-0">
-            <CardContent className="min-h-0 flex-1 overflow-y-auto p-0">
+            <ScrollArea className="min-h-0 flex-1 overflow-x-hidden">
                 {items.length === 0 ? (
                     <div className="py-8">
                         <Empty>
@@ -77,7 +78,7 @@ export const ScheduledTransactionList = ({
                         )}
                     </GridList>
                 )}
-            </CardContent>
+            </ScrollArea>
         </Card>
     );
 };
