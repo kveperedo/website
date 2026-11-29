@@ -79,22 +79,23 @@
 
 ## Key Files
 
-| File                                      | Purpose                                                                    |
-| ----------------------------------------- | -------------------------------------------------------------------------- |
-| `src/app/infra/database/client.server.ts` | Prisma client factory + `withTransaction`                                  |
-| `src/app/auth/`                           | Session logic, server functions, and auth middleware                       |
-| `src/app/finance/`                        | Transactions, analytics, scheduled entries, preferences                    |
-| `src/app/infra/`                          | Database, cache, logging, and rate limiting                                |
-| `src/app/e2e/`                            | E2E fixture seeding and server functions                                   |
-| `src/app/README.md`                       | Backend module naming, layering, and dependency rules                      |
-| `prisma/schema.prisma`                    | Data model: applications, finance prefs, transactions, schedules, memories |
-| `src/styles.css`                          | Tailwind v4 theme, fonts, keyframes, CSS variables                         |
-| `src/components/ui/button.tsx`            | `Button`, `LinkButton` (RAC), `TanstackLinkButton` (typed internal nav)    |
-| `src/components/ui/`                      | shadcn components (button, badge, input, field, etc.)                      |
-| `src/lib/env.ts`                          | `requireEnv()` helper for env vars                                         |
-| `cloudflare.config.ts`                    | Cloudflare Workers config (KV, routes, bindings)                           |
-| `.cloudflare/types/`                      | Auto-generated Worker types (run `pnpm run cf:generate`)                   |
-| `components.json`                         | shadcn registry config                                                     |
+| File                                      | Purpose                                                                  |
+| ----------------------------------------- | ------------------------------------------------------------------------ |
+| `src/app/infra/database/client.server.ts` | Prisma client factory + `withTransaction`                                |
+| `src/app/auth/`                           | Session logic, server functions, and auth middleware                     |
+| `src/app/finance/`                        | Transactions, analytics, scheduled entries, preferences                  |
+| `src/app/infra/`                          | Database, cache, logging, and rate limiting                              |
+| `src/app/e2e/`                            | E2E fixture seeding and server functions                                 |
+| `src/app/README.md`                       | Backend module naming, layering, and dependency rules                    |
+| `src/app/resume/`                         | Resume content schema, defaults, editor read/write, AI merge             |
+| `prisma/schema.prisma`                    | Data model: applications, finance prefs, transactions, schedules, resume |
+| `src/styles.css`                          | Tailwind v4 theme, fonts, keyframes, CSS variables                       |
+| `src/components/ui/button.tsx`            | `Button`, `LinkButton` (RAC), `TanstackLinkButton` (typed internal nav)  |
+| `src/components/ui/`                      | shadcn components (button, badge, input, field, etc.)                    |
+| `src/lib/env.ts`                          | `requireEnv()` helper for env vars                                       |
+| `cloudflare.config.ts`                    | Cloudflare Workers config (KV, routes, bindings)                         |
+| `.cloudflare/types/`                      | Auto-generated Worker types (run `pnpm run cf:generate`)                 |
+| `components.json`                         | shadcn registry config                                                   |
 
 ## Gotchas
 

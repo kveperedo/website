@@ -28,9 +28,7 @@ function DescriptionField<TFieldValues extends FieldValues>({
             name={name}
             render={({ field, fieldState }) => (
                 <Field>
-                    <FieldLabel className="text-sm tracking-wide text-foreground">
-                        Description
-                    </FieldLabel>
+                    <FieldLabel>Description</FieldLabel>
                     <Input data-testid="description-input" {...field} disabled={isDisabled} />
                     {fieldState.error && <FieldError>{fieldState.error.message}</FieldError>}
                 </Field>
@@ -54,9 +52,7 @@ function AmountField<TFieldValues extends FieldValues>({
             name={name}
             render={({ field, fieldState }) => (
                 <Field>
-                    <FieldLabel htmlFor={name} className="text-sm tracking-wide text-foreground">
-                        Amount
-                    </FieldLabel>
+                    <FieldLabel htmlFor={name}>Amount</FieldLabel>
                     <Input
                         id={name}
                         type="number"
@@ -89,7 +85,7 @@ function DateField<TFieldValues extends FieldValues>({
             name={name}
             render={({ field, fieldState }) => (
                 <Field>
-                    <FieldLabel className="text-sm tracking-wide text-foreground">Date</FieldLabel>
+                    <FieldLabel>Date</FieldLabel>
                     <DatePicker
                         aria-label="Date"
                         isDisabled={isDisabled}
@@ -128,7 +124,7 @@ function TypeField<TFieldValues extends FieldValues>({
             name={name}
             render={({ field: typeField, fieldState }) => (
                 <Field>
-                    <FieldLabel className="text-sm tracking-wide text-foreground">Type</FieldLabel>
+                    <FieldLabel>Type</FieldLabel>
                     <RadioGroup
                         value={typeField.value}
                         onChange={typeField.onChange}
@@ -141,12 +137,7 @@ function TypeField<TFieldValues extends FieldValues>({
                                 id={`${name}-expense`}
                                 data-testid="expense-radio-item"
                             ></RadioGroupItem>
-                            <FieldLabel
-                                htmlFor={`${name}-expense`}
-                                className="text-sm tracking-wide text-foreground"
-                            >
-                                Expense
-                            </FieldLabel>
+                            <FieldLabel htmlFor={`${name}-expense`}>Expense</FieldLabel>
                         </div>
                         <div className="flex items-center gap-2">
                             <RadioGroupItem
@@ -154,12 +145,7 @@ function TypeField<TFieldValues extends FieldValues>({
                                 id={`${name}-income`}
                                 data-testid="income-radio-item"
                             />
-                            <FieldLabel
-                                htmlFor={`${name}-income`}
-                                className="text-sm tracking-wide text-foreground"
-                            >
-                                Income
-                            </FieldLabel>
+                            <FieldLabel htmlFor={`${name}-income`}>Income</FieldLabel>
                         </div>
                     </RadioGroup>
                     {fieldState.error && <FieldError>{fieldState.error.message}</FieldError>}
@@ -184,9 +170,7 @@ function CategoryField<TFieldValues extends FieldValues>({
             name={name}
             render={({ field: catField, fieldState }) => (
                 <Field>
-                    <FieldLabel className="text-sm tracking-wide text-foreground">
-                        Category
-                    </FieldLabel>
+                    <FieldLabel>Category</FieldLabel>
                     <ToggleGroup
                         selectedKeys={catField.value ? [catField.value] : []}
                         onSelectionChange={(v) =>

@@ -1,0 +1,175 @@
+@import "@fontsource-variable/inter";
+
+/* Match public/resume.pdf; use physical units so preview and print paginate alike. */
+
+.resume-body {
+    font-family: "Inter Variable", Inter, Arial, Helvetica, sans-serif;
+    font-size: 11pt;
+    font-weight: 400;
+    line-height: 1.39;
+    letter-spacing: 0;
+    word-break: normal;
+    overflow-wrap: normal;
+}
+
+.resume-body a {
+    color: var(--primary);
+    text-decoration: underline;
+    text-underline-offset: 1.5pt;
+}
+
+.resume-measure > [data-kind="summary"] {
+    margin-top: 10pt;
+}
+
+.resume-measure > [data-kind="section"] {
+    margin-top: 21pt;
+}
+
+.resume-measure > [data-kind="job"] {
+    margin-top: 12pt;
+}
+
+.resume-measure > [data-kind="bullet"] {
+    margin-top: 4pt;
+}
+
+.resume-measure > [data-kind="job"] + [data-kind="bullet"] {
+    margin-top: 12pt;
+}
+
+.resume-measure > [data-kind="skill"] {
+    margin-top: 12pt;
+}
+
+.resume-measure > [data-kind="row"] {
+    margin-top: 10pt;
+}
+
+.resume-measure > [data-kind="section"] + [data-kind="skill"],
+.resume-measure > [data-kind="section"] + [data-kind="row"] {
+    margin-top: 12pt;
+}
+
+.resume-bullet::before {
+    content: "●";
+    position: absolute;
+    top: 0;
+    left: 18pt;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11pt;
+    line-height: inherit;
+}
+
+@media screen {
+    .resume-pages a {
+        pointer-events: none;
+    }
+}
+
+@media screen and (width < 80rem) {
+    .resume-panel-group [data-slot="resizable-handle"],
+    .resume-panel-group[data-mobile-view="preview"] > #resume-edit-pane {
+        display: none !important;
+    }
+
+    /* Keep paper measurable for printing directly from mobile Edit. */
+    .resume-panel-group[data-mobile-view="edit"] > #resume-preview-pane {
+        position: absolute;
+        inset: 0;
+        visibility: hidden;
+        pointer-events: none;
+    }
+}
+
+@media print {
+    /* Page margins live inside .resume-page, so the sheet itself is full bleed. */
+    @page {
+        size: letter;
+        margin: 0;
+    }
+
+    html,
+    body {
+        background: #ffffff !important;
+    }
+
+    .print-hide {
+        display: none !important;
+    }
+
+    .resume-pages {
+        display: block;
+        width: auto;
+        zoom: 1 !important;
+    }
+
+    .resume-page {
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .resume-page:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .resume-print-root,
+    .resume-print-root > main {
+        height: auto !important;
+        min-height: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+    }
+
+    .resume-print-container {
+        max-width: none !important;
+        padding: 0 !important;
+        gap: 0 !important;
+    }
+
+    .resume-print-panel {
+        display: block !important;
+        min-height: 0 !important;
+        background: transparent !important;
+        overflow: visible !important;
+    }
+
+    .resume-workspace {
+        border: 0 !important;
+        background: transparent !important;
+        backdrop-filter: none !important;
+    }
+
+    .resume-workspace-body {
+        display: block !important;
+    }
+
+    .resume-preview {
+        height: auto !important;
+        padding: 0 !important;
+        overflow: visible !important;
+    }
+
+    .resume-panel-group {
+        display: block !important;
+        width: auto !important;
+        height: auto !important;
+        overflow: visible !important;
+    }
+
+    .resume-panel-group [data-slot="resizable-panel"] {
+        width: auto !important;
+        height: auto !important;
+        flex: none !important;
+        overflow: visible !important;
+    }
+
+    .resume-panel-group > #resume-edit-pane {
+        display: none !important;
+    }
+
+    .resume-preview .mx-auto {
+        margin: 0 !important;
+    }
+}
