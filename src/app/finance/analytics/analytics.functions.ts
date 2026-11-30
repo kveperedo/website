@@ -1,5 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 
+import { getRequestTime } from "@/app/infra/clock/request-clock.server";
+
 import { authMiddleware } from "../../auth/auth.middleware";
 import { monthQuerySchema } from "../shared/month-query.schema";
 import { getFinanceDashboard, getMonthlySummaryByMonth } from "./analytics.service.server";
@@ -13,4 +15,4 @@ export const getMonthlySummaryByMonthFn = createServerFn()
 
 export const getFinanceDashboardFn = createServerFn()
     .middleware([authMiddleware])
-    .handler(async () => getFinanceDashboard());
+    .handler(async () => getFinanceDashboard(await getRequestTime()));

@@ -58,12 +58,17 @@ describe("getFinanceDashboard", () => {
         ]);
 
         expect(dashboard.history.current).toMatchObject({
+            label: "November 2026",
             income: 1000,
             expenses: 500,
             transactionCount: 2,
         });
         // Partial October (to the 9th) excludes the 20th.
-        expect(dashboard.history.prior[0]).toMatchObject({ expenses: 400, transactionCount: 1 });
+        expect(dashboard.history.prior[0]).toMatchObject({
+            label: "October 2026",
+            expenses: 400,
+            transactionCount: 1,
+        });
         // Full October in monthly net includes the 20th.
         const october = dashboard.monthlyNet.find((entry) => entry.month === "2026-10");
         expect(october).toMatchObject({ expenses: 1399, transactionCount: 2 });

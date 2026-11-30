@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { formatInTimeZone } from "date-fns-tz";
 
 import { getFinanceDashboardFn } from "@/app/finance/analytics/analytics.functions";
 import { getFinancePreferencesFn } from "@/app/finance/preferences/preferences.functions";
@@ -12,7 +11,6 @@ import { getRecentTransactionsFn } from "@/app/finance/transactions/transactions
 import { AppHeader } from "@/components/app-header";
 import { BreadcrumbItem, BreadcrumbPage, TanstackBreadcrumbLink } from "@/components/ui/breadcrumb";
 import { Card } from "@/components/ui/card";
-import { TIME_ZONE } from "@/lib/date-only";
 
 import { FinanceContainer } from "../-common/components/finance-container";
 import { CategoryTrendsCard } from "./-common/components/category-trends-card";
@@ -44,7 +42,7 @@ export const Route = createFileRoute("/(authed)/_auth/finances/(index)/")({
             getScheduledExpensesForCurrentMonthFn(),
             getScheduledTransactionNoticesFn(),
         ]);
-        const monthLabel = formatInTimeZone(new Date(), TIME_ZONE, "MMMM yyyy");
+        const monthLabel = financeDashboard.history.current.label;
         return {
             transactions,
             financeDashboard,

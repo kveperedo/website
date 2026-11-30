@@ -82,10 +82,11 @@ const getPartialMonthRanges = (historyMonths: number, now = new Date()) => {
         isCurrentMonth: boolean;
     }> = [];
 
+    const currentMonthStart = startOfLocalMonth(year, monthIndex + 1);
     ranges.push({
-        monthStart: fromZonedTime(new Date(year, monthIndex, 1), TIME_ZONE),
+        monthStart: currentMonthStart,
         monthEnd: fromZonedTime(new Date(year, monthIndex, day + 1), TIME_ZONE),
-        label: formatInTimeZone(new Date(year, monthIndex, 1), TIME_ZONE, "MMMM yyyy"),
+        label: formatInTimeZone(currentMonthStart, TIME_ZONE, "MMMM yyyy"),
         isCurrentMonth: true,
     });
 
@@ -96,10 +97,11 @@ const getPartialMonthRanges = (historyMonths: number, now = new Date()) => {
         const daysInTargetMonth = getDaysInMonth(target);
         const effectiveDay = Math.min(day, daysInTargetMonth);
 
+        const monthStart = startOfLocalMonth(targetYear, targetMonth + 1);
         ranges.push({
-            monthStart: fromZonedTime(new Date(targetYear, targetMonth, 1), TIME_ZONE),
+            monthStart,
             monthEnd: fromZonedTime(new Date(targetYear, targetMonth, effectiveDay + 1), TIME_ZONE),
-            label: formatInTimeZone(new Date(targetYear, targetMonth, 1), TIME_ZONE, "MMMM yyyy"),
+            label: formatInTimeZone(monthStart, TIME_ZONE, "MMMM yyyy"),
             isCurrentMonth: false,
         });
     }
