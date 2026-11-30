@@ -3,8 +3,9 @@ import { TrendingDownIcon, TrendingUpIcon } from "lucide-react";
 import { useOptimistic, useState, useTransition } from "react";
 
 import { setHideSummaryCardAmountsFn } from "@/app/finance/preferences/preferences.functions";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 
@@ -372,7 +373,7 @@ export const SummaryNetCard = () => {
                     isPending={isPending}
                 />
             </CardHeader>
-            <CardContent className="flex min-h-0 flex-col gap-2 p-3 lg:overflow-y-auto">
+            <ScrollArea className="flex min-h-0 flex-col gap-2 overflow-visible p-3 lg:overflow-y-auto">
                 {isEmpty ? (
                     <Empty>
                         <EmptyHeader>
@@ -388,7 +389,7 @@ export const SummaryNetCard = () => {
                     </>
                 )}
                 <SpendingBreakdown hideAmounts={hideAmounts} />
-            </CardContent>
+            </ScrollArea>
         </Card>
     );
 };

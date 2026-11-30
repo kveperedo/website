@@ -9,6 +9,7 @@ import type { ApplicationStatus } from "@/generated/prisma/enums";
 import { Card } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { GridList, GridListItem } from "@/components/ui/grid-list";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 
 import { CLOSED_APPLICATION_STATUSES, type ClosedFilter, type ClosedSort } from "../constants";
@@ -94,37 +95,39 @@ export const ClosedView = ({ applications, highlightedId, onStatusChange }: Clos
                     )}
                 </div>
             ) : (
-                <GridList
-                    items={filteredApplications}
-                    dependencies={[highlightedId]}
-                    aria-label="Closed applications"
-                    className="flex min-h-0 flex-1 flex-col gap-0 divide-y divide-subtle overflow-y-auto"
-                >
-                    {(application) => (
-                        <GridListItem
-                            id={application.id}
-                            data-application-id={application.id}
-                            data-status={application.status}
-                            textValue={`${application.company}, ${application.position}`}
-                            onAction={() =>
-                                router.navigate({
-                                    to: "/applications/$id",
-                                    params: { id: application.id },
-                                })
-                            }
-                            className={cn(
-                                "relative cursor-pointer px-3 py-3 transition-colors hover:bg-muted/20",
-                                application.id === highlightedId && "bg-primary/10",
-                            )}
-                        >
-                            <ClosedRow
-                                application={application}
-                                highlighted={application.id === highlightedId}
-                                onStatusChange={onStatusChange}
-                            />
-                        </GridListItem>
-                    )}
-                </GridList>
+                <ScrollArea className="min-h-0 flex-1 overflow-x-hidden">
+                    <GridList
+                        items={filteredApplications}
+                        dependencies={[highlightedId]}
+                        aria-label="Closed applications"
+                        className="flex min-h-0 flex-col gap-0 divide-y divide-subtle"
+                    >
+                        {(application) => (
+                            <GridListItem
+                                id={application.id}
+                                data-application-id={application.id}
+                                data-status={application.status}
+                                textValue={`${application.company}, ${application.position}`}
+                                onAction={() =>
+                                    router.navigate({
+                                        to: "/applications/$id",
+                                        params: { id: application.id },
+                                    })
+                                }
+                                className={cn(
+                                    "relative cursor-pointer px-3 py-3 transition-colors hover:bg-muted/20",
+                                    application.id === highlightedId && "bg-primary/10",
+                                )}
+                            >
+                                <ClosedRow
+                                    application={application}
+                                    highlighted={application.id === highlightedId}
+                                    onStatusChange={onStatusChange}
+                                />
+                            </GridListItem>
+                        )}
+                    </GridList>
+                </ScrollArea>
             )}
         </Card>
     );

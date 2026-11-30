@@ -9,8 +9,9 @@ import { getTransactionsByMonthFn } from "@/app/finance/transactions/transaction
 import { AppHeader } from "@/components/app-header";
 import { BreadcrumbItem, BreadcrumbPage, TanstackBreadcrumbLink } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { TransactionCategorySchema } from "@/generated/zod/schemas/enums/TransactionCategory.schema";
 import { TransactionTypeSchema } from "@/generated/zod/schemas/enums/TransactionType.schema";
 import { formatLocal } from "@/lib/date-only";
@@ -213,9 +214,9 @@ function RouteComponent() {
                                 <CardHeader variant="flat" className="shrink-0">
                                     <CardTitle variant="flat">Transactions</CardTitle>
                                 </CardHeader>
-                                <CardContent className="min-h-0 flex-1 overflow-y-auto p-0">
+                                <ScrollArea className="min-h-0 flex-1 overflow-x-hidden">
                                     {renderTransactionsContent()}
-                                </CardContent>
+                                </ScrollArea>
                             </Card>
                             <SummaryCard
                                 expenses={summary.expenses}

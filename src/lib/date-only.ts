@@ -15,6 +15,6 @@ export const databaseDateToDateOnly = (date: Date) => {
     return formatInTimeZone(date, TIME_ZONE, "yyyy-MM-dd");
 };
 
-export const todayDateOnly = () => {
-    return formatInTimeZone(new Date(), TIME_ZONE, "yyyy-MM-dd");
+export const todayDateOnly = (now = new Date()) => {
+    return formatInTimeZone(now, TIME_ZONE, "yyyy-MM-dd");
 };

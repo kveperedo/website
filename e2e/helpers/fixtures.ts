@@ -1,5 +1,4 @@
 import { expect, type Page } from "@playwright/test";
-import { formatInTimeZone } from "date-fns-tz";
 
 type TransactionCategory =
     | "food_drinks"
@@ -50,14 +49,21 @@ async function createFixture(
             description,
             amount: 75,
             ...rest,
-            schedule: schedule && { dayOfMonth: getTodayDayOfMonth(), ...schedule },
+            schedule: schedule && { dayOfMonth: await getTodayDayOfMonth(page), ...schedule },
         },
     });
     expect(response.status(), await response.text()).toBe(200);
     return response.json();
 }
 
-const getTodayDayOfMonth = () => Number(formatInTimeZone(new Date(), "Asia/Manila", "d"));
+const getTodayDayOfMonth = async (page: Page) =>
+    page.evaluate(() =>
+        Number(
+            new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Manila", day: "numeric" }).format(
+                new Date(),
+            ),
+        ),
+    );
 
 export async function createTransactionFixture(
     page: Page,

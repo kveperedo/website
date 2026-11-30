@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import type { TransactionCategory } from "@/generated/prisma/enums";
 
+import { setE2EClock } from "@/app/e2e/e2e-clock.service.server";
 import {
     rejectUnlessE2E,
     resetFinancePreferences,
@@ -11,6 +12,7 @@ import {
     seedTrendsTestData,
 } from "@/app/e2e/e2e.service.server";
 import { setCategoryTrendsVisibleCategories } from "@/app/finance/preferences/preferences.service.server";
+import { getRequestTime } from "@/app/infra/clock/request-clock.server";
 
 const SeedSchema = z.discriminatedUnion("action", [
     z.object({ action: z.literal("reset") }),
@@ -20,6 +22,7 @@ const SeedSchema = z.discriminatedUnion("action", [
     }),
     z.object({ action: z.literal("seed-trends") }),
     z.object({ action: z.literal("reset-preferences") }),
+    z.object({ action: z.literal("set-clock"), instant: z.iso.datetime().nullable() }),
     z.object({ action: z.literal("set-category-trends"), categories: z.array(z.string()) }),
 ]);
 
@@ -40,11 +43,13 @@ export const Route = createFileRoute("/api/e2e/seed")({
                 if (input.action === "reset") {
                     await resetTestData();
                 } else if (input.action === "seed") {
-                    await seedTestData(input.scenario);
+                    await seedTestData(input.scenario, await getRequestTime());
                 } else if (input.action === "seed-trends") {
-                    await seedTrendsTestData();
+                    await seedTrendsTestData(await getRequestTime());
                 } else if (input.action === "reset-preferences") {
                     await resetFinancePreferences();
+                } else if (input.action === "set-clock") {
+                    await setE2EClock(input.instant);
                 } else {
                     await setCategoryTrendsVisibleCategories(
                         input.categories as Array<TransactionCategory>,

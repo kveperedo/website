@@ -82,8 +82,8 @@ export type E2EFixtureInput = {
  * composer's parse and classification or page navigations, so tests whose subject is
  * something else can set up quickly.
  */
-export async function createE2EFixture(input: E2EFixtureInput) {
-    const today = dateOnlyToDatabaseDate(todayDateOnly());
+export async function createE2EFixture(input: E2EFixtureInput, now = new Date()) {
+    const today = dateOnlyToDatabaseDate(todayDateOnly(now));
     const category = input.type === "income" ? null : input.category;
 
     return getDb().$transaction(async (db) => {
@@ -150,20 +150,19 @@ export async function deleteE2EApplications(companies: Array<string>) {
     });
 }
 
-export async function seedTestData(scenario?: NetCardScenario) {
+export async function seedTestData(scenario?: NetCardScenario, now = new Date()) {
     await getDb().$transaction(async (db) => {
         await clearTestData(db);
         if (scenario) {
-            await seedNetCardTestData(db, scenario);
+            await seedNetCardTestData(db, scenario, now);
             return;
         }
 
-        await seedDefaultTestData(db);
+        await seedDefaultTestData(db, now);
     });
 }
 
-async function seedDefaultTestData(db: DbTransactionClient) {
-    const now = new Date();
+async function seedDefaultTestData(db: DbTransactionClient, now: Date) {
     const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
     const monthStart = startOfMonth(now);
     const nextMonthStart = startOfMonth(addMonths(now, 1));
@@ -282,8 +281,8 @@ async function seedDefaultTestData(db: DbTransactionClient) {
     }
 }
 
-async function seedNetCardTestData(db: DbTransactionClient, scenario: NetCardScenario) {
-    const { year, month } = getCurrentYearMonth();
+async function seedNetCardTestData(db: DbTransactionClient, scenario: NetCardScenario, now: Date) {
+    const { year, month } = getCurrentYearMonth(now);
     const currentMonthStart = startOfLocalMonth(year, month);
     const priorMonthStart = startOfLocalMonth(year, month - 1);
     const at = (monthStart: Date, day: number) => addHours(addDays(monthStart, day - 1), 9);
@@ -320,8 +319,8 @@ async function seedNetCardTestData(db: DbTransactionClient, scenario: NetCardSce
     });
 }
 
-export async function seedTrendsTestData() {
-    const { year, month } = getCurrentYearMonth();
+export async function seedTrendsTestData(now = new Date()) {
+    const { year, month } = getCurrentYearMonth(now);
     const at = (monthOffset: number, day: number) =>
         addHours(addDays(startOfLocalMonth(year, month + monthOffset), day - 1), 12);
 
