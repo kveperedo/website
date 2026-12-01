@@ -1,4 +1,4 @@
-import { ChevronDownIcon, ChevronUpIcon } from "lucide-react";
+import { CaretDownIcon, CaretUpIcon } from "@phosphor-icons/react";
 import * as React from "react";
 import {
     DisclosurePanel as AccordionContentPrimitive,
@@ -51,11 +51,11 @@ function AccordionTrigger({
                 {...props}
             >
                 {children}
-                <ChevronDownIcon
+                <CaretDownIcon
                     data-slot="accordion-trigger-icon"
                     className="pointer-events-none shrink-0 group-aria-expanded/accordion-trigger:hidden"
                 />
-                <ChevronUpIcon
+                <CaretUpIcon
                     data-slot="accordion-trigger-icon"
                     className="pointer-events-none hidden shrink-0 group-aria-expanded/accordion-trigger:inline"
                 />

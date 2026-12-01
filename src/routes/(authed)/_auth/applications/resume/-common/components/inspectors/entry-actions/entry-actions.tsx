@@ -1,4 +1,4 @@
-import { Trash2Icon } from "lucide-react";
+import { TrashIcon } from "@phosphor-icons/react";
 
 import {
     AlertDialog,
@@ -32,7 +32,7 @@ export const EntryActions = ({
             className="shrink-0"
             onPress={skipDeleteConfirmation ? onDelete : undefined}
         >
-            <Trash2Icon />
+            <TrashIcon />
         </Button>
     );
 

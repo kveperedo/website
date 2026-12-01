@@ -1,4 +1,4 @@
-import { ChevronDownIcon } from "lucide-react";
+import { CaretDownIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { Button } from "react-aria-components";
 
@@ -195,7 +195,7 @@ export const Timeline = ({
                                 className="flex w-full cursor-pointer items-center justify-center gap-1 px-6 py-3 text-sm font-medium text-muted-foreground transition-all hover:text-foreground"
                             >
                                 {isOpen ? "Show less" : "Show more"}
-                                <ChevronDownIcon
+                                <CaretDownIcon
                                     className={cn(
                                         "size-4 transition-transform",
                                         isOpen && "rotate-180",

@@ -1,5 +1,5 @@
+import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { SearchIcon } from "lucide-react";
 import { useRef, useState } from "react";
 import { z } from "zod";
 
@@ -189,7 +189,7 @@ function RouteComponent() {
                                         onPress={() => setIsSearchOpen(true)}
                                         aria-label="Search transactions"
                                     >
-                                        <SearchIcon />
+                                        <MagnifyingGlassIcon />
                                     </Button>
                                 )}
                             </div>

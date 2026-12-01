@@ -1,4 +1,4 @@
-import { PlusIcon } from "lucide-react";
+import { PlusIcon } from "@phosphor-icons/react";
 import { Button, ListBox, ListBoxItem } from "react-aria-components";
 import { useFormContext, useWatch } from "react-hook-form";
 

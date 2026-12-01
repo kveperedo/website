@@ -1,4 +1,4 @@
-import { PlusIcon } from "lucide-react";
+import { PlusIcon } from "@phosphor-icons/react";
 import { useController, useFormContext } from "react-hook-form";
 
 import type { ResumeContent, ResumeProfileLink } from "@/app/resume/resume.schema";

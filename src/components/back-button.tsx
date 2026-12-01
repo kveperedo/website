@@ -1,7 +1,7 @@
 import type { LinkProps } from "@tanstack/react-router";
 
+import { ArrowLeftIcon } from "@phosphor-icons/react";
 import { useCanGoBack, useRouter } from "@tanstack/react-router";
-import { ArrowLeftIcon } from "lucide-react";
 
 import { Button, TanstackLinkButton } from "@/components/ui/button";
 import { cn } from "@/lib/utils";

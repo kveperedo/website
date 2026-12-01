@@ -6,7 +6,7 @@ import {
     GraduationCapIcon,
     UserIcon,
     WrenchIcon,
-} from "lucide-react";
+} from "@phosphor-icons/react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -19,11 +19,11 @@ import { ResumeInspector } from "../resume-inspector/resume-inspector";
 
 const SECTION_ICONS: Record<ResumeSectionKey, typeof UserIcon> = {
     profile: UserIcon,
-    summary: AlignLeftIcon,
+    summary: TextAlignLeftIcon,
     experience: BriefcaseIcon,
     skills: WrenchIcon,
     education: GraduationCapIcon,
-    certifications: AwardIcon,
+    certifications: MedalIcon,
     projects: FolderIcon,
 };
 

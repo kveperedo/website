@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRightIcon } from "@phosphor-icons/react";
 
 import { TanstackLinkButton } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
@@ -28,7 +28,7 @@ export const RecentTransactionsCard = () => {
                         size="icon-sm"
                         aria-label="View all transactions"
                     >
-                        <ArrowUpRight />
+                        <ArrowUpRightIcon />
                     </TanstackLinkButton>
                 </CardHeader>
             )}

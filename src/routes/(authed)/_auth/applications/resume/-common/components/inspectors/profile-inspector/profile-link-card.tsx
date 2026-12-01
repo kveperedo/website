@@ -1,4 +1,4 @@
-import { Trash2Icon } from "lucide-react";
+import { TrashIcon } from "@phosphor-icons/react";
 import { useId } from "react";
 import { useFormContext } from "react-hook-form";
 
@@ -50,7 +50,7 @@ export const ProfileLinkCard = ({
             aria-label={`Remove link ${index + 1}`}
             onPress={isEmpty ? onDelete : undefined}
         >
-            <Trash2Icon className="size-3.5" />
+            <TrashIcon className="size-3.5" />
         </Button>
     );
 

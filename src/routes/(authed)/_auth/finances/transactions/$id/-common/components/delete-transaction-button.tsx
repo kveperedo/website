@@ -1,6 +1,6 @@
+import { TrashIcon } from "@phosphor-icons/react";
 import { useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Trash2Icon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -50,7 +50,7 @@ export const DeleteTransactionButton = () => {
                 aria-label="Delete Transaction"
                 isDisabled={isDeleting}
             >
-                <Trash2Icon data-icon="inline-start" />
+                <TrashIcon data-icon="inline-start" />
                 Delete
             </Button>
             <AlertDialog>

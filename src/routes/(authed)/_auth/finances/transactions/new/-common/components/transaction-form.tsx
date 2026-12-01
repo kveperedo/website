@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ChevronLeftIcon, ChevronRightIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { CaretLeftIcon, CaretRightIcon, PlusIcon, TrashIcon } from "@phosphor-icons/react";
 import { useEffect, useState, type ReactNode } from "react";
 import { FormProvider, useFieldArray, useForm } from "react-hook-form";
 
@@ -147,7 +147,7 @@ function TransactionForm({ onSubmit, onCountChange, isSaving, actions }: Transac
                                                         setActiveTransaction(activeIndex - 1)
                                                     }
                                                 >
-                                                    <ChevronLeftIcon />
+                                                    <CaretLeftIcon />
                                                 </Button>
                                                 <Button
                                                     type="button"
@@ -159,7 +159,7 @@ function TransactionForm({ onSubmit, onCountChange, isSaving, actions }: Transac
                                                         setActiveTransaction(activeIndex + 1)
                                                     }
                                                 >
-                                                    <ChevronRightIcon />
+                                                    <CaretRightIcon />
                                                 </Button>
                                             </div>
                                             <CardTitle variant="flat" className="shrink-0">
@@ -174,7 +174,7 @@ function TransactionForm({ onSubmit, onCountChange, isSaving, actions }: Transac
                                                 aria-label={`Delete transaction ${activeIndex + 1}`}
                                                 onPress={() => handleRemove(activeIndex)}
                                             >
-                                                <Trash2Icon data-icon="inline-start" />
+                                                <TrashIcon data-icon="inline-start" />
                                                 Delete
                                             </Button>
                                         </div>

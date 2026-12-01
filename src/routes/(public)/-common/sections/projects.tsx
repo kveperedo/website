@@ -1,4 +1,4 @@
-import { ExternalLink } from "lucide-react";
+import { ArrowSquareOutIcon } from "@phosphor-icons/react";
 
 import { Badge } from "@/components/ui/badge";
 import { LinkButton } from "@/components/ui/button";
@@ -90,7 +90,7 @@ export const ProjectsSection = () => {
                                         target="_blank"
                                         rel="noreferrer"
                                     >
-                                        <ExternalLink className="size-4" />
+                                        <ArrowSquareOutIcon className="size-4" />
                                     </LinkButton>
                                 )}
                             </div>

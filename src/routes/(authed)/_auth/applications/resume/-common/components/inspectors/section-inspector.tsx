@@ -1,4 +1,4 @@
-import { ChevronRightIcon, GripVerticalIcon, PlusIcon } from "lucide-react";
+import { CaretRightIcon, DotsSixVerticalIcon, PlusIcon } from "@phosphor-icons/react";
 import { DropIndicator, useDragAndDrop } from "react-aria-components";
 import { useFieldArray, useFormContext } from "react-hook-form";
 
@@ -123,7 +123,7 @@ export const SectionInspector = ({ section, onSelect, title }: SectionInspectorP
                         className="flex cursor-pointer items-center gap-2 border border-border px-2 py-2 transition-colors hover:bg-muted/30 data-dragging:opacity-50"
                     >
                         <Button slot="drag" variant="ghost" size="icon-sm" className="shrink-0">
-                            <GripVerticalIcon />
+                            <DotsSixVerticalIcon />
                         </Button>
                         <div className="min-w-0 flex-1">
                             <div className="truncate text-sm text-foreground">{entry.title}</div>
@@ -133,7 +133,7 @@ export const SectionInspector = ({ section, onSelect, title }: SectionInspectorP
                                 </div>
                             )}
                         </div>
-                        <ChevronRightIcon
+                        <CaretRightIcon
                             aria-hidden="true"
                             className="size-4 shrink-0 text-muted-foreground"
                         />

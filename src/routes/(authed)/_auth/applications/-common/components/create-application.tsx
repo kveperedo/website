@@ -1,8 +1,8 @@
 "use client";
 
+import { PlusIcon } from "@phosphor-icons/react";
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 
 import type { ApplicationFields } from "@/app/applications/applications.schema";

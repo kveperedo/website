@@ -1,5 +1,5 @@
+import { CheckIcon, CaretRightIcon } from "@phosphor-icons/react";
 import { cva } from "class-variance-authority";
-import { CheckIcon, ChevronRightIcon } from "lucide-react";
 import * as React from "react";
 import {
     composeRenderProps,
@@ -163,7 +163,7 @@ function DropdownMenuSubTrigger({
             {composeRenderProps(children, (children) => (
                 <>
                     {children}
-                    <ChevronRightIcon className="ml-auto" />
+                    <CaretRightIcon className="ml-auto" />
                 </>
             ))}
         </MenuItemPrimitive>

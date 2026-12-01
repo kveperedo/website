@@ -1,5 +1,5 @@
+import { MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
 import { useRouter } from "@tanstack/react-router";
-import { SearchIcon, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useDebouncedCallback } from "use-debounce";
 
@@ -53,7 +53,7 @@ export function TransactionSearch({
 
     return (
         <div className="relative">
-            <SearchIcon
+            <MagnifyingGlassIcon
                 aria-hidden
                 className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
             />
@@ -106,7 +106,7 @@ export function TransactionSearch({
                     className="absolute inset-y-0 right-1 my-auto text-muted-foreground"
                     aria-label="Clear search"
                 >
-                    <X className="size-4" />
+                    <XIcon className="size-4" />
                 </Button>
             )}
         </div>

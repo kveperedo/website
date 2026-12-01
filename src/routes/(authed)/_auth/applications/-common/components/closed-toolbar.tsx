@@ -1,6 +1,6 @@
 "use client";
 
-import { SearchIcon, XIcon } from "lucide-react";
+import { MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
 
 import {
     InputGroup,
@@ -30,7 +30,7 @@ export const ClosedToolbar = ({ query, onQueryChange, sort, onSortChange }: Clos
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
             <InputGroup className="h-7 w-full sm:w-64">
                 <InputGroupAddon>
-                    <SearchIcon />
+                    <MagnifyingGlassIcon />
                 </InputGroupAddon>
                 <InputGroupInput
                     value={query}

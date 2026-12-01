@@ -1,6 +1,6 @@
+import { CalendarCheckIcon } from "@phosphor-icons/react";
 import { useRouter } from "@tanstack/react-router";
 import { format } from "date-fns";
-import { CalendarClock } from "lucide-react";
 
 import type { TransactionCategory, TransactionType } from "@/generated/prisma/enums";
 import type { TransactionInputType } from "@/generated/zod/schemas/variants/input/Transaction.input";
@@ -72,7 +72,7 @@ export const TransactionList = ({
                                 aria-label="Scheduled transaction"
                                 title="Scheduled transaction"
                             >
-                                <CalendarClock
+                                <CalendarCheckIcon
                                     aria-hidden
                                     className="size-3 text-muted-foreground"
                                 />

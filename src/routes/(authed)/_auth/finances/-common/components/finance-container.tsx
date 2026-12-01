@@ -1,16 +1,16 @@
 "use client";
 
+import { CalendarCheckIcon, SquaresFourIcon, PlusIcon, ReceiptIcon } from "@phosphor-icons/react";
 import { useRouterState } from "@tanstack/react-router";
-import { CalendarClockIcon, LayoutDashboardIcon, PlusIcon, ReceiptTextIcon } from "lucide-react";
 
 import { AppContainer, type AppContainerProps } from "@/components/app-container";
 import { TanstackLinkButton } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const ROUTE_DETAILS = {
-    "/finances": { icon: LayoutDashboardIcon, label: "Dashboard" },
-    "/finances/transactions": { icon: ReceiptTextIcon, label: "Transactions" },
-    "/finances/scheduled": { icon: CalendarClockIcon, label: "Scheduled" },
+    "/finances": { icon: SquaresFourIcon, label: "Dashboard" },
+    "/finances/transactions": { icon: ReceiptIcon, label: "Transactions" },
+    "/finances/scheduled": { icon: CalendarCheckIcon, label: "Scheduled" },
 } as const;
 
 export type FinanceContainerProps = AppContainerProps;

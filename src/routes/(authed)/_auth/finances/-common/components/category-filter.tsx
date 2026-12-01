@@ -1,4 +1,4 @@
-import { ChevronDownIcon } from "lucide-react";
+import { CaretDownIcon } from "@phosphor-icons/react";
 import { useMemo } from "react";
 
 import type { TransactionCategory } from "@/generated/prisma/enums";
@@ -38,7 +38,7 @@ export function CategoryFilter({
         <DropdownMenuTrigger>
             <Button variant="outline" size="sm" className="gap-1.5" isDisabled={isDisabled}>
                 <span>{label}</span>
-                <ChevronDownIcon data-icon="inline-end" />
+                <CaretDownIcon data-icon="inline-end" />
             </Button>
             <DropdownMenu className="w-48" placement="bottom end">
                 <DropdownMenuGroup aria-label="Category filter actions">
