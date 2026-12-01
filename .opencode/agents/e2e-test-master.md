@@ -134,10 +134,8 @@ violations with file:line and a concrete fix:
 **Locators & assertions**
 
 - Prefer accessible locators: `getByRole`, `getByLabel`, `getByPlaceholder`,
-  `getByTestId`, `getByText` over CSS selectors. Flag brittle `page.locator("div.relative")`
-  and similar unless role/label is impossible (note: existing code uses
-  `div.relative` for the parse button — allow with a comment, but prefer the
-  `parse-transaction` test id when available).
+  `getByTestId`, `getByText` over CSS selectors. Flag brittle selectors such as
+  `page.locator("div.relative")` unless role/label is impossible.
 - Assert on user-visible outcomes (`toBeVisible`, `toHaveURL`, `toHaveTitle`,
   `toHaveValue`, `toHaveAttribute`) rather than internals.
 - Wait on real conditions (`waitForURL`, `waitForSelector("html[data-hydrated]")`)
