@@ -3,6 +3,7 @@ import { useBlocker, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { useForm, useFormState } from "react-hook-form";
+import { toast } from "sonner";
 
 import type { ResumeContent } from "@/app/resume/resume.schema";
 
@@ -40,14 +41,13 @@ export const useResumeDraft = ({ resume, onReset, onInvalid }: ResumeDraftOption
     const saveDraft = form.handleSubmit(
         async (content) => {
             setIsSaving(true);
-
             try {
                 const saved = await saveResume({ data: { content } });
                 form.reset(saved);
                 onReset();
                 await router.invalidate();
             } catch {
-                // TODO: Integrate snackbar for save errors.
+                toast.error("Could not save your resume. Please try again.");
             } finally {
                 setIsSaving(false);
             }

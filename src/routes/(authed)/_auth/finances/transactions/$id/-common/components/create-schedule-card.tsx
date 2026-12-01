@@ -3,6 +3,7 @@ import { useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
+import { toast } from "sonner";
 
 import { createScheduledTransactionTemplateFn } from "@/app/finance/scheduled/scheduled.functions";
 import {
@@ -78,10 +79,10 @@ export const CreateScheduleCard = ({ isDisabled, transactedAt }: CreateScheduleC
                     },
                 },
             });
-            await router.invalidate();
             setIsOpen(false);
+            await router.invalidate();
         } catch {
-            // TODO: Add snackbar for error
+            toast.error("Could not create the schedule. Please try again.");
         } finally {
             setIsCreating(false);
         }

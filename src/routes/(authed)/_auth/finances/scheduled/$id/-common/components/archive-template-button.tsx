@@ -2,6 +2,7 @@ import { useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { ArchiveIcon } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 
 import { archiveScheduledTransactionTemplateFn } from "@/app/finance/scheduled/scheduled.functions";
 import {
@@ -33,7 +34,7 @@ export const ArchiveTemplateButton = () => {
             await router.invalidate({ sync: true });
             await router.navigate({ to: "/finances/scheduled" });
         } catch {
-            // TODO: Add snackbar for error
+            toast.error("Could not archive the schedule. Please try again.");
         } finally {
             setIsArchiving(false);
         }

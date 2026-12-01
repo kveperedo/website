@@ -1,6 +1,7 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
+import { toast } from "sonner";
 import { z } from "zod";
 
 import type { FileRouteTypes } from "@/routeTree.gen";
@@ -76,11 +77,11 @@ function RouteComponent() {
                     return transactionInput;
                 }),
             });
-            transactionQueue.clear();
             await router.invalidate({ sync: true });
             await router.navigate({ to: returnTo ?? "/finances" });
+            transactionQueue.clear();
         } catch {
-            // TODO: Add snackbar for error
+            toast.error("Could not save the transactions. Please try again.");
         } finally {
             setIsSaving(false);
         }

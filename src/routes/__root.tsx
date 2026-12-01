@@ -5,6 +5,7 @@ import { useEffect } from "react";
 
 import { Background } from "../components/background";
 import { RouteProgress } from "../components/route-progress";
+import { Toaster } from "../components/ui/sonner";
 import appCss from "../styles.css?url";
 
 export const Route = createRootRoute({
@@ -54,6 +55,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
                 <RouteProgress />
                 <Background />
                 {children}
+                <Toaster />
                 <TanStackDevtools
                     config={{
                         position: "bottom-right",
