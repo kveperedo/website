@@ -40,6 +40,7 @@ function DatePicker({
             </Button>
             <Popover placement="bottom start" className="w-auto p-0">
                 <Calendar
+                    captionLayout="dropdown"
                     value={value ? dateToCalendarDate(value) : undefined}
                     onChange={(date) => {
                         onChange?.(date ? calendarDateToDate(date as CalendarDate) : undefined);

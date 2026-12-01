@@ -13,6 +13,36 @@ import {
 test.describe.configure({ timeout: 60000 });
 
 test.describe("scheduled creation via /scheduled/new", () => {
+    test("navigates by month and year without changing the selected date", async ({ page }) => {
+        await gotoAndWaitForHydration(page, "/finances/scheduled/new");
+
+        const datePicker = page.getByRole("button", { name: "Start date" });
+        const originalDate = await datePicker.innerText();
+        await datePicker.click();
+
+        const calendar = page.getByRole("dialog", { name: "Start date" });
+        const selectors = calendar.locator('[data-slot="select-trigger"]');
+        const targetYear = new Date().getFullYear() - 1;
+
+        await selectors.nth(1).click();
+        await page.getByRole("option", { name: String(targetYear), exact: true }).click();
+        await expect(calendar).toBeVisible();
+        await expect(datePicker).toHaveText(originalDate);
+
+        await selectors.nth(0).click();
+        await page.getByRole("option", { name: /^Jan(uary)?$/ }).click();
+        await expect(calendar).toBeVisible();
+        await expect(datePicker).toHaveText(originalDate);
+
+        await calendar
+            .getByRole("gridcell", {
+                name: format(new Date(targetYear, 0, 15), "EEEE, MMMM d, yyyy"),
+            })
+            .click();
+        await expect(calendar).not.toBeVisible();
+        await expect(datePicker).toContainText(format(new Date(targetYear, 0, 15), "PPP"));
+    });
+
     test("New schedule button navigates to creation page", async ({ page }) => {
         await openNewScheduledPage(page);
         await expect(page).toHaveURL(/\/finances\/scheduled\/new/);
