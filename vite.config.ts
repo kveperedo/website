@@ -9,6 +9,9 @@ import { defineConfig } from "vitest/config";
 const isTest = process.env.VITEST === "true";
 
 const config = defineConfig(({ command }) => ({
+    define: {
+        __LOCAL_DEV_SERVER__: JSON.stringify(command === "serve"),
+    },
     resolve: { tsconfigPaths: true },
     plugins: [
         ...(isTest
