@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { getDaysInMonth } from "date-fns";
-import { formatInTimeZone } from "date-fns-tz";
+import { addMonths, getDaysInMonth } from "date-fns";
+import { formatInTimeZone, fromZonedTime } from "date-fns-tz";
 
 import { formatCurrency } from "../../src/lib/currency";
 import { gotoAndWaitForHydration, waitForHydration } from "../helpers/auth";
@@ -21,6 +21,23 @@ const TIME_ZONE = "Asia/Manila";
 // Each test seeds its own scenario (seeding clears first), so they share the database serially
 // and only restore the default seed once for the projects that run after this one.
 test.describe.configure({ mode: "serial", timeout: 60000 });
+
+test.beforeEach(async ({ page }) => {
+    const month = formatInTimeZone(new Date(), TIME_ZONE, "yyyy-MM");
+    const instant = fromZonedTime(`${month}-15T12:00:00`, TIME_ZONE);
+    const response = await page.request.post("/api/e2e/seed", {
+        data: { action: "set-clock", instant: instant.toISOString() },
+    });
+    expect(response.status()).toBe(204);
+    await page.clock.setFixedTime(instant);
+});
+
+test.afterEach(async ({ page }) => {
+    const response = await page.request.post("/api/e2e/seed", {
+        data: { action: "set-clock", instant: null },
+    });
+    expect(response.status()).toBe(204);
+});
 
 test.afterAll(async ({ browser }) => {
     const context = await browser.newContext();
@@ -49,12 +66,7 @@ async function getManilaToday(page: import("@playwright/test").Page) {
 }
 
 async function getFutureDayOfMonth(page: import("@playwright/test").Page) {
-    const { year, month, day } = await getManilaToday(page);
-    const daysInMonth = getDaysInMonth(new Date(year, month - 1));
-    // Avoid last-day-of-month skip: wrap to 2 so tests always have a future day
-    if (day >= daysInMonth) {
-        return 2;
-    }
+    const { day } = await getManilaToday(page);
     return day + 1;
 }
 
@@ -69,6 +81,91 @@ async function createFutureScheduled(page: import("@playwright/test").Page, desc
 }
 
 test.describe("scheduled expense projection in summary net card", () => {
+    test("restricts the clock to authenticated browser contexts", async ({ page, browser }) => {
+        const baseURL = test.info().project.use.baseURL;
+        const anonymous = await browser.newContext({
+            baseURL,
+            storageState: { cookies: [], origins: [] },
+        });
+        const storageState = await page.context().storageState();
+        storageState.cookies = storageState.cookies.filter(
+            (cookie) => cookie.name !== "e2e-clock-v1",
+        );
+        const otherContext = await browser.newContext({ baseURL, storageState });
+
+        try {
+            const unauthorized = await anonymous.request.post("/api/e2e/seed", {
+                data: { action: "set-clock", instant: new Date().toISOString() },
+            });
+            expect(unauthorized.status()).toBe(401);
+
+            const nextMonth = addMonths(new Date(), 1);
+            const instant = fromZonedTime(
+                `${formatInTimeZone(nextMonth, TIME_ZONE, "yyyy-MM")}-15T12:00:00`,
+                TIME_ZONE,
+            );
+            const response = await page.request.post("/api/e2e/seed", {
+                data: { action: "set-clock", instant: instant.toISOString() },
+            });
+            expect(response.status()).toBe(204);
+            await gotoAndWaitForHydration(page, "/finances");
+            await expect(
+                page.getByRole("heading", {
+                    name: formatInTimeZone(instant, TIME_ZONE, "MMMM yyyy"),
+                }),
+            ).toBeAttached();
+
+            const otherPage = await otherContext.newPage();
+            await gotoAndWaitForHydration(otherPage, "/finances");
+            await expect(
+                otherPage.getByRole("heading", {
+                    name: formatInTimeZone(new Date(), TIME_ZONE, "MMMM yyyy"),
+                }),
+            ).toBeAttached();
+        } finally {
+            await anonymous.close();
+            await otherContext.close();
+        }
+    });
+
+    test("excludes next month's scheduled expense on the last day", async ({ page }) => {
+        const month = formatInTimeZone(new Date(), TIME_ZONE, "yyyy-MM");
+        const [year, monthNumber] = month.split("-").map(Number);
+        const lastDay = getDaysInMonth(new Date(year!, monthNumber! - 1));
+        const start = fromZonedTime(`${month}-01T12:00:00`, TIME_ZONE);
+        const instant = fromZonedTime(`${month}-${lastDay}T12:00:00`, TIME_ZONE);
+        const description = `Month-end E2E ${Date.now()}`;
+
+        try {
+            const startResponse = await page.request.post("/api/e2e/seed", {
+                data: { action: "set-clock", instant: start.toISOString() },
+            });
+            expect(startResponse.status()).toBe(204);
+            await page.clock.setFixedTime(start);
+            await seedNetCardScenario(page, "on-pace");
+            await createScheduledTransactionFixture(page, description, {
+                schedule: { dayOfMonth: 2 },
+            });
+            await gotoAndWaitForHydration(page, "/finances");
+            await expect(page.getByTestId("expense-progress-projected")).toBeVisible();
+
+            const endResponse = await page.request.post("/api/e2e/seed", {
+                data: { action: "set-clock", instant: instant.toISOString() },
+            });
+            expect(endResponse.status()).toBe(204);
+            await page.clock.setFixedTime(instant);
+            await gotoAndWaitForHydration(page, "/finances");
+            await expect(page.getByTestId("expense-progress-single")).toBeVisible();
+            await expect(page.getByTestId("expense-progress-projected")).toHaveCount(0);
+            const nextMonth = formatInTimeZone(addMonths(instant, 1), TIME_ZONE, "MMMM");
+            await expect(
+                page.getByRole("grid", { name: nextMonth }).getByText(description),
+            ).toBeVisible();
+        } finally {
+            await deleteFixtures(page, description);
+        }
+    });
+
     test("shows single-segment progress when no scheduled expenses exist", async ({ page }) => {
         await seedNetCardScenario(page, "on-pace");
         await gotoAndWaitForHydration(page, "/finances");
@@ -396,7 +493,7 @@ test.describe("scheduled transaction notices", () => {
 
             const content = page
                 .getByTestId("scheduled-transaction-notice")
-                .locator('[data-slot="card-content"]');
+                .locator('[data-slot="scroll-area"]');
             await expect(content).toBeVisible();
 
             const { scrollHeight, clientHeight } = await content.evaluate((element) => ({

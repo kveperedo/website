@@ -31,8 +31,8 @@ const RECENT_TRANSACTIONS_LIMIT = 10;
 /** Stays under the 30s Workers allow `waitUntil` work to run after the response. */
 const MEMORY_UPDATE_TIMEOUT_MS = 20_000;
 
-export const getRecentTransactions = async () => {
-    const { monthStart, monthEnd } = getCurrentMonthRange();
+export const getRecentTransactions = async (now = new Date()) => {
+    const { monthStart, monthEnd } = getCurrentMonthRange(now);
 
     return await findRecentTransactions({
         monthStart,

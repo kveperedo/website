@@ -3,6 +3,7 @@ import { Button, ListBox, ListBoxItem } from "react-aria-components";
 import { useFormContext, useWatch } from "react-hook-form";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 
 import type { TransactionFormData } from "../../../../-common/transaction-form-schema";
@@ -57,27 +58,33 @@ export const TransactionOverview = ({
                 <CardTitle variant="flat">All transactions</CardTitle>
             </CardHeader>
             <CardContent className="flex min-h-0 flex-1 flex-col p-0">
-                <ListBox
-                    aria-label="All transactions"
-                    selectionMode="single"
-                    disallowEmptySelection
-                    selectedKeys={new Set([fields[activeIndex]?.id ?? ""])}
-                    onSelectionChange={(keys) => {
-                        if (keys === "all") {
-                            return;
-                        }
-                        const [key] = keys;
-                        const selectedIndex = fields.findIndex((field) => field.id === key);
-                        if (selectedIndex !== -1) {
-                            onSelect(selectedIndex);
-                        }
-                    }}
-                    className="min-h-0 flex-1 overflow-y-auto outline-none"
-                >
-                    {fields.map((field, index) => (
-                        <TransactionOverviewItem key={field.id} itemId={field.id} index={index} />
-                    ))}
-                </ListBox>
+                <ScrollArea className="min-h-0 flex-1 overflow-x-hidden">
+                    <ListBox
+                        aria-label="All transactions"
+                        selectionMode="single"
+                        disallowEmptySelection
+                        selectedKeys={new Set([fields[activeIndex]?.id ?? ""])}
+                        onSelectionChange={(keys) => {
+                            if (keys === "all") {
+                                return;
+                            }
+                            const [key] = keys;
+                            const selectedIndex = fields.findIndex((field) => field.id === key);
+                            if (selectedIndex !== -1) {
+                                onSelect(selectedIndex);
+                            }
+                        }}
+                        className="outline-none"
+                    >
+                        {fields.map((field, index) => (
+                            <TransactionOverviewItem
+                                key={field.id}
+                                itemId={field.id}
+                                index={index}
+                            />
+                        ))}
+                    </ListBox>
+                </ScrollArea>
                 <Button
                     onPress={onAdd}
                     className="flex w-full shrink-0 items-center gap-2 border-t border-subtle p-3 text-left text-xs text-muted-foreground hover:bg-muted/50 hover:text-foreground"

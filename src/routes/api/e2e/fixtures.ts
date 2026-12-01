@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 
 import { createE2EFixture, deleteE2EFixtures, rejectUnlessE2E } from "@/app/e2e/e2e.service.server";
+import { getRequestTime } from "@/app/infra/clock/request-clock.server";
 import {
     ScheduledTransactionStatus,
     TransactionCategory,
@@ -51,7 +52,7 @@ export const Route = createFileRoute("/api/e2e/fixtures")({
                 if (!parsed.success) {
                     return Response.json({ error: z.prettifyError(parsed.error) }, { status: 400 });
                 }
-                return Response.json(await createE2EFixture(parsed.data));
+                return Response.json(await createE2EFixture(parsed.data, await getRequestTime()));
             },
             DELETE: async ({ request }) => {
                 const rejection = await rejectUnlessE2E();
