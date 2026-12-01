@@ -8,8 +8,6 @@ type ScheduleEnd =
     | { endType: "count"; maxOccurrences: number }
     | { endType: "date"; endDate: Date };
 
-const PARSE_TEXT = "Test purchase 75";
-
 export const scheduledTemplateRow = (page: Page, description: string) =>
     page
         .getByRole("grid", { name: "Scheduled transactions" })
@@ -22,9 +20,10 @@ export const archivedTemplateRow = (page: Page, description: string) =>
         .getByRole("row")
         .filter({ hasText: description });
 
-export async function openTransactionComposer(page: Page) {
-    await page.getByRole("button", { name: "Add transaction" }).press("Enter");
-    await expect(page.getByPlaceholder("Add transaction...")).toBeVisible();
+export async function openNewTransaction(page: Page) {
+    await page.getByRole("link", { name: "Add transaction" }).press("Enter");
+    await expect(page).toHaveURL(/\/finances\/transactions\/new/);
+    await expect(page.getByTestId("description-input")).toBeVisible();
 }
 
 /**
@@ -40,33 +39,19 @@ function todayInManila() {
     return format(new Date(year, month - 1, day), "MMMM do, yyyy");
 }
 
-async function expectParsedDateToBeToday(page: Page) {
+async function expectTransactionDateToBeToday(page: Page) {
     await expect(page.getByRole("button", { name: "Date" })).toContainText(todayInManila());
-}
-
-export async function queueTransactionEntry(page: Page, text: string) {
-    const input = page.getByPlaceholder("Add transaction...");
-    await input.fill(text);
-    await input.press("Enter");
-    await expect(page.getByText(/entr(y|ies) queued/)).toBeVisible();
-    await expect(page.getByTestId("parse-transaction")).toBeEnabled();
 }
 
 export async function createTransaction(
     page: Page,
-    text: string,
-    description = text,
+    description: string,
+    amount = 75,
 ): Promise<string> {
-    await openTransactionComposer(page);
-    const input = page.getByPlaceholder("Add transaction...");
-    await input.fill(text);
-    // Single-entry flow: typing enables save immediately, no Enter needed.
-    await expect(page.getByTestId("parse-transaction")).toBeEnabled();
-    await page.getByTestId("parse-transaction").click();
-
-    await page.waitForURL(/\/finances\/transactions\/new/, { timeout: 30000 });
-    await expectParsedDateToBeToday(page);
+    await openNewTransaction(page);
+    await expectTransactionDateToBeToday(page);
     await page.getByTestId("description-input").fill(description);
+    await page.getByLabel("Amount", { exact: true }).fill(String(amount));
 
     await page.getByRole("button", { name: "Save Transaction" }).click();
     await page.waitForURL(/\/finances\/transactions$/);
@@ -79,13 +64,10 @@ export async function createScheduledTransaction(
     description: string,
     scheduleEnd: ScheduleEnd = { endType: "count", maxOccurrences: 3 },
 ): Promise<string> {
-    await openTransactionComposer(page);
-    await queueTransactionEntry(page, PARSE_TEXT);
-    await page.getByTestId("parse-transaction").click();
-
-    await page.waitForURL(/\/finances\/transactions\/new/, { timeout: 30000 });
-    await expectParsedDateToBeToday(page);
+    await openNewTransaction(page);
+    await expectTransactionDateToBeToday(page);
     await page.getByTestId("description-input").fill(description);
+    await page.getByLabel("Amount", { exact: true }).fill("75");
     const scheduleCheckbox = page.getByRole("checkbox", { name: "Schedule transaction" });
     await page.getByText("Schedule transaction", { exact: true }).click();
     await expect(scheduleCheckbox).toBeChecked();

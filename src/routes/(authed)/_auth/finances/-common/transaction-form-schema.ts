@@ -14,6 +14,11 @@ export const scheduleFieldsSchema = z.object({
     maxOccurrences: z.number().optional(),
 });
 
+export const classificationOverridesSchema = z.object({
+    type: z.boolean().optional(),
+    category: z.boolean().optional(),
+});
+
 const ScheduleFormSchema = z.discriminatedUnion("scheduleEnabled", [
     z.object({ scheduleEnabled: z.literal(false) }),
     z.object({
@@ -26,11 +31,10 @@ export const transactionFormSchema = z
     .object({
         transactions: z.array(
             TransactionInputSchema.extend({
-                // New cards start blank, so the form itself has to require the values the parser
-                // would otherwise guarantee.
                 description: transactionDescriptionSchema,
                 amount: positiveTransactionAmountSchema,
                 transactedAt: z.iso.datetime(),
+                classificationOverrides: classificationOverridesSchema.optional(),
             }).and(ScheduleFormSchema),
         ),
     })

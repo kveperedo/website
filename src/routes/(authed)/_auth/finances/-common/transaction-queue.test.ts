@@ -1,12 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { clearQueuedEntries, readQueuedEntries, writeQueuedEntries } from "./transaction-queue";
+import { transactionQueue } from "./transaction-queue";
 
-const STORAGE_KEY = "finance.transaction-queue";
+const STORAGE_KEY = "finance.transaction-drafts.v2";
 
 const createStorage = (): Storage => {
     const values = new Map<string, string>();
-
     return {
         get length() {
             return values.size;
@@ -23,80 +22,71 @@ const createStorage = (): Storage => {
     };
 };
 
-const stubWindow = (localStorage: Storage) => {
-    vi.stubGlobal("window", { localStorage });
+const draft = {
+    description: "Coffee",
+    amount: 0,
+    transactedAt: "2026-12-01T00:00:00.000Z",
+    type: "expense" as const,
+    category: null,
+    scheduleEnabled: true,
+    schedule: { dayOfMonth: 1, endType: "count" as const },
 };
 
 describe("transaction queue storage", () => {
-    afterEach(() => {
-        vi.unstubAllGlobals();
+    afterEach(() => vi.unstubAllGlobals());
+
+    it("round-trips incomplete drafts and multiple transactions", () => {
+        vi.stubGlobal("window", { localStorage: createStorage() });
+        transactionQueue.write([draft, { ...draft, description: "" }]);
+        expect(transactionQueue.read()).toEqual([draft, { ...draft, description: "" }]);
     });
 
-    it("returns an empty queue when there is no window", () => {
-        expect(readQueuedEntries()).toEqual([]);
+    it("retains manual classification overrides across reloads", () => {
+        vi.stubGlobal("window", { localStorage: createStorage() });
+        const manuallyClassifiedDraft = {
+            ...draft,
+            classificationOverrides: { type: true, category: true },
+        };
+
+        transactionQueue.write([manuallyClassifiedDraft]);
+
+        expect(transactionQueue.read()).toEqual([manuallyClassifiedDraft]);
     });
 
-    it("round-trips queued entries", () => {
-        stubWindow(createStorage());
-
-        writeQueuedEntries(["Milk 75", "Bread 40"]);
-
-        expect(readQueuedEntries()).toEqual(["Milk 75", "Bread 40"]);
-    });
-
-    it("removes the key when the queue is emptied", () => {
+    it("clears the queue", () => {
         const storage = createStorage();
-        stubWindow(storage);
-
-        writeQueuedEntries(["Milk 75"]);
-        writeQueuedEntries([]);
-
+        vi.stubGlobal("window", { localStorage: storage });
+        transactionQueue.write([draft]);
+        transactionQueue.clear();
         expect(storage.getItem(STORAGE_KEY)).toBeNull();
+        expect(transactionQueue.read()).toEqual([]);
     });
 
-    it("clears queued entries", () => {
+    it("leaves malformed and older queues untouched", () => {
         const storage = createStorage();
-        stubWindow(storage);
-
-        writeQueuedEntries(["Milk 75"]);
-        clearQueuedEntries();
-
-        expect(storage.getItem(STORAGE_KEY)).toBeNull();
-        expect(readQueuedEntries()).toEqual([]);
+        vi.stubGlobal("window", { localStorage: storage });
+        storage.setItem(STORAGE_KEY, "{invalid");
+        storage.setItem("finance.transaction-queue", JSON.stringify(["coffee 150"]));
+        expect(transactionQueue.read()).toEqual([]);
+        expect(storage.getItem(STORAGE_KEY)).toBe("{invalid");
+        expect(storage.getItem("finance.transaction-queue")).not.toBeNull();
     });
 
-    it("drops a malformed store entirely", () => {
-        const storage = createStorage();
-        stubWindow(storage);
-
-        storage.setItem(STORAGE_KEY, "{not json");
-        expect(readQueuedEntries()).toEqual([]);
-        expect(storage.getItem(STORAGE_KEY)).toBeNull();
-
-        storage.setItem(STORAGE_KEY, JSON.stringify({ entry: "Milk 75" }));
-        expect(readQueuedEntries()).toEqual([]);
-        expect(storage.getItem(STORAGE_KEY)).toBeNull();
+    it("does not overwrite a valid queue with invalid data", () => {
+        vi.stubGlobal("window", { localStorage: createStorage() });
+        transactionQueue.write([draft]);
+        transactionQueue.write([{ ...draft, amount: "invalid" }]);
+        expect(transactionQueue.read()).toEqual([draft]);
     });
 
-    it("drops the whole store when any entry is invalid", () => {
-        const storage = createStorage();
-        stubWindow(storage);
-
-        storage.setItem(STORAGE_KEY, JSON.stringify(["Milk 75", 42, "Bread 40"]));
-
-        expect(readQueuedEntries()).toEqual([]);
-        expect(storage.getItem(STORAGE_KEY)).toBeNull();
-    });
-
-    it("degrades to an empty queue when storage is unavailable", () => {
+    it("handles unavailable storage", () => {
         vi.stubGlobal("window", {
             get localStorage(): Storage {
-                throw new Error("storage blocked");
+                throw new Error("blocked");
             },
         });
-
-        expect(readQueuedEntries()).toEqual([]);
-        expect(() => writeQueuedEntries(["Milk 75"])).not.toThrow();
-        expect(() => clearQueuedEntries()).not.toThrow();
+        expect(transactionQueue.read()).toEqual([]);
+        expect(() => transactionQueue.write([draft])).not.toThrow();
+        expect(() => transactionQueue.clear()).not.toThrow();
     });
 });

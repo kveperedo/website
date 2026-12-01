@@ -13,6 +13,8 @@ Read the relevant code and follow existing patterns before making changes. Keep 
 ## Code conventions
 
 - Use descriptive, domain-specific variable names that make intent clear at the call site. Follow the [React Spectrum API design guidelines](https://github.com/adobe/react-spectrum/blob/main/specs/api/Guidelines.md) for naming and component APIs.
+- Group related statements into logical blocks separated by blank lines. In components and hooks, visually separate distinct concerns such as form context, server calls and mutations, watched values, local state and refs, and effects; keep dependent statements together.
+- Extract complex conditions into descriptively named variables when that clarifies their intent; keep simple conditions inline.
 - Never add unnecessary comments. Explain why, not what; keep comments short and concise, sacrificing grammar for brevity.
 - Prefer `date-fns` over native `Date` APIs for date manipulation and formatting.
 - Do not add `"use client"` directives; this is a TanStack Start application, not Next.js.
@@ -30,6 +32,7 @@ Read the relevant code and follow existing patterns before making changes. Keep 
 - Put route-group assets in `-common/`; never edit the generated route tree.
 - Prefer component composition to deeply nested prop drilling.
 - Keep a component's prop type close to its component definition.
+- Define component props as a separate named type rather than inline in the parameter.
 - Co-locate components with where they are used; move them to a shared location only when used by multiple components.
 - Follow the `frontend-design` skill for styling. Use the existing theme tokens and components.
 - Use `font-mono` for numbers and `font-sans` for other text.

@@ -8,20 +8,29 @@ import { DatePicker } from "@/components/ui/date-picker";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Spinner } from "@/components/ui/spinner";
 import { ToggleGroup } from "@/components/ui/toggle-group";
 
 import { CATEGORIES, CATEGORY_COLORS } from "../constants";
 import { CategoryToggleGroupItem } from "./category-toggle";
 
+type DescriptionFieldProps<TFieldValues extends FieldValues> = {
+    control: Control<TFieldValues>;
+    name: FieldPath<TFieldValues>;
+    isDisabled?: boolean;
+    autoFocus?: boolean;
+    isClassifying?: boolean;
+    onValueChange?: (value: string) => void;
+};
+
 function DescriptionField<TFieldValues extends FieldValues>({
     control,
     name,
     isDisabled,
-}: {
-    control: Control<TFieldValues>;
-    name: FieldPath<TFieldValues>;
-    isDisabled?: boolean;
-}) {
+    autoFocus,
+    isClassifying,
+    onValueChange,
+}: DescriptionFieldProps<TFieldValues>) {
     return (
         <Controller
             control={control}
@@ -29,7 +38,28 @@ function DescriptionField<TFieldValues extends FieldValues>({
             render={({ field, fieldState }) => (
                 <Field>
                     <FieldLabel>Description</FieldLabel>
-                    <Input data-testid="description-input" {...field} disabled={isDisabled} />
+                    <div className="relative">
+                        <Input
+                            data-testid="description-input"
+                            {...field}
+                            disabled={isDisabled}
+                            autoFocus={autoFocus}
+                            className="pr-9"
+                            onChange={(event) => {
+                                field.onChange(event);
+                                onValueChange?.(event.target.value);
+                            }}
+                        />
+                        {isClassifying && (
+                            <Spinner
+                                aria-hidden="true"
+                                className="absolute top-1/2 right-3 -translate-y-1/2 text-muted-foreground"
+                            />
+                        )}
+                        <span role="status" className="sr-only">
+                            {isClassifying ? "Finding a type and category" : ""}
+                        </span>
+                    </div>
                     {fieldState.error && <FieldError>{fieldState.error.message}</FieldError>}
                 </Field>
             )}
@@ -37,15 +67,17 @@ function DescriptionField<TFieldValues extends FieldValues>({
     );
 }
 
+type AmountFieldProps<TFieldValues extends FieldValues> = {
+    control: Control<TFieldValues>;
+    name: FieldPath<TFieldValues>;
+    isDisabled?: boolean;
+};
+
 function AmountField<TFieldValues extends FieldValues>({
     control,
     name,
     isDisabled,
-}: {
-    control: Control<TFieldValues>;
-    name: FieldPath<TFieldValues>;
-    isDisabled?: boolean;
-}) {
+}: AmountFieldProps<TFieldValues>) {
     return (
         <Controller
             control={control}
@@ -70,15 +102,17 @@ function AmountField<TFieldValues extends FieldValues>({
     );
 }
 
+type DateFieldProps<TFieldValues extends FieldValues> = {
+    control: Control<TFieldValues>;
+    name: FieldPath<TFieldValues>;
+    isDisabled?: boolean;
+};
+
 function DateField<TFieldValues extends FieldValues>({
     control,
     name,
     isDisabled,
-}: {
-    control: Control<TFieldValues>;
-    name: FieldPath<TFieldValues>;
-    isDisabled?: boolean;
-}) {
+}: DateFieldProps<TFieldValues>) {
     return (
         <Controller
             control={control}
@@ -109,15 +143,19 @@ function DateField<TFieldValues extends FieldValues>({
     );
 }
 
+type TypeFieldProps<TFieldValues extends FieldValues> = {
+    control: Control<TFieldValues>;
+    name: FieldPath<TFieldValues>;
+    isDisabled?: boolean;
+    onUserChange?: () => void;
+};
+
 function TypeField<TFieldValues extends FieldValues>({
     control,
     name,
     isDisabled,
-}: {
-    control: Control<TFieldValues>;
-    name: FieldPath<TFieldValues>;
-    isDisabled?: boolean;
-}) {
+    onUserChange,
+}: TypeFieldProps<TFieldValues>) {
     return (
         <Controller
             control={control}
@@ -127,7 +165,10 @@ function TypeField<TFieldValues extends FieldValues>({
                     <FieldLabel>Type</FieldLabel>
                     <RadioGroup
                         value={typeField.value}
-                        onChange={typeField.onChange}
+                        onChange={(value) => {
+                            onUserChange?.();
+                            typeField.onChange(value);
+                        }}
                         className="flex h-8 items-center gap-4"
                         isDisabled={isDisabled}
                     >
@@ -155,15 +196,19 @@ function TypeField<TFieldValues extends FieldValues>({
     );
 }
 
+type CategoryFieldProps<TFieldValues extends FieldValues> = {
+    control: Control<TFieldValues>;
+    name: FieldPath<TFieldValues>;
+    isDisabled?: boolean;
+    onUserChange?: () => void;
+};
+
 function CategoryField<TFieldValues extends FieldValues>({
     control,
     name,
     isDisabled,
-}: {
-    control: Control<TFieldValues>;
-    name: FieldPath<TFieldValues>;
-    isDisabled?: boolean;
-}) {
+    onUserChange,
+}: CategoryFieldProps<TFieldValues>) {
     return (
         <Controller
             control={control}
@@ -173,9 +218,10 @@ function CategoryField<TFieldValues extends FieldValues>({
                     <FieldLabel>Category</FieldLabel>
                     <ToggleGroup
                         selectedKeys={catField.value ? [catField.value] : []}
-                        onSelectionChange={(v) =>
-                            catField.onChange(([...v][0] || null) as TransactionCategory)
-                        }
+                        onSelectionChange={(v) => {
+                            onUserChange?.();
+                            catField.onChange(([...v][0] || null) as TransactionCategory);
+                        }}
                         isDisabled={isDisabled}
                         variant="outline"
                         className="flex flex-wrap gap-2"

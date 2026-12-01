@@ -1,4 +1,3 @@
-import { useRef } from "react";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 
 import { Checkbox } from "@/components/ui/checkbox";
@@ -19,18 +18,23 @@ import {
 
 import type { TransactionFormData } from "../../../../-common/transaction-form-schema";
 
+import { useTransactionClassification } from "./use-transaction-classification";
+
 type TransactionEditorProps = {
     index: number;
 };
 
 export const TransactionEditor = ({ index }: TransactionEditorProps) => {
     const { control, getValues, setValue } = useFormContext<TransactionFormData>();
+
+    const { handleDescriptionChange, markFieldManuallyChanged, isClassifying } =
+        useTransactionClassification(index);
+
     const watchType = useWatch({ control, name: `transactions.${index}.type` });
     const watchEndType = useWatch({
         control,
         name: `transactions.${index}.schedule.endType`,
     });
-    const hasInitializedSchedule = useRef(false);
 
     return (
         <FieldGroup className="gap-4">
@@ -39,6 +43,9 @@ export const TransactionEditor = ({ index }: TransactionEditorProps) => {
                     <DescriptionField
                         control={control}
                         name={`transactions.${index}.description`}
+                        autoFocus={!getValues(`transactions.${index}.description`).trim()}
+                        isClassifying={isClassifying}
+                        onValueChange={handleDescriptionChange}
                     />
                 </div>
                 <div className="min-w-0 sm:flex-[4]">
@@ -50,18 +57,27 @@ export const TransactionEditor = ({ index }: TransactionEditorProps) => {
                     <DateField control={control} name={`transactions.${index}.transactedAt`} />
                 </div>
                 <div className="min-w-0 sm:flex-[5]">
-                    <TypeField control={control} name={`transactions.${index}.type`} />
+                    <TypeField
+                        control={control}
+                        name={`transactions.${index}.type`}
+                        onUserChange={() => markFieldManuallyChanged("type")}
+                    />
                 </div>
             </div>
             {watchType === "expense" && (
-                <CategoryField control={control} name={`transactions.${index}.category`} />
+                <CategoryField
+                    control={control}
+                    name={`transactions.${index}.category`}
+                    onUserChange={() => markFieldManuallyChanged("category")}
+                />
             )}
             <Controller
                 control={control}
                 name={`transactions.${index}.scheduleEnabled`}
                 render={({ field }) => {
                     const setScheduleEnabled = (isSelected: boolean) => {
-                        if (isSelected && !hasInitializedSchedule.current) {
+                        const schedule = getValues(`transactions.${index}.schedule`);
+                        if (isSelected && !schedule) {
                             const transactedAt = getValues(`transactions.${index}.transactedAt`);
                             setValue(
                                 `transactions.${index}.schedule`,
@@ -71,7 +87,6 @@ export const TransactionEditor = ({ index }: TransactionEditorProps) => {
                                 },
                                 { shouldDirty: true },
                             );
-                            hasInitializedSchedule.current = true;
                         }
 
                         field.onChange(isSelected);

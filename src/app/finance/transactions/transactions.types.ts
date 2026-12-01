@@ -1,6 +1,6 @@
 import type { TransactionCategory, TransactionType } from "@/generated/prisma/enums";
 
-/** What the frontend parsed locally and hands over for a type and category. */
+/** Transaction details used to suggest a type and category. */
 export type TransactionToClassify = {
     description: string;
     amount: number | null;
