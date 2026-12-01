@@ -3,7 +3,7 @@ import { addMonths, format, getDaysInMonth, subMonths } from "date-fns";
 
 import { formatCurrency } from "../../src/lib/currency";
 import { gotoAndWaitForHydration } from "../helpers/auth";
-import { openTransactionComposer } from "../helpers/transactions";
+import { openNewTransaction } from "../helpers/transactions";
 
 function getTransactionSearch(page: Page) {
     return page.getByLabel(/Search .* transactions/);
@@ -36,35 +36,18 @@ test.describe("dashboard", () => {
         await expect(page.getByText(`Your ${monthLabel} finances so far`)).toBeVisible();
     });
 
-    test("dashboard opens the transaction composer with a disabled parse button when empty", async ({
-        page,
-    }) => {
+    test("dashboard opens the new transaction form", async ({ page }) => {
         await gotoAndWaitForHydration(page, "/finances");
-        await expect(page.getByPlaceholder("Add transaction...")).toHaveCount(0);
-
-        await openTransactionComposer(page);
-
-        const input = page.getByPlaceholder("Add transaction...");
-        await expect(input).toBeVisible();
-        await expect(page.getByText("Press Enter to queue entries, + to save")).toBeVisible();
-
-        const parseButton = page.getByTestId("parse-transaction");
-        await expect(parseButton).toBeDisabled();
+        await openNewTransaction(page);
+        await expect(page.getByTestId("description-input")).toBeVisible();
     });
 
-    test("footer navigation changes sections and closes an unsubmitted composer", async ({
-        page,
-    }) => {
+    test("footer navigation changes sections", async ({ page }) => {
         await gotoAndWaitForHydration(page, "/finances");
-        await openTransactionComposer(page);
-
-        const input = page.getByPlaceholder("Add transaction...");
         const navigation = page.getByRole("navigation", { name: "Finance navigation" });
-        await input.fill("Coffee 120");
         await navigation.getByRole("link", { name: "Transactions", exact: true }).click();
 
         await expect(page).toHaveURL(/\/finances\/transactions$/);
-        await expect(input).toHaveCount(0);
         await expect(
             navigation.getByRole("link", { name: "Transactions", exact: true }),
         ).toHaveAttribute("aria-current", "page");
@@ -321,23 +304,19 @@ test.describe("mobile finance layout", () => {
         await expect(searchButton).toBeFocused();
     });
 
-    test("footer keeps the composer and navigation reachable after scrolling", async ({ page }) => {
+    test("footer keeps navigation reachable after scrolling", async ({ page }) => {
         await gotoAndWaitForHydration(page, "/finances/transactions");
         await page.evaluate(() => window.scrollTo(0, 200));
         await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
 
-        const addTransaction = page.getByRole("button", { name: "Add transaction" });
+        const addTransaction = page.getByRole("link", { name: "Add transaction" });
         await expect(addTransaction).toBeInViewport();
-        await addTransaction.press("Enter");
-        const input = page.getByPlaceholder("Add transaction...");
-        await expect(input).toBeInViewport();
 
         const navigation = page.getByRole("navigation", { name: "Finance navigation" });
         const scheduledLink = navigation.getByRole("link", { name: "Scheduled", exact: true });
         await expect(scheduledLink).toBeInViewport();
         await scheduledLink.click();
         await expect(page).toHaveURL(/\/finances\/scheduled$/);
-        await expect(input).toHaveCount(0);
     });
 
     test("editor footer actions remain reachable after scrolling", async ({ page }) => {

@@ -3,7 +3,8 @@ import { z } from "zod";
 
 import {
     CreateTransactionsInputSchema,
-    ParsedTransactionSchema,
+    positiveTransactionAmountSchema,
+    transactionDescriptionSchema,
 } from "@/app/finance/transactions/transactions.schema";
 import { getRequestTime } from "@/app/infra/clock/request-clock.server";
 import { TransactionInputSchema } from "@/generated/zod/schemas";
@@ -32,15 +33,17 @@ export const getTransactionsByMonthFn = createServerFn()
         return await getTransactionsByMonth(data);
     });
 
-/** Exactly the parsed transaction minus the two fields the composer has no opinion about yet. */
-const TransactionToClassifySchema = ParsedTransactionSchema.pick({
-    description: true,
-    amount: true,
-    transactedAt: true,
+const TransactionToClassifySchema = z.object({
+    description: transactionDescriptionSchema,
+    amount: positiveTransactionAmountSchema.nullable(),
+    transactedAt: z.iso.date(),
 });
 
 export const classifyTransactionsFn = createServerFn({ method: "POST" })
-    .middleware([authMiddleware, createRateLimitMiddleware()])
+    .middleware([
+        authMiddleware,
+        createRateLimitMiddleware({ keyPrefix: "transaction-classification" }),
+    ])
     .validator(z.object({ items: z.array(TransactionToClassifySchema).min(1).max(20) }))
     .handler(async ({ data }) => {
         return await classifyTransactions(data.items);

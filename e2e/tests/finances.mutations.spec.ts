@@ -15,7 +15,7 @@ import {
     getArchivedTemplateId,
     getTransactionId,
     openScheduledTemplateForEdit,
-    openTransactionComposer,
+    openNewTransaction,
     openTransactionForEdit,
     scheduledTemplateRow,
 } from "../helpers/transactions";
@@ -24,16 +24,14 @@ const descriptionField = (page: Page) => page.getByTestId("description-input");
 
 test.describe.configure({ timeout: 60000 });
 
-// Tests run in parallel, so rows saved here use descriptions the composer tests never type;
-// otherwise their exact-text assertions on "Milk 75"/"Bread 40" would match a saved list row.
 test.describe("transaction mutations", () => {
-    test("parsing then saving creates a transaction", async ({ page }) => {
+    test("saving creates a transaction", async ({ page }) => {
         const description = "Milk 75 saved";
 
         try {
             await gotoAndWaitForHydration(page, "/finances/transactions");
 
-            const id = await createTransaction(page, "Milk 75", description);
+            const id = await createTransaction(page, description);
             await expect(page.locator(`[data-transaction-id="${id}"]`)).toBeVisible();
         } finally {
             await deleteFixtures(page, description);
@@ -42,14 +40,7 @@ test.describe("transaction mutations", () => {
 
     test("new transaction form reflects type and category", async ({ page }) => {
         await gotoAndWaitForHydration(page, "/finances/transactions");
-        await openTransactionComposer(page);
-
-        const input = page.getByPlaceholder("Add transaction...");
-        await input.fill("Milk 75");
-        await input.press("Enter");
-        await expect(page.getByText("1 entry queued")).toBeVisible();
-        await page.getByTestId("parse-transaction").click();
-        await page.waitForURL(/\/finances\/transactions\/new/, { timeout: 30000 });
+        await openNewTransaction(page);
 
         const categoryField = page.getByText("Category", { exact: true });
         const foodToggle = page.getByRole("radio", { name: "Food & Drinks" });
@@ -78,15 +69,11 @@ test.describe("transaction mutations", () => {
 
         try {
             await gotoAndWaitForHydration(page, "/finances/transactions");
-            await openTransactionComposer(page);
-
-            const input = page.getByPlaceholder("Add transaction...");
-            await input.fill("Milk 75");
-            await input.press("Enter");
-            await expect(page.getByText("1 entry queued")).toBeVisible();
-            await input.fill("Bread 40");
-            await page.getByTestId("parse-transaction").click();
-            await page.waitForURL(/\/finances\/transactions\/new/, { timeout: 30000 });
+            await openNewTransaction(page);
+            await page.getByLabel("Amount", { exact: true }).fill("40");
+            await page.getByRole("button", { name: "Add transaction" }).click();
+            await page.getByLabel("Amount", { exact: true }).fill("75");
+            await page.getByRole("button", { name: "Previous transaction" }).click();
 
             await expect(page.getByText("Transaction 1 of 2")).toBeVisible();
             await descriptionField(page).fill(removedDescription);
@@ -121,12 +108,8 @@ test.describe("transaction mutations", () => {
 
         try {
             await gotoAndWaitForHydration(page, "/finances/transactions");
-            await openTransactionComposer(page);
-
-            const input = page.getByPlaceholder("Add transaction...");
-            await input.fill("Milk 75");
-            await page.getByTestId("parse-transaction").click();
-            await page.waitForURL(/\/finances\/transactions\/new/, { timeout: 30000 });
+            await openNewTransaction(page);
+            await page.getByLabel("Amount", { exact: true }).fill("75");
 
             await expect(page.getByText("Transaction 1 of 1")).toBeVisible();
             await descriptionField(page).fill(firstDescription);
@@ -153,12 +136,7 @@ test.describe("transaction mutations", () => {
 
     test("deleting every card shows the empty state and disables save", async ({ page }) => {
         await gotoAndWaitForHydration(page, "/finances/transactions");
-        await openTransactionComposer(page);
-
-        const input = page.getByPlaceholder("Add transaction...");
-        await input.fill("Milk 75");
-        await page.getByTestId("parse-transaction").click();
-        await page.waitForURL(/\/finances\/transactions\/new/, { timeout: 30000 });
+        await openNewTransaction(page);
 
         await page.getByRole("button", { name: "Delete transaction 1" }).click();
         await expect(page.getByText("No transactions left.")).toBeVisible();
@@ -227,22 +205,14 @@ test.describe("transaction mutations", () => {
         }
     });
 
-    test("parsing from the dashboard creates a transaction and returns to the dashboard", async ({
-        page,
-    }) => {
+    test("creating from the dashboard returns to the dashboard", async ({ page }) => {
         const description = "Coffee beans";
 
         try {
             await gotoAndWaitForHydration(page, "/finances");
-            await openTransactionComposer(page);
-
-            const input = page.getByPlaceholder("Add transaction...");
-            await input.fill(`${description} 55`);
-            await input.press("Enter");
-            await expect(page.getByText("1 entry queued")).toBeVisible();
-            await page.getByTestId("parse-transaction").click();
-            await page.waitForURL(/\/finances\/transactions\/new/, { timeout: 30000 });
+            await openNewTransaction(page);
             await descriptionField(page).fill(description);
+            await page.getByLabel("Amount", { exact: true }).fill("55");
 
             await page.getByRole("button", { name: "Save Transaction" }).click();
             await page.waitForURL(/\/finances(\/?$|\?)/, { timeout: 30000 });
@@ -537,202 +507,213 @@ test.describe("scheduled template editing", () => {
     });
 });
 
-test.describe("transaction input queue", () => {
-    test("queuing an entry via Enter shows a badge and enables save", async ({ page }) => {
+test.describe("transaction drafts", () => {
+    test("preserves manual type and category after switching cards and reloading", async ({
+        page,
+    }) => {
         await gotoAndWaitForHydration(page, "/finances/transactions");
-        await openTransactionComposer(page);
+        await openNewTransaction(page);
 
-        const input = page.getByPlaceholder("Add transaction...");
-        await expect(page.getByTestId("parse-transaction")).toBeDisabled();
-
-        await input.fill("Milk 75");
-        await input.press("Enter");
-
-        await expect(page.getByText("1 entry queued")).toBeVisible();
-        await expect(page.getByText("Milk 75", { exact: true })).toBeVisible();
-        await expect(page.getByText(/press \+ to save/i)).toBeVisible();
-        await expect(page.getByTestId("parse-transaction")).toBeEnabled();
-    });
-
-    test("typing without queuing enables save for a single entry", async ({ page }) => {
-        await gotoAndWaitForHydration(page, "/finances/transactions");
-        await openTransactionComposer(page);
-
-        const input = page.getByPlaceholder("Add transaction...");
-        await expect(page.getByTestId("parse-transaction")).toBeDisabled();
-        await expect(page.getByText("Press Enter to queue entries, + to save")).toBeVisible();
-
-        await input.fill("Milk 75");
-        // No Enter pressed — save is enabled directly from the draft.
-        await expect(page.getByText(/queued/)).toHaveCount(0);
-        await expect(page.getByTestId("parse-transaction")).toBeEnabled();
-        await page.getByTestId("parse-transaction").click();
-        await page.waitForURL(/\/finances\/transactions\/new/, { timeout: 30000 });
-    });
-
-    test("save combines a queued entry with the current draft", async ({ page }) => {
-        await gotoAndWaitForHydration(page, "/finances/transactions");
-        await openTransactionComposer(page);
-
-        const input = page.getByPlaceholder("Add transaction...");
-        await input.fill("Milk 75");
-        await input.press("Enter");
-        await expect(page.getByText("1 entry queued")).toBeVisible();
-
-        await input.fill("Bread 40");
-        await page.getByTestId("parse-transaction").click();
-        await page.waitForURL(/\/finances\/transactions\/new/, { timeout: 30000 });
-        await expect(page.getByText("Transaction 1 of 2")).toBeVisible();
-    });
-
-    test("X removes a queued entry and disables save", async ({ page }) => {
-        await gotoAndWaitForHydration(page, "/finances/transactions");
-        await openTransactionComposer(page);
-
-        const input = page.getByPlaceholder("Add transaction...");
-        await input.fill("Bread 40");
-        await input.press("Enter");
-
-        await expect(page.getByText("1 entry queued")).toBeVisible();
-        await page.getByRole("button", { name: "Remove entry 1" }).click();
-        await expect(page.getByText("Bread 40", { exact: true })).toHaveCount(0);
-        await expect(page.getByTestId("parse-transaction")).toBeDisabled();
-    });
-
-    test("Backspace on an empty input removes the last queued entry", async ({ page }) => {
-        await gotoAndWaitForHydration(page, "/finances/transactions");
-        await openTransactionComposer(page);
-
-        const input = page.getByPlaceholder("Add transaction...");
-        await input.fill("Milk 75");
-        await input.press("Enter");
-        await expect(page.getByText("1 entry queued")).toBeVisible();
-
-        await input.press("Backspace");
-        await expect(page.getByText("Milk 75", { exact: true })).toHaveCount(0);
-        await expect(page.getByTestId("parse-transaction")).toBeDisabled();
-    });
-
-    test("Backspace on a fully empty input closes the composer", async ({ page }) => {
-        await gotoAndWaitForHydration(page, "/finances/transactions");
-        await openTransactionComposer(page);
-
-        const input = page.getByPlaceholder("Add transaction...");
-        await input.press("Backspace");
-        await expect(input).toHaveCount(0);
-        await expect(page.getByRole("button", { name: "Add transaction" })).toBeFocused();
-    });
-
-    test("Backspace with queued entries removes the last one without closing", async ({ page }) => {
-        await gotoAndWaitForHydration(page, "/finances/transactions");
-        await openTransactionComposer(page);
-
-        const input = page.getByPlaceholder("Add transaction...");
-        await input.fill("Milk 75");
-        await input.press("Enter");
-        await expect(page.getByText("1 entry queued")).toBeVisible();
-
-        await input.press("Backspace");
-        await expect(page.getByText("Milk 75", { exact: true })).toHaveCount(0);
-        await expect(input).toBeVisible();
-    });
-
-    test("Enter on an empty input saves queued entries", async ({ page }) => {
-        await gotoAndWaitForHydration(page, "/finances/transactions");
-        await openTransactionComposer(page);
-
-        const input = page.getByPlaceholder("Add transaction...");
-        await input.fill("Milk 75");
-        await input.press("Enter");
-        await expect(page.getByText("1 entry queued")).toBeVisible();
-
-        await input.press("Enter");
-        await page.waitForURL(/\/finances\/transactions\/new/, { timeout: 30000 });
-    });
-
-    test("pasting multi-line text splits into multiple queued entries", async ({ page }) => {
-        await gotoAndWaitForHydration(page, "/finances/transactions");
-        await openTransactionComposer(page);
-
-        await page.evaluate((text) => {
-            const input = document.querySelector('input[placeholder="Add transaction..."]');
-            if (!input) {
-                throw new Error("Transaction input not found");
+        await page.route("**/_serverFn/**", async (route) => {
+            if (route.request().method() !== "POST") {
+                await route.continue();
+                return;
             }
-            const dataTransfer = new DataTransfer();
-            dataTransfer.setData("text/plain", text);
-            input.dispatchEvent(
-                new ClipboardEvent("paste", {
-                    clipboardData: dataTransfer,
-                    bubbles: true,
-                    cancelable: true,
+            await route.fulfill({
+                contentType: "application/json",
+                headers: { "x-tss-serialized": "true" },
+                body: JSON.stringify({
+                    t: 10,
+                    i: 0,
+                    p: {
+                        k: ["result"],
+                        v: [
+                            {
+                                t: 9,
+                                i: 1,
+                                a: [
+                                    {
+                                        t: 10,
+                                        i: 2,
+                                        p: {
+                                            k: ["type", "category"],
+                                            v: [
+                                                { t: 1, s: "expense" },
+                                                { t: 1, s: "food_drinks" },
+                                            ],
+                                        },
+                                        o: 0,
+                                    },
+                                ],
+                                o: 0,
+                            },
+                        ],
+                    },
+                    o: 0,
                 }),
+            });
+        });
+
+        const classifyDescription = async (description: string) => {
+            const response = page.waitForResponse(
+                (result) =>
+                    result.request().method() === "POST" && result.url().includes("/_serverFn/"),
             );
-        }, "Milk 75\nBread 40");
+            await descriptionField(page).fill(description);
+            await response;
+        };
 
-        await expect(page.getByText("2 entries queued")).toBeVisible();
-        await expect(page.getByText("Milk 75", { exact: true })).toBeVisible();
-        await expect(page.getByText("Bread 40", { exact: true })).toBeVisible();
-        await expect(page.getByTestId("parse-transaction")).toBeEnabled();
-    });
+        await classifyDescription("Coffee");
+        await expect(page.getByRole("radio", { name: "Food & Drinks" })).toBeChecked();
+        await page.getByTestId("income-radio-item").click();
+        await page.getByRole("button", { name: "Add transaction" }).click();
+        await classifyDescription("Bread");
+        await expect(page.getByRole("radio", { name: "Food & Drinks" })).toBeChecked();
+        await page.getByRole("radio", { name: "Transport" }).click();
 
-    test("queued entries survive a reload", async ({ page }) => {
-        await gotoAndWaitForHydration(page, "/finances/transactions");
-        await openTransactionComposer(page);
-
-        const input = page.getByPlaceholder("Add transaction...");
-        await input.fill("Milk 75");
-        await input.press("Enter");
-        await expect(page.getByText("1 entry queued")).toBeVisible();
+        await page.getByRole("button", { name: "Previous transaction" }).click();
+        await classifyDescription("Coffee revised");
+        await expect(page.getByRole("radio", { name: "Income" })).toBeChecked();
 
         await page.reload();
         await waitForHydration(page);
-
-        await expect(page.getByPlaceholder("Add transaction...")).toHaveCount(0);
-        await openTransactionComposer(page);
-        await expect(page.getByText("1 entry queued")).toBeVisible();
-        await expect(page.getByText("Milk 75", { exact: true })).toBeVisible();
-        await expect(page.getByTestId("parse-transaction")).toBeEnabled();
+        await classifyDescription("Coffee updated");
+        await expect(page.getByRole("radio", { name: "Income" })).toBeChecked();
+        await page.getByRole("button", { name: "Next transaction" }).click();
+        await classifyDescription("Bread updated");
+        await expect(page.getByRole("radio", { name: "Transport" })).toBeChecked();
     });
 
-    test("queued entries survive footer navigation", async ({ page }) => {
-        await gotoAndWaitForHydration(page, "/finances");
-        await openTransactionComposer(page);
-
-        const input = page.getByPlaceholder("Add transaction...");
-        await input.fill("Milk 75");
-        await input.press("Enter");
-        await expect(page.getByText("1 entry queued")).toBeVisible();
-
-        const navigation = page.getByRole("navigation", { name: "Finance navigation" });
-        await navigation.getByRole("link", { name: "Transactions", exact: true }).click();
-        await expect(page).toHaveURL(/\/finances\/transactions$/);
-
-        await expect(page.getByPlaceholder("Add transaction...")).toHaveCount(0);
-        await openTransactionComposer(page);
-        await expect(page.getByText("1 entry queued")).toBeVisible();
-        await expect(page.getByText("Milk 75", { exact: true })).toBeVisible();
-    });
-
-    test("queued entries are cleared once the review form opens", async ({ page }) => {
+    test("preserves schedule settings after switching cards and reloading", async ({ page }) => {
         await gotoAndWaitForHydration(page, "/finances/transactions");
-        await openTransactionComposer(page);
+        await openNewTransaction(page);
+        await page.getByText("Schedule transaction", { exact: true }).click();
+        await page.getByLabel("Day of month").fill("17");
+        await page.getByText("After N occurrences", { exact: true }).click();
+        await page.getByLabel("Number of occurrences").fill("4");
+        await page.getByRole("button", { name: "Add transaction" }).click();
+        await page.getByRole("button", { name: "Previous transaction" }).click();
+        await page.reload();
+        await waitForHydration(page);
 
-        const input = page.getByPlaceholder("Add transaction...");
-        await input.fill("Milk 75");
-        await input.press("Enter");
-        await expect(page.getByText("1 entry queued")).toBeVisible();
+        await page.getByText("Schedule transaction", { exact: true }).click();
+        await page.getByText("Schedule transaction", { exact: true }).click();
 
-        await page.getByTestId("parse-transaction").click();
-        await page.waitForURL(/\/finances\/transactions\/new/, { timeout: 30000 });
+        await expect(page.getByLabel("Day of month")).toHaveValue("17");
+        await expect(page.getByRole("radio", { name: "After N occurrences" })).toBeChecked();
+        await expect(page.getByLabel("Number of occurrences")).toHaveValue("4");
+    });
 
-        const storedQueue = await page.evaluate(() =>
-            localStorage.getItem("finance.transaction-queue"),
+    test("prevents editing while a save is pending", async ({ page }) => {
+        await gotoAndWaitForHydration(page, "/finances/transactions");
+        await openNewTransaction(page);
+
+        const classificationResponse = page.waitForResponse(
+            (response) =>
+                response.request().method() === "POST" && response.url().includes("/_serverFn/"),
         );
-        expect(storedQueue).toBeNull();
+        await descriptionField(page).fill("Pending save test");
+        await classificationResponse;
+        await page.getByLabel("Amount", { exact: true }).fill("75");
 
+        let releaseSave = () => {};
+        const saveReleased = new Promise<void>((resolve) => {
+            releaseSave = resolve;
+        });
+        let markSaveStarted = () => {};
+        const saveStarted = new Promise<void>((resolve) => {
+            markSaveStarted = resolve;
+        });
+
+        await page.route("**/_serverFn/**", async (route) => {
+            markSaveStarted();
+            await saveReleased;
+            await route.abort();
+        });
+
+        try {
+            await page.getByRole("button", { name: "Save Transaction" }).click();
+            await saveStarted;
+            await expect(descriptionField(page)).toBeDisabled();
+            await expect(page.getByLabel("Amount", { exact: true })).toBeDisabled();
+            await expect(page.getByRole("button", { name: "Add transaction" })).toBeDisabled();
+            await expect(page.getByRole("button", { name: "Cancel" })).toBeDisabled();
+        } finally {
+            releaseSave();
+        }
+
+        await expect(descriptionField(page)).toBeEnabled();
+        await expect(descriptionField(page)).toHaveValue("Pending save test");
+    });
+
+    test("restores incomplete transactions and schedules after reload", async ({ page }) => {
         await gotoAndWaitForHydration(page, "/finances/transactions");
-        await expect(page.getByPlaceholder("Add transaction...")).toHaveCount(0);
-        await expect(page.getByText(/queued/)).toHaveCount(0);
+        await openNewTransaction(page);
+        await descriptionField(page).fill("Draft coffee");
+        await page.getByLabel("Amount", { exact: true }).fill("75");
+        await page.getByText("Schedule transaction", { exact: true }).click();
+        await page.getByRole("button", { name: "Add transaction" }).click();
+        await descriptionField(page).fill("Draft bread");
+
+        await page.reload();
+        await waitForHydration(page);
+        await expect(page.getByText("Transaction 1 of 2")).toBeVisible();
+        await expect(descriptionField(page)).toHaveValue("Draft coffee");
+        await expect(page.getByLabel("Amount", { exact: true })).toHaveValue("75");
+        await expect(page.getByRole("checkbox", { name: "Schedule transaction" })).toBeChecked();
+        await page.getByRole("button", { name: "Next transaction" }).click();
+        await expect(descriptionField(page)).toHaveValue("Draft bread");
+    });
+
+    test("retains drafts after cancelling and returning", async ({ page }) => {
+        await gotoAndWaitForHydration(page, "/finances/transactions");
+        await openNewTransaction(page);
+        await descriptionField(page).fill("Draft groceries");
+        await page.getByRole("button", { name: "Cancel" }).click();
+        await openNewTransaction(page);
+        await expect(descriptionField(page)).toHaveValue("Draft groceries");
+    });
+
+    test("retains drafts when saving fails", async ({ page, context }) => {
+        await gotoAndWaitForHydration(page, "/finances/transactions");
+        await openNewTransaction(page);
+        await descriptionField(page).fill("Draft with failed save");
+        await page.getByLabel("Amount", { exact: true }).fill("75");
+
+        await context.setOffline(true);
+        try {
+            const failedRequest = page.waitForEvent("requestfailed");
+            await page.getByRole("button", { name: "Save Transaction" }).click();
+            await failedRequest;
+            await expect(page.getByRole("button", { name: "Save Transaction" })).toBeEnabled();
+        } finally {
+            await context.setOffline(false);
+        }
+
+        await page.reload();
+        await waitForHydration(page);
+        await expect(descriptionField(page)).toHaveValue("Draft with failed save");
+        await expect(page.getByLabel("Amount", { exact: true })).toHaveValue("75");
+    });
+
+    test("clears drafts after a successful save", async ({ page }) => {
+        const description = "Saved queue transaction";
+        try {
+            await gotoAndWaitForHydration(page, "/finances/transactions");
+            await openNewTransaction(page);
+            await descriptionField(page).fill(description);
+            await page.getByLabel("Amount", { exact: true }).fill("75");
+            await page.getByRole("button", { name: "Save Transaction" }).click();
+            await page.waitForURL(/\/finances\/transactions$/);
+            await expect
+                .poll(() =>
+                    page.evaluate(() => localStorage.getItem("finance.transaction-drafts.v2")),
+                )
+                .toBeNull();
+            await openNewTransaction(page);
+            await expect(descriptionField(page)).toHaveValue("");
+        } finally {
+            await deleteFixtures(page, description);
+        }
     });
 });

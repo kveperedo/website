@@ -1,8 +1,6 @@
 import { z } from "zod";
 
 import { ScheduledTransactionInputSchema } from "@/app/finance/scheduled/scheduled.schema";
-import { TransactionCategorySchema } from "@/generated/zod/schemas/enums/TransactionCategory.schema";
-import { TransactionTypeSchema } from "@/generated/zod/schemas/enums/TransactionType.schema";
 import { TransactionInputSchema } from "@/generated/zod/schemas/variants/input/Transaction.input";
 
 export const MAX_TRANSACTION_AMOUNT = 10_000_000;
@@ -19,17 +17,6 @@ export const transactionDescriptionSchema = TransactionInputSchema.shape.descrip
 export const positiveTransactionAmountSchema = TransactionInputSchema.shape.amount
     .positive("Amount must be greater than 0")
     .max(MAX_TRANSACTION_AMOUNT, "Amount is too large");
-
-export const ParsedTransactionSchema = z.object({
-    description: transactionDescriptionSchema,
-    /** Null when the entry carried no recognisable amount; the review form asks for one. */
-    amount: positiveTransactionAmountSchema.nullable(),
-    type: TransactionTypeSchema,
-    category: TransactionCategorySchema.nullable(),
-    transactedAt: z.iso.date(),
-});
-
-export type ParsedTransaction = z.infer<typeof ParsedTransactionSchema>;
 
 export const CreateTransactionsInputSchema = z.array(
     TransactionInputSchema.omit({
