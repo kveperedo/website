@@ -49,6 +49,8 @@ const PROJECTS_BY_PATH: Array<[string, Array<string>]> = [
     // project too; otherwise a broken successful-login path would go untested.
     ["src/routes/(public)/login.tsx", ["public", "finance.empty-state"]],
     ["src/routes/(public)/", ["public"]],
+    ["src/routes/(authed)/_auth/applications/resume/", ["resume"]],
+    ["src/app/resume/", ["resume"]],
     ["src/routes/(authed)/_auth/applications/", ["applications"]],
     ["src/app/applications/", ["applications"]],
     ["src/routes/(authed)/_auth/finances/scheduled/", SCHEDULED],

@@ -17,10 +17,11 @@ test.describe("scheduled creation via /scheduled/new", () => {
         await gotoAndWaitForHydration(page, "/finances/scheduled/new");
 
         const datePicker = page.getByRole("button", { name: "Start date" });
-        const originalDate = await datePicker.innerText();
         await datePicker.click();
 
         const calendar = page.getByRole("dialog", { name: "Start date" });
+        await expect(calendar).toBeVisible();
+        const originalDate = await datePicker.innerText();
         const selectors = calendar.locator('[data-slot="select-trigger"]');
         const targetYear = new Date().getFullYear() - 1;
 

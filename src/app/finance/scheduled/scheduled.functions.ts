@@ -6,6 +6,7 @@ import {
     CreateStandaloneScheduledTemplateInputSchema,
     UpdateScheduledTransactionInputSchema,
 } from "@/app/finance/scheduled/scheduled.schema";
+import { getRequestTime } from "@/app/infra/clock/request-clock.server";
 
 import { authMiddleware } from "../../auth/auth.middleware";
 import { createRateLimitMiddleware } from "../../infra/rate-limit/rate-limit.middleware";
@@ -44,7 +45,7 @@ export const acknowledgeScheduledTransactionNoticesFn = createServerFn({ method:
 
 export const getUpcomingScheduledTransactionTemplatesFn = createServerFn()
     .middleware([authMiddleware])
-    .handler(getUpcomingScheduledTransactionTemplates);
+    .handler(async () => getUpcomingScheduledTransactionTemplates(await getRequestTime()));
 
 export const toggleScheduledTransactionTemplateFn = createServerFn({ method: "POST" })
     .middleware([authMiddleware, createRateLimitMiddleware()])
@@ -87,7 +88,7 @@ export const updateScheduledTransactionTemplateFn = createServerFn({ method: "PO
 
 export const getScheduledExpensesForCurrentMonthFn = createServerFn()
     .middleware([authMiddleware])
-    .handler(getScheduledExpensesForCurrentMonth);
+    .handler(async () => getScheduledExpensesForCurrentMonth(await getRequestTime()));
 
 export const createStandaloneScheduledTemplateFn = createServerFn({ method: "POST" })
     .middleware([authMiddleware, createRateLimitMiddleware()])

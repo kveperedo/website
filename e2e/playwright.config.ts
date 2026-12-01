@@ -23,6 +23,15 @@ export default defineConfig({
     projects: [
         { name: "auth.setup", testMatch: /auth\.setup\.ts/ },
         {
+            name: "resume",
+            testMatch: /resume\.spec\.ts$/,
+            dependencies: ["auth.setup"],
+            use: {
+                ...devices["Desktop Chrome"],
+                storageState: path.join(import.meta.dirname, ".auth", "user.json"),
+            },
+        },
+        {
             name: "applications",
             testMatch: /applications\.spec\.ts$/,
             dependencies: ["auth.setup"],
@@ -51,7 +60,7 @@ export default defineConfig({
         },
         {
             name: "public",
-            testMatch: [/home\.spec\.ts$/, /login\.spec\.ts$/],
+            testMatch: [/config\.spec\.ts$/, /home\.spec\.ts$/, /login\.spec\.ts$/],
             use: { ...devices["Desktop Chrome"] },
         },
         {

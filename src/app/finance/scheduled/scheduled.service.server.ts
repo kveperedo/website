@@ -148,8 +148,7 @@ export const acknowledgeScheduledTransactionNotices = async (noticeIds: Array<st
     await markScheduledTransactionNoticesAcknowledged(noticeIds);
 };
 
-export const getUpcomingScheduledTransactionTemplates = async () => {
-    const now = new Date();
+export const getUpcomingScheduledTransactionTemplates = async (now = new Date()) => {
     const { monthStart, monthEnd } = getCurrentMonthRange(now);
     const nextMonthEnd = getCurrentMonthRange(addMonths(now, 1)).monthEnd;
     const monthStarts = [monthStart, monthEnd];
@@ -209,8 +208,7 @@ export const getUpcomingScheduledTransactionTemplates = async () => {
         }));
 };
 
-export const getScheduledExpensesForCurrentMonth = async () => {
-    const now = new Date();
+export const getScheduledExpensesForCurrentMonth = async (now = new Date()) => {
     const { year, month } = getCurrentYearMonth(now);
     const monthStart = startOfLocalMonth(year, month);
     const nextMonthStart = startOfNextLocalMonth(year, month);

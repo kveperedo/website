@@ -5,6 +5,7 @@ import {
     CreateTransactionsInputSchema,
     ParsedTransactionSchema,
 } from "@/app/finance/transactions/transactions.schema";
+import { getRequestTime } from "@/app/infra/clock/request-clock.server";
 import { TransactionInputSchema } from "@/generated/zod/schemas";
 
 import { authMiddleware } from "../../auth/auth.middleware";
@@ -22,7 +23,7 @@ import {
 
 export const getRecentTransactionsFn = createServerFn()
     .middleware([authMiddleware])
-    .handler(getRecentTransactions);
+    .handler(async () => getRecentTransactions(await getRequestTime()));
 
 export const getTransactionsByMonthFn = createServerFn()
     .middleware([authMiddleware])

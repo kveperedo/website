@@ -14,6 +14,7 @@ import {
     InputGroupButton,
     InputGroupInput,
 } from "@/components/ui/input-group";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 
 import { APPLICATION_STATUS_DOT_STYLES, APPLICATION_STATUS_LABELS } from "../constants";
@@ -97,37 +98,39 @@ export const ApplicationBoardColumn = ({
                     </p>
                 </div>
             ) : (
-                <GridList
-                    items={filteredApplications}
-                    dependencies={[highlightedId]}
-                    aria-label={`${label} applications`}
-                    className="flex min-h-0 flex-col gap-0 divide-y divide-subtle lg:flex-1 lg:overflow-y-auto"
-                >
-                    {(application) => (
-                        <GridListItem
-                            id={application.id}
-                            data-application-id={application.id}
-                            data-status={application.status}
-                            textValue={`${application.company}, ${application.position}`}
-                            onAction={() =>
-                                router.navigate({
-                                    to: "/applications/$id",
-                                    params: { id: application.id },
-                                })
-                            }
-                            className={cn(
-                                "relative cursor-pointer px-3 py-3 transition-colors hover:bg-muted/20",
-                                application.id === highlightedId && "bg-primary/10",
-                            )}
-                        >
-                            <ApplicationBoardCard
-                                application={application}
-                                highlighted={application.id === highlightedId}
-                                onStatusChange={onStatusChange}
-                            />
-                        </GridListItem>
-                    )}
-                </GridList>
+                <ScrollArea className="min-h-0 overflow-visible lg:flex-1 lg:overflow-y-auto">
+                    <GridList
+                        items={filteredApplications}
+                        dependencies={[highlightedId]}
+                        aria-label={`${label} applications`}
+                        className="flex min-h-0 flex-col gap-0 divide-y divide-subtle"
+                    >
+                        {(application) => (
+                            <GridListItem
+                                id={application.id}
+                                data-application-id={application.id}
+                                data-status={application.status}
+                                textValue={`${application.company}, ${application.position}`}
+                                onAction={() =>
+                                    router.navigate({
+                                        to: "/applications/$id",
+                                        params: { id: application.id },
+                                    })
+                                }
+                                className={cn(
+                                    "relative cursor-pointer px-3 py-3 transition-colors hover:bg-muted/20",
+                                    application.id === highlightedId && "bg-primary/10",
+                                )}
+                            >
+                                <ApplicationBoardCard
+                                    application={application}
+                                    highlighted={application.id === highlightedId}
+                                    onStatusChange={onStatusChange}
+                                />
+                            </GridListItem>
+                        )}
+                    </GridList>
+                </ScrollArea>
             )}
         </section>
     );

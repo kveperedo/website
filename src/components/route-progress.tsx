@@ -49,7 +49,7 @@ function RouteProgress() {
                 <Progress
                     aria-hidden="true"
                     isIndeterminate
-                    className="fixed inset-x-0 top-0 z-50 block **:data-[slot=progress-indicator]:w-1/3! **:data-[slot=progress-indicator]:animate-route-loading **:data-[slot=progress-indicator]:bg-progress-sweep *:data-[slot=progress-track]:h-0.5 *:data-[slot=progress-track]:bg-primary/15"
+                    className="print-hide fixed inset-x-0 top-0 z-50 block **:data-[slot=progress-indicator]:w-1/3! **:data-[slot=progress-indicator]:animate-route-loading **:data-[slot=progress-indicator]:bg-progress-sweep *:data-[slot=progress-track]:h-0.5 *:data-[slot=progress-track]:bg-primary/15"
                 />
             )}
         </>

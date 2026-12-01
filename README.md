@@ -97,7 +97,6 @@ pnpm run db:studio
 ```bash
 pnpm run lint
 pnpm run format:check
-pnpm run typecheck
 pnpm run test
 ```
 
@@ -153,12 +152,12 @@ pnpm exec cf workers secrets list --worker website
 
 `E2E_PASSWORD` is declared in the Preview branch only — a declared secret has to be set on the Worker or the deploy is refused, and the E2E suite never runs against production. Without it a Preview still deploys, but `/api/e2e` answers 404 and the E2E suite cannot seed fixtures.
 
-Delete a Preview — the Worker name is the Preview name plus the `-website` suffix:
+Delete a Preview — pass the Preview name and its parent Worker name:
 
 ```bash
-pnpm run preview:delete pr-123-website
+pnpm run preview:delete pr-123 --worker website --force
 ```
 
-Previews are not deleted automatically — the `cleanup-preview` CI job is commented out because `cf` has no `previews delete`, so CI Previews and anything you deploy by hand stay up until you delete them manually. Previews carry their own secrets and are public while they exist, so treat a live one as a real deployment.
+The `cleanup-preview` CI job deletes the Preview when a PR closes. Previews you deploy by hand stay up until you delete them yourself — they carry their own secrets and are public while they exist, so treat a live one as a real deployment.
 
 The Worker configuration, custom domain, KV-backed rate limiting, cron trigger, and observability settings are defined in `cloudflare.config.ts`.

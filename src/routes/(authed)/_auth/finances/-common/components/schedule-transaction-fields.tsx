@@ -26,12 +26,7 @@ export const DayOfMonthField = <TFieldValues extends FieldValues>({
             render={({ field, fieldState }) => {
                 return (
                     <Field>
-                        <FieldLabel
-                            htmlFor={name}
-                            className="text-sm tracking-wide text-foreground"
-                        >
-                            Day of month
-                        </FieldLabel>
+                        <FieldLabel htmlFor={name}>Day of month</FieldLabel>
                         <Input
                             id={name}
                             type="number"
@@ -68,12 +63,7 @@ export const EndTypeField = <TFieldValues extends FieldValues>({
             name={name}
             render={({ field }) => (
                 <Field>
-                    <FieldLabel
-                        id={`${name}-label`}
-                        className="text-sm tracking-wide text-foreground"
-                    >
-                        End condition
-                    </FieldLabel>
+                    <FieldLabel id={`${name}-label`}>End condition</FieldLabel>
                     <RadioGroup
                         className="sm:flex sm:h-8 sm:items-center sm:gap-x-4"
                         aria-labelledby={`${name}-label`}
@@ -102,9 +92,7 @@ export const StartDateField = <TFieldValues extends FieldValues>({
             name={name}
             render={({ field, fieldState }) => (
                 <Field>
-                    <FieldLabel className="text-sm tracking-wide text-foreground">
-                        Start date
-                    </FieldLabel>
+                    <FieldLabel>Start date</FieldLabel>
                     <DatePicker
                         aria-label="Start date"
                         value={field.value ? parseISO(field.value) : undefined}
@@ -131,9 +119,7 @@ export const EndDateField = <TFieldValues extends FieldValues>({
             name={name}
             render={({ field, fieldState }) => (
                 <Field>
-                    <FieldLabel className="text-sm tracking-wide text-foreground">
-                        End date
-                    </FieldLabel>
+                    <FieldLabel>End date</FieldLabel>
                     <DatePicker
                         aria-label="End date"
                         value={field.value ? parseISO(field.value) : undefined}
@@ -160,9 +146,7 @@ export const MaxOccurrencesField = <TFieldValues extends FieldValues>({
             name={name}
             render={({ field, fieldState }) => (
                 <Field>
-                    <FieldLabel htmlFor={name} className="text-sm tracking-wide text-foreground">
-                        Number of occurrences
-                    </FieldLabel>
+                    <FieldLabel htmlFor={name}>Number of occurrences</FieldLabel>
                     <Input
                         id={name}
                         type="number"

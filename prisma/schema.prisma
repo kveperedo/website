@@ -114,19 +114,29 @@ enum ApplicationStatus {
 }
 
 model JobApplication {
-  id         String            @id @default(uuid()) @db.Uuid
-  position   String
-  company    String
-  link       String
-  status     ApplicationStatus @default(saved)
-  appliedAt  DateTime?         @map("applied_at") @db.Date
-  notes      String?
-  createdAt  DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt  DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id        String            @id @default(uuid()) @db.Uuid
+  position  String
+  company   String
+  link      String
+  status    ApplicationStatus @default(saved)
+  appliedAt DateTime?         @map("applied_at") @db.Date
+  notes     String?
+  createdAt DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   @@index([status])
   @@index([createdAt])
   @@map("job_applications")
+}
+
+/// Singleton ("default") holding the master resume document.
+model Resume {
+  id        String   @id @default("default")
+  content   Json
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("resumes")
 }
 
 model FinancePreferences {

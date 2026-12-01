@@ -1,8 +1,9 @@
 import { ArrowUpRight } from "lucide-react";
 
 import { TanstackLinkButton } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 
 import { Route } from "../..";
@@ -31,7 +32,7 @@ export const RecentTransactionsCard = () => {
                     </TanstackLinkButton>
                 </CardHeader>
             )}
-            <CardContent className="min-h-0 p-0 lg:overflow-y-auto">
+            <ScrollArea className="min-h-0 overflow-visible p-0 lg:overflow-y-auto">
                 {isTransactionListEmpty ? (
                     <div className="px-6 pt-2 pb-6 md:px-8">
                         <Empty>
@@ -46,7 +47,7 @@ export const RecentTransactionsCard = () => {
                 ) : (
                     <TransactionList transactions={transactions} label="Recent transactions" />
                 )}
-            </CardContent>
+            </ScrollArea>
         </Card>
     );
 };

@@ -4,9 +4,10 @@ import { useId } from "react";
 import type { TransactionCategory } from "@/generated/prisma/enums";
 
 import { TanstackLinkButton } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { GridList } from "@/components/ui/grid-list";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { formatCurrency } from "@/lib/currency";
 import { cn } from "@/lib/utils";
 
@@ -61,7 +62,7 @@ export const UpcomingTransactionsCard = () => {
                     <ArrowUpRight />
                 </TanstackLinkButton>
             </CardHeader>
-            <CardContent className="flex min-h-0 flex-col gap-2 px-0 py-3 lg:overflow-y-auto">
+            <ScrollArea className="flex min-h-0 flex-col gap-2 overflow-visible px-0 py-3 lg:overflow-y-auto">
                 {isEmpty ? (
                     <div className="px-3">
                         <Empty>
@@ -104,7 +105,7 @@ export const UpcomingTransactionsCard = () => {
                         ))}
                     </div>
                 )}
-            </CardContent>
+            </ScrollArea>
         </Card>
     );
 };
