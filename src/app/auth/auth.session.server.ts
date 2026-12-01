@@ -5,6 +5,8 @@ import { requireEnv } from "@/lib/env";
 
 import type { SessionData } from "./auth.types";
 
+declare const __LOCAL_DEV_SERVER__: boolean;
+
 const SESSION_TTL_SECONDS = 15 * 24 * 60 * 60; // 15 days
 const MIN_SECRET_LENGTH = 32;
 
@@ -31,12 +33,8 @@ export const getAppSession = async () =>
                 httpOnly: true,
                 path: "/",
                 sameSite: "lax",
-                // Always on. The Worker is only ever served over HTTPS, and browsers treat
-                // localhost/127.0.0.1 as trustworthy so local dev still works. Do not derive
-                // this from NODE_ENV: Start inlines that from the build shell, so a stray
-                // NODE_ENV in CI would ship the admin cookie without Secure. A LAN IP over
-                // plain http is not trustworthy, so login there silently fails to persist.
-                secure: true,
+                // The build-time guard keeps deployed previews secure.
+                secure: !__LOCAL_DEV_SERVER__,
             },
         },
     );

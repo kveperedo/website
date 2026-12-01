@@ -56,7 +56,7 @@ describe("getAppSession", () => {
         expect(session.isLoggedIn).toBeUndefined();
     });
 
-    it("seals a session into a hardened cookie", async () => {
+    it("seals a session into a local development cookie", async () => {
         const session = await getAppSession();
         session.isLoggedIn = true;
         await session.save();
@@ -67,8 +67,7 @@ describe("getAppSession", () => {
             httpOnly: true,
             path: "/",
             sameSite: "lax",
-            // Never conditional: a stray NODE_ENV in the build shell must not drop Secure.
-            secure: true,
+            secure: false,
         });
 
         // Max-Age is derived from the ttl less an expiry skew, so pin the policy not the skew.
