@@ -9,6 +9,10 @@ import { defineConfig } from "vitest/config";
 const isTest = process.env.VITEST === "true";
 
 const config = defineConfig(({ command }) => ({
+    server: {
+        // Use the next available port when the preferred port is already occupied.
+        strictPort: false,
+    },
     define: {
         __LOCAL_DEV_SERVER__: JSON.stringify(command === "serve"),
     },
