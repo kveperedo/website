@@ -1,6 +1,6 @@
 import type { FieldPath } from "react-hook-form";
 
-import { PlusIcon, Trash2Icon } from "lucide-react";
+import { PlusIcon, TrashIcon } from "@phosphor-icons/react";
 import { useId } from "react";
 import { useController, useFormContext } from "react-hook-form";
 
@@ -99,7 +99,7 @@ export const StringListField = ({
                                     onPress={() => removeItem(index)}
                                     isDisabled={isDisabled}
                                 >
-                                    <Trash2Icon className="size-3.5" />
+                                    <TrashIcon className="size-3.5" />
                                 </Button>
                             </div>
                             {error && <FieldError id={errorId}>{error.message}</FieldError>}

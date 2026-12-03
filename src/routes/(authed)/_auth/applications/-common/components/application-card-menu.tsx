@@ -1,8 +1,8 @@
 "use client";
 
+import { CheckIcon, ArrowSquareOutIcon, DotsThreeIcon, TrashIcon } from "@phosphor-icons/react";
 import { useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { CheckIcon, ExternalLinkIcon, MoreHorizontalIcon, Trash2Icon } from "lucide-react";
 import { useState } from "react";
 
 import type { ApplicationStatus } from "@/generated/prisma/enums";
@@ -78,7 +78,7 @@ export const ApplicationCardMenu = ({
         <>
             <DropdownMenuTrigger>
                 <Button variant="ghost" size="icon-sm" aria-label="Application actions">
-                    <MoreHorizontalIcon className="size-3.5" />
+                    <DotsThreeIcon className="size-3.5" />
                 </Button>
                 <DropdownMenu className="w-48" placement="bottom end">
                     <DropdownMenuItem
@@ -87,7 +87,7 @@ export const ApplicationCardMenu = ({
                         rel="noopener noreferrer"
                         textValue="View job listing"
                     >
-                        <ExternalLinkIcon />
+                        <ArrowSquareOutIcon />
                         View job listing
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
@@ -114,7 +114,7 @@ export const ApplicationCardMenu = ({
                     </DropdownMenuGroup>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem variant="destructive" onAction={() => setIsDeleteOpen(true)}>
-                        <Trash2Icon />
+                        <TrashIcon />
                         Delete
                     </DropdownMenuItem>
                 </DropdownMenu>

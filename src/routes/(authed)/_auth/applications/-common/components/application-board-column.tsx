@@ -1,7 +1,7 @@
 "use client";
 
+import { MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
 import { useRouter } from "@tanstack/react-router";
-import { SearchIcon, XIcon } from "lucide-react";
 import { useState } from "react";
 
 import type { JobApplication } from "@/generated/prisma/client";
@@ -68,7 +68,7 @@ export const ApplicationBoardColumn = ({
 
                 <InputGroup className="ml-auto h-7 w-40 shrink-0">
                     <InputGroupAddon>
-                        <SearchIcon />
+                        <MagnifyingGlassIcon />
                     </InputGroupAddon>
                     <InputGroupInput
                         value={query}

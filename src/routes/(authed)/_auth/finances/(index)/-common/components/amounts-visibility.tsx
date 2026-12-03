@@ -1,4 +1,4 @@
-import { EyeIcon, EyeOffIcon } from "lucide-react";
+import { EyeIcon, EyeSlashIcon } from "@phosphor-icons/react";
 
 import { Button } from "@/components/ui/button";
 
@@ -13,7 +13,7 @@ export function AmountsVisibilityToggle({
     onToggle,
     isPending,
 }: AmountsVisibilityToggleProps) {
-    const Icon = hideAmounts ? EyeOffIcon : EyeIcon;
+    const Icon = hideAmounts ? EyeSlashIcon : EyeIcon;
 
     return (
         <Button

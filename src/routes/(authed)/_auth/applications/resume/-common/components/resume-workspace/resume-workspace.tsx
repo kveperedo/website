@@ -8,7 +8,7 @@ import type { ResumeContent } from "@/app/resume/resume.schema";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
 import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useBreakpoint } from "@/lib/use-media-query";
+import { useMediaQuery } from "@/lib/use-media-query";
 
 import { useResumeNavigationContext } from "../../use-resume-preview-navigation";
 import { ResumeDocument } from "../resume-document/resume-document";
@@ -57,7 +57,7 @@ type ResumeWorkspaceProps = {
 export const ResumeWorkspace = ({ editor, actions }: ResumeWorkspaceProps) => {
     const [pageCount, setPageCount] = useState<number | null>(null);
     const [mobileView, setMobileView] = useState<ResumeView>("edit");
-    const isDesktop = useBreakpoint("xl");
+    const isXl = useMediaQuery("xl");
     const viewsId = useId();
 
     return (
@@ -74,31 +74,32 @@ export const ResumeWorkspace = ({ editor, actions }: ResumeWorkspaceProps) => {
                     </div>
 
                     <div className="flex items-center gap-2">
-                        <Tabs
-                            className="xl:hidden"
-                            selectedKey={mobileView}
-                            onSelectionChange={(key) =>
-                                setMobileView(key === "preview" ? key : "edit")
-                            }
-                        >
-                            <TabsList variant="line" aria-label="Resume view">
-                                {RESUME_VIEWS.map(({ id, label }) => (
-                                    <TabsTrigger
-                                        key={id}
-                                        id={id}
-                                        render={(props) => (
-                                            <div
-                                                {...(props as ComponentProps<"div">)}
-                                                id={`${viewsId}-${id}-tab`}
-                                                aria-controls={`${viewsId}-${id}-panel`}
-                                            />
-                                        )}
-                                    >
-                                        {label}
-                                    </TabsTrigger>
-                                ))}
-                            </TabsList>
-                        </Tabs>
+                        {!isXl && (
+                            <Tabs
+                                selectedKey={mobileView}
+                                onSelectionChange={(key) =>
+                                    setMobileView(key === "preview" ? key : "edit")
+                                }
+                            >
+                                <TabsList variant="line" aria-label="Resume view">
+                                    {RESUME_VIEWS.map(({ id, label }) => (
+                                        <TabsTrigger
+                                            key={id}
+                                            id={id}
+                                            render={(props) => (
+                                                <div
+                                                    {...(props as ComponentProps<"div">)}
+                                                    id={`${viewsId}-${id}-tab`}
+                                                    aria-controls={`${viewsId}-${id}-panel`}
+                                                />
+                                            )}
+                                        >
+                                            {label}
+                                        </TabsTrigger>
+                                    ))}
+                                </TabsList>
+                            </Tabs>
+                        )}
                         <DownloadPdfButton isDisabled={pageCount === null} />
                     </div>
                 </div>
@@ -117,9 +118,9 @@ export const ResumeWorkspace = ({ editor, actions }: ResumeWorkspaceProps) => {
                         >
                             <div
                                 id={`${viewsId}-preview-panel`}
-                                role={isDesktop ? undefined : "tabpanel"}
-                                aria-labelledby={isDesktop ? undefined : `${viewsId}-preview-tab`}
-                                tabIndex={isDesktop || mobileView !== "preview" ? undefined : 0}
+                                role={isXl ? undefined : "tabpanel"}
+                                aria-labelledby={isXl ? undefined : `${viewsId}-preview-tab`}
+                                tabIndex={isXl || mobileView !== "preview" ? undefined : 0}
                                 className="relative min-h-0 flex-1"
                             >
                                 {pageCount === null && (
@@ -144,8 +145,8 @@ export const ResumeWorkspace = ({ editor, actions }: ResumeWorkspaceProps) => {
                         >
                             <div
                                 id={`${viewsId}-edit-panel`}
-                                role={isDesktop ? undefined : "tabpanel"}
-                                aria-labelledby={isDesktop ? undefined : `${viewsId}-edit-tab`}
+                                role={isXl ? undefined : "tabpanel"}
+                                aria-labelledby={isXl ? undefined : `${viewsId}-edit-tab`}
                                 className="flex min-h-0 flex-1 flex-col"
                             >
                                 {editor}
@@ -155,7 +156,7 @@ export const ResumeWorkspace = ({ editor, actions }: ResumeWorkspaceProps) => {
                 </div>
 
                 <div className="print-hide flex h-14 shrink-0 items-center justify-end border-t border-border px-4">
-                    <div className="flex items-center gap-2">{actions}</div>
+                    <div className="flex w-full items-center gap-2 md:w-auto">{actions}</div>
                 </div>
             </div>
         </div>

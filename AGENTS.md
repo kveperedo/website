@@ -35,6 +35,7 @@ Read the relevant code and follow existing patterns before making changes. Keep 
 - Define component props as a separate named type rather than inline in the parameter.
 - Co-locate components with where they are used; move them to a shared location only when used by multiple components.
 - Follow the `frontend-design` skill for styling. Use the existing theme tokens and components.
+- Use `useMediaQuery` from `src/lib/use-media-query.ts` to conditionally render components at breakpoints instead of responsive Tailwind visibility classes; use Tailwind for responsive styling and layout.
 - Use `font-mono` for numbers and `font-sans` for other text.
 - Use styled wrappers from `src/components/ui/` for interactive React Aria components when styling is needed; use React Aria primitives directly when unstyled.
 - Use `TanstackLinkButton` for internal navigation and `LinkButton` for external links. Use `cn()` for class composition and `cva` for multi-variant components.

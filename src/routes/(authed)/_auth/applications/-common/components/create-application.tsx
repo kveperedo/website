@@ -2,8 +2,7 @@
 
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { PlusIcon } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import type { ApplicationFields } from "@/app/applications/applications.schema";
 
@@ -20,6 +19,7 @@ import {
 } from "@/components/ui/dialog";
 import { FieldGroup } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
+import { useMediaQuery } from "@/lib/use-media-query";
 
 import {
     ApplicationAppliedAtField,
@@ -83,10 +83,15 @@ const useCreateApplication = (onSuccess?: () => void) => {
 };
 
 export const CreateApplicationPanel = () => {
+    const isXl = useMediaQuery("xl");
     const { create, isSaving } = useCreateApplication();
 
+    if (!isXl) {
+        return null;
+    }
+
     return (
-        <aside className="hidden w-72 shrink-0 xl:block 2xl:w-80">
+        <aside className="w-72 shrink-0 2xl:w-80">
             <Card variant="flat" className="max-h-full gap-3 overflow-y-auto p-4">
                 <p className="shrink-0 text-xs font-medium tracking-wide text-muted-foreground uppercase">
                     Add application
@@ -109,16 +114,17 @@ export const CreateApplicationPanel = () => {
     );
 };
 
-export const CreateApplicationDialog = () => {
+type CreateApplicationDialogProps = {
+    trigger: ReactNode;
+};
+
+export const CreateApplicationDialog = ({ trigger }: CreateApplicationDialogProps) => {
     const [isOpen, setIsOpen] = useState(false);
     const { create, isSaving } = useCreateApplication(() => setIsOpen(false));
 
     return (
         <DialogTrigger isOpen={isOpen} onOpenChange={setIsOpen}>
-            <Button size="sm" className="xl:hidden">
-                <PlusIcon className="size-3.5" />
-                New application
-            </Button>
+            {trigger}
             <Dialog className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg">
                 <DialogHeader>
                     <DialogTitle>New application</DialogTitle>

@@ -8,9 +8,26 @@ test("config page renders the setup tabs", async ({ page }) => {
     await gotoAndWaitForHydration(page, "/config");
 
     await expect(page).toHaveTitle(/Config \| Kevin Von Erich Peredo/);
+    const header = page.locator("header").first();
+    await expect(header.getByRole("heading", { name: "Mac setup", level: 1 })).toBeVisible();
+    await expect(header.getByRole("link", { name: "Home" })).not.toHaveAttribute(
+        "aria-current",
+        "page",
+    );
 
     const tabs = page.getByRole("tablist", { name: "Setup sections" });
     await expect(tabs.getByRole("tab")).toHaveText(["CLI tools", "Applications"]);
+});
+
+test("mobile back link returns to the homepage", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await gotoAndWaitForHydration(page, "/config");
+
+    const parent = page.getByRole("link", { name: "Go back" });
+    await expect(parent).toBeVisible();
+    await expect(parent).toHaveAttribute("href", "/");
+    await parent.click();
+    await expect(page).toHaveURL("/");
 });
 
 test("config page switches between CLI tools and Applications", async ({ page }) => {

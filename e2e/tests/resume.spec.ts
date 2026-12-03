@@ -18,7 +18,10 @@ test.describe("resume editor", () => {
 
         await fullName.fill(draft);
         page.once("dialog", (dialog) => void dialog.dismiss());
-        await page.getByRole("link", { name: "Applications", exact: true }).click();
+        await page
+            .getByRole("navigation", { name: "breadcrumb" })
+            .getByRole("link", { name: "Applications", exact: true })
+            .click();
         await expect(fullName).toHaveValue(draft);
         await page.getByRole("button", { name: "Cancel", exact: true }).click();
     });
@@ -120,6 +123,8 @@ test.describe("resume editor", () => {
             .poll(() => preview.evaluate((node) => node.scrollHeight > node.clientHeight))
             .toBe(true);
 
+        await page.emulateMedia({ media: "print" });
+        await expect(page.getByRole("link", { name: "Go back", includeHidden: true })).toBeHidden();
         const pdf = (await page.pdf({ preferCSSPageSize: true })).toString("latin1");
         expect((pdf.match(/\/Type\s*\/Page\b/g) ?? []).length).toBeGreaterThan(0);
         expect(pdf).toMatch(/\/MediaBox\s*\[0 0 612 792\]/);

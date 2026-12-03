@@ -11,6 +11,7 @@ import {
 } from "@/app/finance/scheduled/scheduled.schema";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { FieldGroup } from "@/components/ui/field";
+import { useMediaQuery } from "@/lib/use-media-query";
 import {
     DayOfMonthField,
     EndDateField,
@@ -42,6 +43,7 @@ export function ScheduledTransactionForm({
     headerAction,
     actions,
 }: ScheduledTransactionFormProps) {
+    const isSm = useMediaQuery("sm");
     const { control, handleSubmit, reset } = useForm<ScheduledFormEditData>({
         resolver: zodResolver(ScheduledFormEditSchema),
         defaultValues,
@@ -150,7 +152,9 @@ export function ScheduledTransactionForm({
                         </div>
                     </FieldGroup>
                 </CardContent>
-                {actions && <CardFooter className="justify-end gap-2 p-3">{actions}</CardFooter>}
+                {actions && isSm && (
+                    <CardFooter className="justify-end gap-2 p-3">{actions}</CardFooter>
+                )}
             </Card>
         </form>
     );

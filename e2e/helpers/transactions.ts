@@ -21,7 +21,7 @@ export const archivedTemplateRow = (page: Page, description: string) =>
         .filter({ hasText: description });
 
 export async function openNewTransaction(page: Page) {
-    await page.getByRole("link", { name: "Add transaction" }).press("Enter");
+    await page.getByRole("link", { name: /^(Add|New) transaction$/ }).press("Enter");
     await expect(page).toHaveURL(/\/finances\/transactions\/new/);
     await expect(page.getByTestId("description-input")).toBeVisible();
 }
@@ -63,7 +63,7 @@ export async function createScheduledTransaction(
     page: Page,
     description: string,
     scheduleEnd: ScheduleEnd = { endType: "count", maxOccurrences: 3 },
-): Promise<string> {
+): Promise<void> {
     await openNewTransaction(page);
     await expectTransactionDateToBeToday(page);
     await page.getByTestId("description-input").fill(description);
@@ -97,8 +97,6 @@ export async function createScheduledTransaction(
 
     await page.getByRole("button", { name: "Save Transaction" }).click();
     await page.waitForURL(/\/finances$/);
-
-    return getTransactionId(page, description);
 }
 
 export async function getTransactionId(page: Page, description: string): Promise<string> {

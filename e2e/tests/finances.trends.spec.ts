@@ -134,12 +134,11 @@ test.describe("category trends card", () => {
         await gotoAndWaitForHydration(page, "/finances");
 
         const legend = page.getByTestId("category-trends-legend");
-        const navigation = page.getByRole("navigation", { name: "Finance navigation" });
         await expect(legend.getByText("Food & Drinks", { exact: true })).toHaveCount(0);
 
-        await navigation.getByRole("link", { name: "Transactions", exact: true }).click();
+        await page.getByRole("link", { name: "Transactions", exact: true }).click();
         await expect(page).toHaveURL(/\/finances\/transactions$/);
-        await navigation.getByRole("link", { name: "Dashboard", exact: true }).click();
+        await page.getByRole("link", { name: "Dashboard", exact: true }).click();
         await expect(page).toHaveURL(/\/finances$/);
         await expect(legend.getByText("Food & Drinks", { exact: true })).toHaveCount(0);
     });

@@ -28,6 +28,65 @@ const uniqueCompany = (label: string) => `E2E ${label} ${Date.now()}-${sequence+
 test.describe.configure({ timeout: 60000 });
 
 test.describe("applications", () => {
+    test("desktop sidebar shows icon labels on hover and focus", async ({ page }) => {
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await gotoApplications(page);
+
+        const dashboard = page.getByRole("link", { name: "Dashboard" });
+        await page.mouse.move(900, 600);
+        await dashboard.hover();
+        await expect(page.locator('[data-slot="tooltip-content"]')).toHaveText("Dashboard");
+
+        const resume = page.getByRole("link", { name: "Resume", exact: true });
+        await resume.focus();
+        await expect(page.locator('[data-slot="tooltip-content"]')).toHaveText("Resume");
+    });
+
+    test("mobile navigation switches between applications and finance", async ({ page }) => {
+        await page.setViewportSize({ width: 320, height: 700 });
+        await gotoApplications(page);
+
+        const navigation = page.getByRole("navigation", { name: "Applications navigation" });
+        await expect(navigation.getByRole("button", { name: "New application" })).toBeVisible();
+        for (const control of await navigation.getByRole("button").all()) {
+            const bounds = await control.boundingBox();
+            expect(bounds).toMatchObject({ width: 48, height: 48 });
+        }
+        expect(await navigation.getByRole("link", { name: "Resume" }).boundingBox()).toMatchObject({
+            width: 48,
+            height: 48,
+        });
+        await navigation.getByRole("button", { name: "Open navigation" }).click();
+        const sidebar = page.getByRole("dialog", { name: "Navigation" });
+        await sidebar.getByRole("link", { name: "Dashboard" }).click();
+        await expect(page).toHaveURL(/\/finances\/?$/);
+        await expect(sidebar).not.toBeVisible();
+
+        const financeNavigation = page.getByRole("navigation", { name: "Finance navigation" });
+        for (const control of await financeNavigation.getByRole("link").all()) {
+            expect(await control.boundingBox()).toMatchObject({ width: 48, height: 48 });
+        }
+        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+        await financeNavigation.getByRole("button", { name: "Open navigation" }).click();
+        const menu = page.getByRole("dialog", { name: "Navigation" });
+        const bounds = await menu.boundingBox();
+        expect(bounds).not.toBeNull();
+        expect(bounds!.y).toBeGreaterThanOrEqual(0);
+        expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(700);
+        await expect(menu.getByRole("link", { name: "Scheduled" })).toBeInViewport();
+        await page.keyboard.press("Escape");
+
+        await financeNavigation.getByRole("link", { name: "Scheduled" }).click();
+        await expect(page).toHaveURL(/\/finances\/scheduled\/?$/);
+        await expect(financeNavigation.getByRole("link", { name: "Scheduled" })).toHaveAttribute(
+            "aria-current",
+            "page",
+        );
+        await expect(page.getByRole("link", { name: "New schedule" })).toBeVisible();
+        await financeNavigation.getByRole("link", { name: "Add transaction" }).press("Enter");
+        await expect(page).toHaveURL(/\/finances\/transactions\/new/);
+    });
+
     test("validates the form before creating an application", async ({ page }) => {
         await gotoApplications(page);
         const form = await openApplicationForm(page);
@@ -328,7 +387,7 @@ test.describe("applications", () => {
             await openApplicationDetail(page, originalCompany);
 
             await expect(
-                page.getByRole("heading", { name: originalPosition, level: 1 }),
+                page.getByRole("heading", { name: "Edit application", level: 1 }),
             ).toBeVisible();
 
             await page.getByLabel("Position").fill(updatedPosition);

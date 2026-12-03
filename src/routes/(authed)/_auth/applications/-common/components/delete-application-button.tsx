@@ -1,8 +1,8 @@
 "use client";
 
+import { TrashIcon } from "@phosphor-icons/react";
 import { useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Trash2Icon } from "lucide-react";
 import { useState } from "react";
 
 import { deleteApplicationFn } from "@/app/applications/applications.functions";
@@ -47,13 +47,9 @@ export const DeleteApplicationButton = ({
 
     return (
         <AlertDialogTrigger>
-            <Button
-                variant="ghost"
-                size="icon-sm"
-                isDisabled={isDeleting}
-                aria-label="Delete application"
-            >
-                <Trash2Icon className="size-3.5" />
+            <Button variant="destructive" size="sm" isDisabled={isDeleting} className="w-full">
+                <TrashIcon data-icon="inline-start" />
+                Delete
             </Button>
             <AlertDialog>
                 <AlertDialogHeader>

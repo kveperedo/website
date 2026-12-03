@@ -217,6 +217,7 @@ test.describe("transaction mutations", () => {
             await page.getByRole("button", { name: "Save Transaction" }).click();
             await page.waitForURL(/\/finances(\/?$|\?)/, { timeout: 30000 });
 
+            await gotoAndWaitForHydration(page, "/finances/transactions");
             const id = await getTransactionId(page, description);
             await expect(page.locator(`[data-transaction-id="${id}"]`)).toBeVisible();
         } finally {

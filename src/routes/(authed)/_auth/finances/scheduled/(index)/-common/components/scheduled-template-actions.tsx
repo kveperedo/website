@@ -1,4 +1,4 @@
-import { ArchiveIcon, PauseIcon, PlayIcon } from "lucide-react";
+import { ArchiveIcon, PauseIcon, PlayIcon } from "@phosphor-icons/react";
 
 import type { ScheduledTransactionStatus } from "@/generated/prisma/enums";
 

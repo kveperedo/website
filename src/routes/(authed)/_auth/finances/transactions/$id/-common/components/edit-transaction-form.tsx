@@ -9,6 +9,7 @@ import type { TransactionCategory } from "@/generated/zod/schemas/enums/Transact
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { FieldGroup } from "@/components/ui/field";
 import { TransactionInputSchema } from "@/generated/zod/schemas/variants/input/Transaction.input";
+import { useMediaQuery } from "@/lib/use-media-query";
 import {
     AmountField,
     CategoryField,
@@ -35,6 +36,7 @@ type EditTransactionFormProps = {
 
 function EditTransactionForm({ onSubmit, actions }: EditTransactionFormProps) {
     const { transaction } = Route.useLoaderData();
+    const isSm = useMediaQuery("sm");
 
     const {
         control,
@@ -102,7 +104,7 @@ function EditTransactionForm({ onSubmit, actions }: EditTransactionFormProps) {
                             )}
                         </FieldGroup>
                     </CardContent>
-                    {actions && (
+                    {actions && isSm && (
                         <CardFooter className="justify-end gap-2 p-3">{actions}</CardFooter>
                     )}
                 </Card>

@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRightIcon } from "@phosphor-icons/react";
 import { useId } from "react";
 
 import type { TransactionCategory } from "@/generated/prisma/enums";
@@ -59,7 +59,7 @@ export const UpcomingTransactionsCard = () => {
                     to="/finances/scheduled"
                     aria-label="Manage scheduled transactions"
                 >
-                    <ArrowUpRight />
+                    <ArrowUpRightIcon />
                 </TanstackLinkButton>
             </CardHeader>
             <ScrollArea className="flex min-h-0 flex-col gap-2 overflow-visible px-0 py-3 lg:overflow-y-auto">

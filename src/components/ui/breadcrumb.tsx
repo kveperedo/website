@@ -1,5 +1,5 @@
+import { CaretRightIcon, DotsThreeIcon } from "@phosphor-icons/react";
 import { createLink } from "@tanstack/react-router";
-import { ChevronRightIcon, MoreHorizontalIcon } from "lucide-react";
 import * as React from "react";
 import {
     Breadcrumb as BreadcrumbPrimitive,
@@ -24,7 +24,7 @@ function BreadcrumbList<T extends object>({ className, ...props }: BreadcrumbsPr
         <BreadcrumbsPrimitive
             data-slot="breadcrumb-list"
             className={cn(
-                "flex flex-wrap items-center gap-1.5 text-xs wrap-break-word text-muted-foreground",
+                "flex flex-wrap items-center gap-1.5 text-sm wrap-break-word text-muted-foreground",
                 className,
             )}
             {...props}
@@ -54,7 +54,7 @@ function BreadcrumbItem({
                             aria-hidden="true"
                             className={cn("[&>svg]:size-3.5", separatorClassName)}
                         >
-                            <ChevronRightIcon />
+                            <CaretRightIcon />
                         </span>
                     )}
                 </>
@@ -63,13 +63,14 @@ function BreadcrumbItem({
     );
 }
 
-function BreadcrumbLink({ className, render, ...props }: LinkProps) {
+function BreadcrumbLinkPrimitive({ className, render, ...props }: LinkProps) {
     return (
         <LinkPrimitive
             data-slot="breadcrumb-link"
             className={cn("transition-colors hover:text-foreground", className)}
             render={render}
             {...props}
+            aria-current={undefined}
         />
     );
 }
@@ -96,20 +97,19 @@ function BreadcrumbEllipsis({ className, ...props }: React.ComponentProps<"span"
             className={cn("flex size-5 items-center justify-center [&>svg]:size-4", className)}
             {...props}
         >
-            <MoreHorizontalIcon />
+            <DotsThreeIcon />
             <span className="sr-only">More</span>
         </span>
     );
 }
 
-const TanstackBreadcrumbLink = createLink(BreadcrumbLink);
+const BreadcrumbLink = createLink(BreadcrumbLinkPrimitive);
 
 export {
     Breadcrumb,
     BreadcrumbList,
     BreadcrumbItem,
     BreadcrumbLink,
-    TanstackBreadcrumbLink,
     BreadcrumbPage,
     BreadcrumbEllipsis,
 };

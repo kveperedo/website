@@ -1,4 +1,4 @@
-import { Check, Copy } from "lucide-react";
+import { CheckIcon, CopyIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -37,12 +37,12 @@ export const CopyBlock = ({ label, content, copyLabel, wrap, className }: CopyBl
                 <Button variant="ghost" size="xs" onClick={handleCopy} aria-label={copyLabel}>
                     {copied ? (
                         <>
-                            <Check />
+                            <CheckIcon />
                             <span>Copied!</span>
                         </>
                     ) : (
                         <>
-                            <Copy />
+                            <CopyIcon />
                             <span>Copy</span>
                         </>
                     )}

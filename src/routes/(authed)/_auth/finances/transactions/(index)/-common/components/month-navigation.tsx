@@ -1,5 +1,5 @@
+import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
 import { addMonths, subMonths } from "date-fns";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { TanstackLinkButton } from "@/components/ui/button";
 import { formatLocal } from "@/lib/date-only";
@@ -33,7 +33,7 @@ export function MonthNavigation() {
                 size="icon-sm"
                 aria-label={`Previous month, ${formatLocal(previousDate, "MMMM yyyy")}`}
             >
-                <ChevronLeft />
+                <CaretLeftIcon />
             </TanstackLinkButton>
             <TanstackLinkButton
                 to="/finances/transactions"
@@ -46,7 +46,7 @@ export function MonthNavigation() {
                 size="icon-sm"
                 aria-label={`Next month, ${formatLocal(nextDate, "MMMM yyyy")}`}
             >
-                <ChevronRight />
+                <CaretRightIcon />
             </TanstackLinkButton>
         </div>
     );

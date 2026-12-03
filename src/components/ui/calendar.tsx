@@ -1,7 +1,7 @@
 "use client";
 
+import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
 import { cva } from "class-variance-authority";
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import * as React from "react";
 import {
     Calendar as AriaCalendar,
@@ -146,14 +146,14 @@ function CalendarInner({
                     slot="previous"
                     className="size-(--cell-size) p-0 select-none aria-disabled:opacity-50"
                 >
-                    <ChevronLeftIcon className="size-4" />
+                    <CaretLeftIcon className="size-4" />
                 </Button>
                 <Button
                     variant={buttonVariant}
                     slot="next"
                     className="size-(--cell-size) p-0 select-none aria-disabled:opacity-50"
                 >
-                    <ChevronRightIcon className="size-4" />
+                    <CaretRightIcon className="size-4" />
                 </Button>
             </header>
             {Array.from({ length: numberOfMonths }, (_, i) => (

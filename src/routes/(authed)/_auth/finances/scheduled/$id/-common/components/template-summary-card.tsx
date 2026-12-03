@@ -1,5 +1,5 @@
+import { CalendarCheckIcon } from "@phosphor-icons/react";
 import { format, parseISO } from "date-fns";
-import { CalendarClock } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -31,7 +31,7 @@ export const TemplateSummaryCard = () => {
         <Card variant="flat" className="flex h-full flex-col gap-0 lg:border-0">
             <CardHeader variant="flat" className="justify-between gap-2">
                 <CardTitle variant="flat" className="flex items-center gap-1.5">
-                    <CalendarClock className="size-3.5" />
+                    <CalendarCheckIcon className="size-3.5" />
                     Recurring schedule
                 </CardTitle>
                 <Badge variant={variant}>{label}</Badge>

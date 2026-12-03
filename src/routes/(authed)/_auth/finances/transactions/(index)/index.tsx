@@ -1,26 +1,27 @@
+import { MagnifyingGlassIcon, PlusIcon } from "@phosphor-icons/react";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { SearchIcon } from "lucide-react";
 import { useRef, useState } from "react";
 import { z } from "zod";
 
 import { getMonthlySummaryByMonthFn } from "@/app/finance/analytics/analytics.functions";
 import { getCurrentYearMonth } from "@/app/finance/shared/local-date";
 import { getTransactionsByMonthFn } from "@/app/finance/transactions/transactions.functions";
-import { AppHeader } from "@/components/app-header";
-import { BreadcrumbItem, BreadcrumbPage, TanstackBreadcrumbLink } from "@/components/ui/breadcrumb";
-import { Button } from "@/components/ui/button";
-import { Card, CardHeader, CardTitle } from "@/components/ui/card";
+import { AppContainer } from "@/components/app-container";
+import { PageHeader } from "@/components/page-header";
+import { BreadcrumbItem, BreadcrumbLink } from "@/components/ui/breadcrumb";
+import { Button, TanstackLinkButton } from "@/components/ui/button";
+import { Card, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { TransactionCategorySchema } from "@/generated/zod/schemas/enums/TransactionCategory.schema";
 import { TransactionTypeSchema } from "@/generated/zod/schemas/enums/TransactionType.schema";
 import { formatLocal } from "@/lib/date-only";
-import { useBreakpoint } from "@/lib/use-media-query";
+import { useMediaQuery } from "@/lib/use-media-query";
 import { CategoryToggles } from "@/routes/(authed)/_auth/finances/-common/components/category-toggles";
 import { SummaryCard } from "@/routes/(authed)/_auth/finances/-common/components/summary-card";
 import { TransactionList } from "@/routes/(authed)/_auth/finances/-common/components/transaction-list";
 
-import { FinanceContainer } from "../../-common/components/finance-container";
+import { FinanceFooter } from "../../-common/components/finance-footer";
 import { MonthNavigation } from "./-common/components/month-navigation";
 import { TransactionFilters } from "./-common/components/transaction-filters";
 import { TransactionSearch } from "./-common/components/transaction-search";
@@ -71,7 +72,8 @@ export const Route = createFileRoute("/(authed)/_auth/finances/transactions/(ind
 });
 
 function RouteComponent() {
-    const isMobile = !useBreakpoint("sm");
+    const isSm = useMediaQuery("sm");
+    const isMd = useMediaQuery("md");
     const { transactions, summary, monthLabel, year, month } = Route.useLoaderData();
     const search = Route.useSearch();
     const router = useRouter();
@@ -145,110 +147,119 @@ function RouteComponent() {
     };
 
     return (
-        <FinanceContainer.Root
-            classNames={{
-                root: "flex flex-col [@media(min-height:480px)]:h-dvh [@media(min-height:480px)]:overflow-hidden",
-                main: "min-h-0 flex-1",
-            }}
-            header={
-                <AppHeader>
-                    <BreadcrumbItem>
-                        <TanstackBreadcrumbLink to="/">Home</TanstackBreadcrumbLink>
-                    </BreadcrumbItem>
-                    <BreadcrumbItem>
-                        <TanstackBreadcrumbLink to="/finances">Finances</TanstackBreadcrumbLink>
-                    </BreadcrumbItem>
-                    <BreadcrumbItem>
-                        <BreadcrumbPage>Transactions</BreadcrumbPage>
-                    </BreadcrumbItem>
-                </AppHeader>
-            }
-            footer={<FinanceContainer.Footer />}
-        >
-            <div className="container mx-auto flex min-h-0 flex-1 flex-col gap-4 p-4 sm:flex-row lg:px-0">
-                <h1 className="sr-only">Transactions</h1>
-                <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-                    <Card
-                        variant="flat"
-                        className="flex min-h-0 flex-1 flex-col gap-px border bg-border"
-                    >
-                        <Card variant="flat" className="flex shrink-0 flex-col gap-0 border-0 py-0">
-                            <div className="flex items-center justify-between gap-2 p-3">
-                                <div className="flex min-w-0 items-center gap-2">
-                                    <MonthNavigation />
-                                    <CardTitle variant="flat" className="min-w-0 truncate">
-                                        {monthLabel}
-                                    </CardTitle>
-                                </div>
-                                {isMobile && !isSearchOpen && (
-                                    <Button
-                                        ref={searchButtonRef}
-                                        variant="ghost"
-                                        size="icon-sm"
-                                        className="-mr-1"
-                                        onPress={() => setIsSearchOpen(true)}
-                                        aria-label="Search transactions"
-                                    >
-                                        <SearchIcon />
-                                    </Button>
-                                )}
-                            </div>
-                            {isMobile && isSearchOpen && (
-                                <div className="border-t border-subtle p-3">
-                                    <TransactionSearch
-                                        autoFocus
-                                        onOpenChange={setIsSearchOpen}
-                                        onClose={closeSearch}
-                                    />
-                                </div>
-                            )}
-                            <div className="border-t border-subtle p-3">
-                                <TransactionFilters />
-                            </div>
-                        </Card>
-                        <div className="flex min-h-0 flex-1 flex-col gap-px lg:contents">
-                            <Card
-                                variant="flat"
-                                className="flex min-h-0 min-w-0 flex-1 flex-col border-0 py-0"
+        <AppContainer.Root className="flex flex-col">
+            {isMd && (
+                <AppContainer.Header>
+                    <PageHeader
+                        title="Transactions"
+                        trailingElement={
+                            <TanstackLinkButton
+                                to="/finances/transactions/new"
+                                search={{ returnTo: "/finances/transactions" }}
+                                size="sm"
                             >
-                                <CardHeader variant="flat" className="shrink-0">
-                                    <CardTitle variant="flat">Transactions</CardTitle>
-                                </CardHeader>
-                                <ScrollArea className="min-h-0 flex-1 overflow-x-hidden">
-                                    {renderTransactionsContent()}
-                                </ScrollArea>
-                            </Card>
-                            <SummaryCard
-                                expenses={summary.expenses}
-                                income={summary.income}
-                                label={monthLabel}
-                                expensesDimmed={search.type === "income"}
-                                incomeDimmed={search.type === "expense"}
-                                className="min-w-0 shrink-0 border-0"
-                            />
-                        </div>
-                    </Card>
-                </div>
-                {!isMobile && (
-                    <aside className="w-64 shrink-0 lg:w-72 2xl:w-80">
+                                <PlusIcon />
+                                New transaction
+                            </TanstackLinkButton>
+                        }
+                    >
+                        <BreadcrumbItem>
+                            <BreadcrumbLink to="/">Home</BreadcrumbLink>
+                        </BreadcrumbItem>
+                        <BreadcrumbItem>
+                            <BreadcrumbLink to="/finances">Finances</BreadcrumbLink>
+                        </BreadcrumbItem>
+                    </PageHeader>
+                </AppContainer.Header>
+            )}
+            <AppContainer.Main className="min-h-0 flex-1">
+                <div className="container mx-auto flex min-h-0 flex-1 flex-col gap-4 p-4 sm:flex-row lg:px-0">
+                    {!isMd && <h1 className="sr-only">Transactions</h1>}
+                    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
                         <Card
                             variant="flat"
-                            className="flex max-h-full flex-col gap-4 overflow-y-auto p-4"
+                            className="flex min-h-0 flex-1 flex-col gap-px border bg-border"
                         >
-                            <p className="shrink-0 text-xs font-medium text-muted-foreground">
-                                Filters
-                            </p>
-                            <TransactionSearch />
-                            <CategoryToggles
-                                selectedCategories={selectedCategories}
-                                onSelectionChange={(categories) =>
-                                    navigateTransactionFilters({ categories })
-                                }
-                            />
+                            <Card
+                                variant="flat"
+                                className="flex shrink-0 flex-col gap-0 border-0 py-0"
+                            >
+                                <div className="flex items-center justify-between gap-2 p-3">
+                                    <div className="flex min-w-0 items-center gap-2">
+                                        <MonthNavigation />
+                                        <CardTitle variant="flat" className="min-w-0 truncate">
+                                            {monthLabel}
+                                        </CardTitle>
+                                    </div>
+                                    {!isSm && !isSearchOpen && (
+                                        <Button
+                                            ref={searchButtonRef}
+                                            variant="ghost"
+                                            size="icon-sm"
+                                            className="-mr-1"
+                                            onPress={() => setIsSearchOpen(true)}
+                                            aria-label="Search transactions"
+                                        >
+                                            <MagnifyingGlassIcon />
+                                        </Button>
+                                    )}
+                                </div>
+                                {!isSm && isSearchOpen && (
+                                    <div className="border-t border-subtle p-3">
+                                        <TransactionSearch
+                                            autoFocus
+                                            onOpenChange={setIsSearchOpen}
+                                            onClose={closeSearch}
+                                        />
+                                    </div>
+                                )}
+                                <div className="border-t border-subtle p-3">
+                                    <TransactionFilters />
+                                </div>
+                            </Card>
+                            <div className="flex min-h-0 flex-1 flex-col gap-px lg:contents">
+                                <Card
+                                    variant="flat"
+                                    className="flex min-h-0 min-w-0 flex-1 flex-col border-0 py-0"
+                                >
+                                    <h2 className="sr-only">Transactions</h2>
+                                    <ScrollArea className="min-h-0 flex-1 overflow-x-hidden">
+                                        {renderTransactionsContent()}
+                                    </ScrollArea>
+                                </Card>
+                                <SummaryCard
+                                    expenses={summary.expenses}
+                                    income={summary.income}
+                                    label={monthLabel}
+                                    expensesDimmed={search.type === "income"}
+                                    incomeDimmed={search.type === "expense"}
+                                    className="min-w-0 shrink-0 border-0"
+                                />
+                            </div>
                         </Card>
-                    </aside>
-                )}
-            </div>
-        </FinanceContainer.Root>
+                    </div>
+                    {isSm && (
+                        <aside className="w-64 shrink-0 lg:w-72 2xl:w-80">
+                            <Card
+                                variant="flat"
+                                className="flex max-h-full flex-col gap-4 overflow-y-auto p-4"
+                            >
+                                <p className="shrink-0 text-xs font-medium text-muted-foreground">
+                                    Filters
+                                </p>
+                                <TransactionSearch />
+                                <CategoryToggles
+                                    selectedCategories={selectedCategories}
+                                    onSelectionChange={(categories) =>
+                                        navigateTransactionFilters({ categories })
+                                    }
+                                />
+                            </Card>
+                        </aside>
+                    )}
+                </div>
+            </AppContainer.Main>
+            {!isMd && <FinanceFooter.Root cta={<FinanceFooter.CreateNewButton />} />}
+        </AppContainer.Root>
     );
 }

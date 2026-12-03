@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { ChevronLeftIcon } from "lucide-react";
+import { CaretLeftIcon } from "@phosphor-icons/react";
 
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -60,7 +60,7 @@ export const ResumeInspector = () => {
                         aria-label="Back to list"
                         onPress={backToSection}
                     >
-                        <ChevronLeftIcon className="size-4" />
+                        <CaretLeftIcon className="size-4" />
                     </Button>
                 )}
                 <span className="truncate px-1 text-xs font-medium text-foreground">

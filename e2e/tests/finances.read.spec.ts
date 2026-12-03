@@ -43,6 +43,7 @@ test.describe("dashboard", () => {
     });
 
     test("footer navigation changes sections", async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 700 });
         await gotoAndWaitForHydration(page, "/finances");
         const navigation = page.getByRole("navigation", { name: "Finance navigation" });
         await navigation.getByRole("link", { name: "Transactions", exact: true }).click();

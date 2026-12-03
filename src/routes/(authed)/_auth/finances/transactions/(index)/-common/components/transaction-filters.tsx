@@ -1,6 +1,7 @@
 import type { TransactionType } from "@/generated/prisma/enums";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useMediaQuery } from "@/lib/use-media-query";
 import { cn } from "@/lib/utils";
 import { CategoryFilter } from "@/routes/(authed)/_auth/finances/-common/components/category-filter";
 
@@ -14,6 +15,7 @@ const TRANSACTION_TYPE_DOT_STYLES = {
 
 export function TransactionFilters() {
     const search = Route.useSearch();
+    const isSm = useMediaQuery("sm");
     const selectedCategories = search.categories ?? [];
     const navigate = useTransactionFilterNavigation();
 
@@ -57,8 +59,8 @@ export function TransactionFilters() {
                 <TabsContent id="expense" className="sr-only" />
                 <TabsContent id="income" className="sr-only" />
             </Tabs>
-            {search.type !== "income" && (
-                <div className="ml-auto sm:hidden">
+            {search.type !== "income" && !isSm && (
+                <div className="ml-auto">
                     <CategoryFilter
                         selectedCategories={selectedCategories}
                         onSelectionChange={(categories) => navigate({ categories })}

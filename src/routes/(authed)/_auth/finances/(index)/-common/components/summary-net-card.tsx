@@ -1,5 +1,5 @@
+import { TrendDownIcon, TrendUpIcon } from "@phosphor-icons/react";
 import { useServerFn } from "@tanstack/react-start";
-import { TrendingDownIcon, TrendingUpIcon } from "lucide-react";
 import { useOptimistic, useState, useTransition } from "react";
 
 import { setHideSummaryCardAmountsFn } from "@/app/finance/preferences/preferences.functions";
@@ -213,9 +213,9 @@ function PaceComparison({ hideAmounts }: AmountVisibilityProps) {
                 )}
             >
                 {paceDiff > 0 ? (
-                    <TrendingUpIcon className="size-3 shrink-0" />
+                    <TrendUpIcon className="size-3 shrink-0" />
                 ) : (
-                    <TrendingDownIcon className="size-3 shrink-0" />
+                    <TrendDownIcon className="size-3 shrink-0" />
                 )}
                 <span>
                     <span className="font-mono">

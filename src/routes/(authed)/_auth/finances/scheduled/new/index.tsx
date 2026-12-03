@@ -6,18 +6,19 @@ import type { ScheduledFormEditData } from "@/app/finance/scheduled/scheduled.sc
 import type { TransactionCategory } from "@/generated/prisma/enums";
 
 import { createStandaloneScheduledTemplateFn } from "@/app/finance/scheduled/scheduled.functions";
-import { AppHeader } from "@/components/app-header";
-import { BreadcrumbItem, BreadcrumbPage, TanstackBreadcrumbLink } from "@/components/ui/breadcrumb";
+import { AppContainer } from "@/components/app-container";
+import { PageHeader } from "@/components/page-header";
+import { BreadcrumbItem, BreadcrumbLink } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import { todayDateOnly } from "@/lib/date-only";
+import { useMediaQuery } from "@/lib/use-media-query";
 
 import {
     FORM_ID,
     ScheduledTransactionForm,
 } from "../-common/components/scheduled-transaction-form";
-import { FinanceContainer } from "../../-common/components/finance-container";
 
 const DEFAULT_VALUES: ScheduledFormEditData = {
     description: "",
@@ -41,10 +42,29 @@ function RouteComponent() {
     const router = useRouter();
     const createTemplate = useServerFn(createStandaloneScheduledTemplateFn);
     const [isSaving, setIsSaving] = useState(false);
+    const isSm = useMediaQuery("sm");
+    const isMd = useMediaQuery("md");
 
     const handleBack = () => {
         void router.navigate({ to: "/finances/scheduled" });
     };
+
+    const actions = (
+        <>
+            <Button variant="secondary" className="flex-1 sm:flex-none" onPress={handleBack}>
+                Cancel
+            </Button>
+            <Button
+                className="flex-1 sm:flex-none"
+                type="submit"
+                form={FORM_ID}
+                isDisabled={isSaving}
+            >
+                {isSaving && <Spinner data-icon="inline-start" />}
+                Create Schedule
+            </Button>
+        </>
+    );
 
     const handleSubmit = async (data: ScheduledFormEditData) => {
         setIsSaving(true);
@@ -72,64 +92,45 @@ function RouteComponent() {
     };
 
     return (
-        <FinanceContainer.Root
-            classNames={{
-                root: "flex flex-col lg:h-dvh lg:overflow-hidden",
-                main: "min-h-0 flex-1",
-            }}
-            header={
-                <AppHeader>
-                    <BreadcrumbItem>
-                        <TanstackBreadcrumbLink to="/">Home</TanstackBreadcrumbLink>
-                    </BreadcrumbItem>
-                    <BreadcrumbItem>
-                        <TanstackBreadcrumbLink to="/finances">Finances</TanstackBreadcrumbLink>
-                    </BreadcrumbItem>
-                    <BreadcrumbItem>
-                        <TanstackBreadcrumbLink to="/finances/scheduled">
-                            Scheduled
-                        </TanstackBreadcrumbLink>
-                    </BreadcrumbItem>
-                    <BreadcrumbItem>
-                        <BreadcrumbPage>New Schedule</BreadcrumbPage>
-                    </BreadcrumbItem>
-                </AppHeader>
-            }
-        >
-            <div className="mx-auto flex h-full w-full max-w-5xl flex-1 flex-col overflow-y-auto p-4 sm:px-0">
-                <h1 className="sr-only">New scheduled transaction</h1>
-                <div className="m-auto w-full">
-                    <Card
-                        variant="flat"
-                        className="flex w-full flex-col border-0 bg-transparent lg:border lg:bg-border"
-                    >
-                        <ScheduledTransactionForm
-                            defaultValues={DEFAULT_VALUES}
-                            onSubmit={handleSubmit}
-                            actions={
-                                <>
-                                    <Button
-                                        variant="secondary"
-                                        className="flex-1 sm:flex-none"
-                                        onPress={handleBack}
-                                    >
-                                        Cancel
-                                    </Button>
-                                    <Button
-                                        className="flex-1 sm:flex-none"
-                                        type="submit"
-                                        form={FORM_ID}
-                                        isDisabled={isSaving}
-                                    >
-                                        {isSaving && <Spinner data-icon="inline-start" />}
-                                        Create Schedule
-                                    </Button>
-                                </>
-                            }
-                        />
-                    </Card>
+        <AppContainer.Root className="flex flex-col lg:h-dvh lg:overflow-hidden">
+            {isMd && (
+                <AppContainer.Header>
+                    <PageHeader title="New schedule">
+                        <BreadcrumbItem>
+                            <BreadcrumbLink to="/">Home</BreadcrumbLink>
+                        </BreadcrumbItem>
+                        <BreadcrumbItem>
+                            <BreadcrumbLink to="/finances">Finances</BreadcrumbLink>
+                        </BreadcrumbItem>
+                        <BreadcrumbItem>
+                            <BreadcrumbLink to="/finances/scheduled">Scheduled</BreadcrumbLink>
+                        </BreadcrumbItem>
+                    </PageHeader>
+                </AppContainer.Header>
+            )}
+            <AppContainer.Main className="min-h-0 flex-1">
+                <div className="mx-auto flex h-full w-full max-w-5xl flex-1 flex-col overflow-y-auto p-4 sm:px-0">
+                    <div className="m-auto w-full">
+                        <Card
+                            variant="flat"
+                            className="flex w-full flex-col border-0 bg-transparent lg:border lg:bg-border"
+                        >
+                            <ScheduledTransactionForm
+                                defaultValues={DEFAULT_VALUES}
+                                onSubmit={handleSubmit}
+                                actions={actions}
+                            />
+                        </Card>
+                    </div>
                 </div>
-            </div>
-        </FinanceContainer.Root>
+            </AppContainer.Main>
+            {!isSm && (
+                <AppContainer.Footer>
+                    <div className="container mx-auto flex items-center justify-end gap-2 p-3">
+                        {actions}
+                    </div>
+                </AppContainer.Footer>
+            )}
+        </AppContainer.Root>
     );
 }

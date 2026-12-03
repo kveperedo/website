@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ChevronLeftIcon, ChevronRightIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { CaretLeftIcon, CaretRightIcon, PlusIcon, TrashIcon } from "@phosphor-icons/react";
 import { useEffect, useState, type ReactNode } from "react";
 import { FormProvider, useFieldArray, useForm } from "react-hook-form";
 
@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { dateOnlyToDatabaseDate, todayDateOnly } from "@/lib/date-only";
-import { cn } from "@/lib/utils";
+import { useMediaQuery } from "@/lib/use-media-query";
 
 import {
     transactionFormSchema,
@@ -48,6 +48,8 @@ type TransactionFormProps = {
 
 function TransactionForm({ onSubmit, onCountChange, isSaving, actions }: TransactionFormProps) {
     const [queuedTransactions] = useState(transactionQueue.read);
+    const isSm = useMediaQuery("sm");
+    const isLg = useMediaQuery("lg");
 
     const methods = useForm<TransactionFormData>({
         resolver: zodResolver(transactionFormSchema),
@@ -64,6 +66,7 @@ function TransactionForm({ onSubmit, onCountChange, isSaving, actions }: Transac
         name: "transactions",
     });
     const [activeIndex, setActiveIndex] = useState(0);
+    const shouldShowAddButton = fields.length === 0 || !isLg;
 
     useEffect(() => {
         onCountChange(fields.length);
@@ -147,7 +150,7 @@ function TransactionForm({ onSubmit, onCountChange, isSaving, actions }: Transac
                                                         setActiveTransaction(activeIndex - 1)
                                                     }
                                                 >
-                                                    <ChevronLeftIcon />
+                                                    <CaretLeftIcon />
                                                 </Button>
                                                 <Button
                                                     type="button"
@@ -159,7 +162,7 @@ function TransactionForm({ onSubmit, onCountChange, isSaving, actions }: Transac
                                                         setActiveTransaction(activeIndex + 1)
                                                     }
                                                 >
-                                                    <ChevronRightIcon />
+                                                    <CaretRightIcon />
                                                 </Button>
                                             </div>
                                             <CardTitle variant="flat" className="shrink-0">
@@ -174,7 +177,7 @@ function TransactionForm({ onSubmit, onCountChange, isSaving, actions }: Transac
                                                 aria-label={`Delete transaction ${activeIndex + 1}`}
                                                 onPress={() => handleRemove(activeIndex)}
                                             >
-                                                <Trash2Icon data-icon="inline-start" />
+                                                <TrashIcon data-icon="inline-start" />
                                                 Delete
                                             </Button>
                                         </div>
@@ -195,23 +198,24 @@ function TransactionForm({ onSubmit, onCountChange, isSaving, actions }: Transac
                             </div>
                         )}
                     </fieldset>
-                    <CardFooter className="justify-end gap-2 border-t border-subtle bg-card p-3">
-                        {actions}
-                    </CardFooter>
-                </Card>
-                <Button
-                    type="button"
-                    variant="outline"
-                    className={cn(
-                        "w-full sm:w-auto sm:self-start",
-                        fields.length > 0 && "lg:hidden",
+                    {isSm && (
+                        <CardFooter className="justify-end gap-2 border-t border-subtle bg-card p-3">
+                            {actions}
+                        </CardFooter>
                     )}
-                    onPress={handleAdd}
-                    isDisabled={isSaving}
-                >
-                    <PlusIcon data-icon="inline-start" />
-                    Add transaction
-                </Button>
+                </Card>
+                {shouldShowAddButton && (
+                    <Button
+                        type="button"
+                        variant="outline"
+                        className="w-full sm:w-auto sm:self-start"
+                        onPress={handleAdd}
+                        isDisabled={isSaving}
+                    >
+                        <PlusIcon data-icon="inline-start" />
+                        Add transaction
+                    </Button>
+                )}
             </form>
         </FormProvider>
     );

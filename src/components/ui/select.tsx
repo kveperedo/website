@@ -1,4 +1,4 @@
-import { ChevronDownIcon, SearchIcon, CheckIcon } from "lucide-react";
+import { CaretDownIcon, MagnifyingGlassIcon, CheckIcon } from "@phosphor-icons/react";
 import * as React from "react";
 import {
     Button as ButtonPrimitive,
@@ -77,7 +77,7 @@ function SelectTrigger({
             {...props}
         >
             {children}
-            <ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground" />
+            <CaretDownIcon className="pointer-events-none size-4 text-muted-foreground" />
         </ButtonPrimitive>
     );
 }
@@ -161,7 +161,7 @@ function SelectInput({ className, ...props }: SearchFieldProps) {
                     className="[&::-webkit-search-cancel-button]:hidden"
                 />
                 <InputGroupAddon>
-                    <SearchIcon className="size-4 shrink-0 opacity-50" />
+                    <MagnifyingGlassIcon className="size-4 shrink-0 opacity-50" />
                 </InputGroupAddon>
             </InputGroup>
         </SearchField>

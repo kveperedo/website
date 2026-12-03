@@ -1,5 +1,5 @@
+import { MoneyIcon, BriefcaseIcon, SignInIcon, GearIcon } from "@phosphor-icons/react";
 import { getRouteApi } from "@tanstack/react-router";
-import { BanknoteIcon, BriefcaseBusinessIcon, LogInIcon, SettingsIcon } from "lucide-react";
 
 import { LinkButton, TanstackLinkButton } from "@/components/ui/button";
 
@@ -22,23 +22,23 @@ export const IntroductionSection = () => {
         >
             <div className="absolute top-5 right-5 flex items-center gap-2">
                 <TanstackLinkButton to="/config" variant="ghost" size="sm">
-                    <SettingsIcon />
+                    <GearIcon />
                     Config
                 </TanstackLinkButton>
                 {isUserLoggedIn ? (
                     <>
                         <TanstackLinkButton to="/applications" variant="ghost" size="sm">
-                            <BriefcaseBusinessIcon />
+                            <BriefcaseIcon />
                             Applications
                         </TanstackLinkButton>
                         <TanstackLinkButton to="/finances" variant="ghost" size="sm">
-                            <BanknoteIcon />
+                            <MoneyIcon />
                             Finances
                         </TanstackLinkButton>
                     </>
                 ) : (
                     <TanstackLinkButton to="/login" variant="ghost" size="sm">
-                        <LogInIcon />
+                        <SignInIcon />
                         Login
                     </TanstackLinkButton>
                 )}
