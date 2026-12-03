@@ -9,12 +9,14 @@ import {
     updateApplicationFn,
 } from "@/app/applications/applications.functions";
 import { AppContainer } from "@/components/app-container";
-import { BackButton } from "@/components/back-button";
+import { PageHeader } from "@/components/page-header";
+import { BreadcrumbItem, BreadcrumbLink } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { FieldGroup } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
 import { databaseDateToDateOnly } from "@/lib/date-only";
+import { useMediaQuery } from "@/lib/use-media-query";
 
 import {
     ApplicationAppliedAtField,
@@ -49,6 +51,7 @@ export const Route = createFileRoute("/(authed)/_auth/applications/$id/")({
 });
 
 function RouteComponent() {
+    const isMd = useMediaQuery("md");
     const router = useRouter();
     const { application } = Route.useLoaderData();
     const updateApplication = useServerFn(updateApplicationFn);
@@ -82,22 +85,47 @@ function RouteComponent() {
     };
 
     return (
-        <AppContainer
-            classNames={{
-                root: "flex flex-col",
-                main: "flex-1",
-            }}
-            header={
-                <div className="flex items-center gap-3">
-                    <BackButton to="/applications" search={backSearch} variant="icon" />
-                    <div className="flex min-w-0 flex-1 items-baseline gap-2">
-                        <h1 className="min-w-0 truncate text-lg font-medium text-foreground">
-                            {application.position}
-                        </h1>
-                        <span className="min-w-0 truncate text-xs text-muted-foreground">
-                            {application.company}
-                        </span>
-                    </div>
+        <AppContainer.Root className="flex flex-col">
+            {isMd && (
+                <AppContainer.Header>
+                    <PageHeader title="Edit application">
+                        <BreadcrumbItem>
+                            <BreadcrumbLink to="/">Home</BreadcrumbLink>
+                        </BreadcrumbItem>
+                        <BreadcrumbItem>
+                            <BreadcrumbLink to="/applications" search={backSearch}>
+                                Applications
+                            </BreadcrumbLink>
+                        </BreadcrumbItem>
+                    </PageHeader>
+                </AppContainer.Header>
+            )}
+            <AppContainer.Main className="flex-1">
+                <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 p-4 md:pb-20">
+                    <ApplicationForm
+                        defaultValues={defaultValues}
+                        onSubmit={handleSubmit}
+                        isDisabled={isSaving}
+                    >
+                        {({ isDisabled }) => (
+                            <Card className="flex flex-col gap-5 p-5">
+                                <div className="grid gap-5 lg:grid-cols-2">
+                                    <PositionTextField isDisabled={isDisabled} />
+                                    <CompanyTextField isDisabled={isDisabled} />
+                                </div>
+
+                                <div className="grid gap-5 lg:grid-cols-2">
+                                    <ApplicationStatusField isDisabled={isDisabled} />
+                                    <LinkTextField isDisabled={isDisabled} />
+                                </div>
+
+                                <FieldGroup className="border-t border-border pt-5">
+                                    <ApplicationAppliedAtField isDisabled={isDisabled} />
+                                    <NotesTextareaField isDisabled={isDisabled} />
+                                </FieldGroup>
+                            </Card>
+                        )}
+                    </ApplicationForm>
                     <DeleteApplicationButton
                         applicationId={application.id}
                         onDeleted={() =>
@@ -105,46 +133,28 @@ function RouteComponent() {
                         }
                     />
                 </div>
-            }
-            footer={
-                <div className="container mx-auto flex h-16 items-center justify-end gap-4 px-4">
-                    <Button variant="secondary" onPress={handleBack} isDisabled={isSaving}>
+            </AppContainer.Main>
+            <AppContainer.Footer>
+                <div className="container mx-auto flex h-16 w-full items-center justify-end gap-4 px-4">
+                    <Button
+                        variant="secondary"
+                        className={!isMd ? "flex-1" : undefined}
+                        onPress={handleBack}
+                        isDisabled={isSaving}
+                    >
                         Cancel
                     </Button>
-                    <Button type="submit" form={FORM_ID} isDisabled={isSaving}>
+                    <Button
+                        className={!isMd ? "flex-1" : undefined}
+                        type="submit"
+                        form={FORM_ID}
+                        isDisabled={isSaving}
+                    >
                         {isSaving && <Spinner data-icon="inline-start" />}
                         Save changes
                     </Button>
                 </div>
-            }
-        >
-            <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 p-4">
-                <ApplicationForm
-                    className="flex-1"
-                    defaultValues={defaultValues}
-                    onSubmit={handleSubmit}
-                    isDisabled={isSaving}
-                >
-                    {({ isDisabled }) => (
-                        <Card className="flex flex-1 flex-col gap-5 p-5">
-                            <div className="grid gap-5 lg:grid-cols-2">
-                                <PositionTextField isDisabled={isDisabled} />
-                                <CompanyTextField isDisabled={isDisabled} />
-                            </div>
-
-                            <div className="grid gap-5 lg:grid-cols-2">
-                                <ApplicationStatusField isDisabled={isDisabled} />
-                                <LinkTextField isDisabled={isDisabled} />
-                            </div>
-
-                            <FieldGroup className="border-t border-border pt-5">
-                                <ApplicationAppliedAtField isDisabled={isDisabled} />
-                                <NotesTextareaField isDisabled={isDisabled} />
-                            </FieldGroup>
-                        </Card>
-                    )}
-                </ApplicationForm>
-            </div>
-        </AppContainer>
+            </AppContainer.Footer>
+        </AppContainer.Root>
     );
 }

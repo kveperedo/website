@@ -24,7 +24,7 @@ function BreadcrumbList<T extends object>({ className, ...props }: BreadcrumbsPr
         <BreadcrumbsPrimitive
             data-slot="breadcrumb-list"
             className={cn(
-                "flex flex-wrap items-center gap-1.5 text-xs wrap-break-word text-muted-foreground",
+                "flex flex-wrap items-center gap-1.5 text-sm wrap-break-word text-muted-foreground",
                 className,
             )}
             {...props}
@@ -63,13 +63,14 @@ function BreadcrumbItem({
     );
 }
 
-function BreadcrumbLink({ className, render, ...props }: LinkProps) {
+function BreadcrumbLinkPrimitive({ className, render, ...props }: LinkProps) {
     return (
         <LinkPrimitive
             data-slot="breadcrumb-link"
             className={cn("transition-colors hover:text-foreground", className)}
             render={render}
             {...props}
+            aria-current={undefined}
         />
     );
 }
@@ -102,14 +103,13 @@ function BreadcrumbEllipsis({ className, ...props }: React.ComponentProps<"span"
     );
 }
 
-const TanstackBreadcrumbLink = createLink(BreadcrumbLink);
+const BreadcrumbLink = createLink(BreadcrumbLinkPrimitive);
 
 export {
     Breadcrumb,
     BreadcrumbList,
     BreadcrumbItem,
     BreadcrumbLink,
-    TanstackBreadcrumbLink,
     BreadcrumbPage,
     BreadcrumbEllipsis,
 };

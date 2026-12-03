@@ -7,14 +7,15 @@ import {
     getTransactionByIdFn,
     updateTransactionFn,
 } from "@/app/finance/transactions/transactions.functions";
-import { AppHeader } from "@/components/app-header";
-import { BreadcrumbItem, BreadcrumbPage, TanstackBreadcrumbLink } from "@/components/ui/breadcrumb";
+import { AppContainer } from "@/components/app-container";
+import { PageHeader } from "@/components/page-header";
+import { BreadcrumbItem, BreadcrumbLink } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { TransactionCategorySchema } from "@/generated/zod/schemas/enums/TransactionCategory.schema";
 import { TransactionTypeSchema } from "@/generated/zod/schemas/enums/TransactionType.schema";
+import { useMediaQuery } from "@/lib/use-media-query";
 
-import { FinanceContainer } from "../../-common/components/finance-container";
 import {
     EditTransactionForm,
     FORM_ID,
@@ -58,6 +59,8 @@ function RouteComponent() {
     const { transaction } = Route.useLoaderData();
     const updateTransaction = useServerFn(updateTransactionFn);
     const [isSaving, setIsSaving] = useState(false);
+    const isSm = useMediaQuery("sm");
+    const isMd = useMediaQuery("md");
 
     const handleBack = () => {
         void router.navigate({
@@ -65,6 +68,23 @@ function RouteComponent() {
             search: (current) => ({ ...current }),
         });
     };
+
+    const actions = (
+        <>
+            <Button variant="secondary" className="flex-1 sm:flex-none" onPress={handleBack}>
+                Cancel
+            </Button>
+            <Button
+                className="flex-1 sm:flex-none"
+                type="submit"
+                form={FORM_ID}
+                isDisabled={isSaving}
+            >
+                {isSaving && <Spinner data-icon="inline-start" />}
+                Save Changes
+            </Button>
+        </>
+    );
 
     const handleSubmit = async (updatedTransaction: EditFormData) => {
         setIsSaving(true);
@@ -89,51 +109,31 @@ function RouteComponent() {
     };
 
     return (
-        <FinanceContainer.Root
-            classNames={{
-                root: "flex flex-col lg:h-dvh lg:overflow-hidden",
-                main: "min-h-0 flex-1",
-            }}
-            header={
-                <AppHeader>
-                    <BreadcrumbItem>
-                        <TanstackBreadcrumbLink to="/">Home</TanstackBreadcrumbLink>
-                    </BreadcrumbItem>
-                    <BreadcrumbItem>
-                        <TanstackBreadcrumbLink to="/finances">Finances</TanstackBreadcrumbLink>
-                    </BreadcrumbItem>
-                    <BreadcrumbItem>
-                        <BreadcrumbPage>Edit Transaction</BreadcrumbPage>
-                    </BreadcrumbItem>
-                </AppHeader>
-            }
-        >
-            <div className="mx-auto flex h-full w-full max-w-5xl flex-1 flex-col items-center justify-center gap-4 p-4 sm:px-0">
-                <h1 className="sr-only">Edit transaction</h1>
-                <EditTransactionForm
-                    onSubmit={handleSubmit}
-                    actions={
-                        <>
-                            <Button
-                                variant="secondary"
-                                className="flex-1 sm:flex-none"
-                                onPress={handleBack}
-                            >
-                                Cancel
-                            </Button>
-                            <Button
-                                className="flex-1 sm:flex-none"
-                                type="submit"
-                                form={FORM_ID}
-                                isDisabled={isSaving}
-                            >
-                                {isSaving && <Spinner data-icon="inline-start" />}
-                                Save Changes
-                            </Button>
-                        </>
-                    }
-                />
-            </div>
-        </FinanceContainer.Root>
+        <AppContainer.Root className="flex flex-col lg:h-dvh lg:overflow-hidden">
+            {isMd && (
+                <AppContainer.Header>
+                    <PageHeader title="Edit transaction">
+                        <BreadcrumbItem>
+                            <BreadcrumbLink to="/">Home</BreadcrumbLink>
+                        </BreadcrumbItem>
+                        <BreadcrumbItem>
+                            <BreadcrumbLink to="/finances">Finances</BreadcrumbLink>
+                        </BreadcrumbItem>
+                    </PageHeader>
+                </AppContainer.Header>
+            )}
+            <AppContainer.Main className="min-h-0 flex-1">
+                <div className="mx-auto flex h-full w-full max-w-5xl flex-1 flex-col items-center justify-center gap-4 p-4 sm:px-0">
+                    <EditTransactionForm onSubmit={handleSubmit} actions={actions} />
+                </div>
+            </AppContainer.Main>
+            {!isSm && (
+                <AppContainer.Footer>
+                    <div className="container mx-auto flex items-center justify-end gap-2 p-3">
+                        {actions}
+                    </div>
+                </AppContainer.Footer>
+            )}
+        </AppContainer.Root>
     );
 }

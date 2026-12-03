@@ -13,7 +13,7 @@ export const TAILWIND_BREAKPOINTS = {
 
 export type TailwindBreakpoint = keyof typeof TAILWIND_BREAKPOINTS;
 
-export function useBreakpoint(breakpoint: TailwindBreakpoint) {
+export function useMediaQuery(breakpoint: TailwindBreakpoint) {
     const [matches, setMatches] = useState(false);
 
     useEffect(() => {

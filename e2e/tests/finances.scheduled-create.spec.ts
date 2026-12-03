@@ -213,7 +213,7 @@ test.describe("scheduled creation via /scheduled/new", () => {
             await createStandaloneTemplateFixture(page, description, { amount: 10 });
             await gotoAndWaitForHydration(page, "/finances/scheduled");
             await expect(
-                page.getByRole("heading", { name: "Scheduled Transactions" }),
+                page.getByRole("heading", { name: "Scheduled", exact: true }),
             ).toBeVisible();
             await expect(page.getByRole("link", { name: "New schedule" })).toBeVisible();
             await expect(page.getByTestId("scheduled-summary-expenses")).toBeVisible();

@@ -47,13 +47,9 @@ export const DeleteApplicationButton = ({
 
     return (
         <AlertDialogTrigger>
-            <Button
-                variant="ghost"
-                size="icon-sm"
-                isDisabled={isDeleting}
-                aria-label="Delete application"
-            >
-                <TrashIcon className="size-3.5" />
+            <Button variant="destructive" size="sm" isDisabled={isDeleting} className="w-full">
+                <TrashIcon data-icon="inline-start" />
+                Delete
             </Button>
             <AlertDialog>
                 <AlertDialogHeader>

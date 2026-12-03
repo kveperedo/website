@@ -10,13 +10,15 @@ import {
     getScheduledTransactionTemplatesFn,
     toggleScheduledTransactionTemplateFn,
 } from "@/app/finance/scheduled/scheduled.functions";
-import { AppHeader } from "@/components/app-header";
-import { BreadcrumbItem, BreadcrumbPage, TanstackBreadcrumbLink } from "@/components/ui/breadcrumb";
+import { AppContainer } from "@/components/app-container";
+import { PageHeader } from "@/components/page-header";
+import { BreadcrumbItem, BreadcrumbLink } from "@/components/ui/breadcrumb";
 import { TanstackLinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useMediaQuery } from "@/lib/use-media-query";
 
-import { FinanceContainer } from "../../-common/components/finance-container";
+import { FinanceFooter } from "../../-common/components/finance-footer";
 import { SummaryCard } from "../../-common/components/summary-card";
 import { ScheduledTransactionList } from "./-common/components/scheduled-transaction-list";
 
@@ -53,6 +55,7 @@ function RouteComponent() {
     const { summary } = Route.useLoaderData();
     const { view } = Route.useSearch();
     const router = useRouter();
+    const isMd = useMediaQuery("md");
     const archiveScheduledTransactionTemplate = useServerFn(archiveScheduledTransactionTemplateFn);
     const toggleScheduledTransactionTemplate = useServerFn(toggleScheduledTransactionTemplateFn);
 
@@ -82,86 +85,94 @@ function RouteComponent() {
     };
 
     return (
-        <FinanceContainer.Root
-            classNames={{
-                root: "flex flex-col lg:h-dvh lg:overflow-hidden",
-                main: "min-h-0 flex-1",
-            }}
-            header={
-                <AppHeader
-                    trailingElement={
-                        <TanstackLinkButton to="/finances/scheduled/new" size="sm" preload="intent">
-                            <PlusIcon className="size-3.5" />
-                            New schedule
-                        </TanstackLinkButton>
-                    }
-                >
-                    <BreadcrumbItem>
-                        <TanstackBreadcrumbLink to="/">Home</TanstackBreadcrumbLink>
-                    </BreadcrumbItem>
-                    <BreadcrumbItem>
-                        <TanstackBreadcrumbLink to="/finances">Finances</TanstackBreadcrumbLink>
-                    </BreadcrumbItem>
-                    <BreadcrumbItem>
-                        <BreadcrumbPage>Scheduled</BreadcrumbPage>
-                    </BreadcrumbItem>
-                </AppHeader>
-            }
-            footer={<FinanceContainer.Footer />}
-        >
-            <div className="container mx-auto flex min-h-0 flex-1 flex-col gap-4 p-4 lg:px-0">
-                <h1 className="sr-only">Scheduled transactions</h1>
-                <Card
-                    variant="flat"
-                    className="flex min-h-0 flex-1 flex-col gap-px border bg-border"
-                >
-                    <Card variant="flat" className="flex shrink-0 flex-col gap-0 border-0 py-0">
-                        <div className="p-3">
-                            <Tabs
-                                selectedKey={current}
-                                onSelectionChange={(key) => {
-                                    if (key === "archived") {
-                                        void router.navigate({
-                                            to: "/finances/scheduled",
-                                            search: { view: "archived" },
-                                        });
-                                    } else {
-                                        void router.navigate({ to: "/finances/scheduled" });
-                                    }
-                                }}
-                                className="gap-0"
+        <AppContainer.Root className="flex flex-col lg:h-dvh lg:overflow-hidden">
+            {isMd && (
+                <AppContainer.Header>
+                    <PageHeader
+                        title="Scheduled"
+                        trailingElement={
+                            <TanstackLinkButton
+                                to="/finances/scheduled/new"
+                                size="sm"
+                                preload="intent"
+                                aria-label="New schedule"
                             >
-                                <TabsList
-                                    variant="line"
-                                    aria-label="Scheduled transaction views"
-                                    className="flex-wrap"
+                                <PlusIcon className="size-3.5" />
+                                <span>New schedule</span>
+                            </TanstackLinkButton>
+                        }
+                    >
+                        <BreadcrumbItem>
+                            <BreadcrumbLink to="/">Home</BreadcrumbLink>
+                        </BreadcrumbItem>
+                        <BreadcrumbItem>
+                            <BreadcrumbLink to="/finances">Finances</BreadcrumbLink>
+                        </BreadcrumbItem>
+                    </PageHeader>
+                </AppContainer.Header>
+            )}
+            <AppContainer.Main className="min-h-0 flex-1">
+                <div className="container mx-auto flex min-h-0 flex-1 flex-col gap-4 p-4 lg:px-0">
+                    {!isMd && <h1 className="sr-only">Scheduled</h1>}
+                    <Card
+                        variant="flat"
+                        className="flex min-h-0 flex-1 flex-col gap-px border bg-border"
+                    >
+                        <Card variant="flat" className="flex shrink-0 flex-col gap-0 border-0 py-0">
+                            <div className="flex items-center justify-between gap-2 p-3">
+                                <Tabs
+                                    selectedKey={current}
+                                    onSelectionChange={(key) => {
+                                        if (key === "archived") {
+                                            void router.navigate({
+                                                to: "/finances/scheduled",
+                                                search: { view: "archived" },
+                                            });
+                                        } else {
+                                            void router.navigate({ to: "/finances/scheduled" });
+                                        }
+                                    }}
+                                    className="gap-0"
                                 >
-                                    <TabsTrigger id="active">Active</TabsTrigger>
-                                    <TabsTrigger id="archived">Archived</TabsTrigger>
-                                </TabsList>
-                                <TabsContent id="active" className="sr-only" />
-                                <TabsContent id="archived" className="sr-only" />
-                            </Tabs>
+                                    <TabsList
+                                        variant="line"
+                                        aria-label="Scheduled transaction views"
+                                        className="flex-wrap"
+                                    >
+                                        <TabsTrigger id="active">Active</TabsTrigger>
+                                        <TabsTrigger id="archived">Archived</TabsTrigger>
+                                    </TabsList>
+                                    <TabsContent id="active" className="sr-only" />
+                                    <TabsContent id="archived" className="sr-only" />
+                                </Tabs>
+                                {!isMd && (
+                                    <TanstackLinkButton to="/finances/scheduled/new" size="sm">
+                                        <PlusIcon />
+                                        New schedule
+                                    </TanstackLinkButton>
+                                )}
+                            </div>
+                        </Card>
+                        <div className="flex min-h-0 flex-1 flex-col gap-px lg:contents">
+                            <ScheduledTransactionList
+                                view={current}
+                                isLoading={isLoading}
+                                isArchiving={isArchiving}
+                                onToggle={handleToggleActive}
+                                onArchive={handleArchive}
+                            />
+                            <SummaryCard
+                                expenses={summary.expenses}
+                                income={summary.income}
+                                label="projected monthly"
+                                testIdPrefix="scheduled-summary"
+                                className="min-w-0 shrink-0 border-0"
+                            />
                         </div>
                     </Card>
-                    <div className="flex min-h-0 flex-1 flex-col gap-px lg:contents">
-                        <ScheduledTransactionList
-                            view={current}
-                            isLoading={isLoading}
-                            isArchiving={isArchiving}
-                            onToggle={handleToggleActive}
-                            onArchive={handleArchive}
-                        />
-                        <SummaryCard
-                            expenses={summary.expenses}
-                            income={summary.income}
-                            label="projected monthly"
-                            testIdPrefix="scheduled-summary"
-                            className="min-w-0 shrink-0 border-0"
-                        />
-                    </div>
-                </Card>
-            </div>
-        </FinanceContainer.Root>
+                </div>
+            </AppContainer.Main>
+            {!isMd && <FinanceFooter.Root cta={<FinanceFooter.CreateNewButton />} />}
+        </AppContainer.Root>
     );
 }

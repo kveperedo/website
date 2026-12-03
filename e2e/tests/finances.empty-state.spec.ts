@@ -33,7 +33,7 @@ test.describe("empty states", () => {
         await page.getByRole("link", { name: "Manage scheduled transactions" }).click();
 
         await expect(page).toHaveURL(/\/finances\/scheduled$/);
-        await expect(page.getByRole("heading", { name: "Scheduled Transactions" })).toBeVisible();
+        await expect(page.getByRole("heading", { name: "Scheduled", exact: true })).toBeVisible();
         await expect(page.getByText("No scheduled transactions.")).toBeVisible();
     });
 

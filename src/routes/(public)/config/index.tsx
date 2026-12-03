@@ -2,9 +2,11 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { cacheControl } from "@/app/infra/cache/cache-control";
 import { AppContainer } from "@/components/app-container";
-import { AppHeader } from "@/components/app-header";
-import { BreadcrumbItem, BreadcrumbPage, TanstackBreadcrumbLink } from "@/components/ui/breadcrumb";
+import { BackButton } from "@/components/back-button";
+import { PageHeader } from "@/components/page-header";
+import { BreadcrumbItem, BreadcrumbLink } from "@/components/ui/breadcrumb";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useMediaQuery } from "@/lib/use-media-query";
 
 import { PUBLIC_CACHE_CONTROL } from "../-common/constants";
 import { SETUP_SECTIONS } from "./-common/constants";
@@ -40,50 +42,52 @@ export const Route = createFileRoute("/(public)/config/")({
 });
 
 function ConfigRoute() {
-    return (
-        <AppContainer
-            header={
-                <AppHeader>
-                    <BreadcrumbItem>
-                        <TanstackBreadcrumbLink to="/">Home</TanstackBreadcrumbLink>
-                    </BreadcrumbItem>
-                    <BreadcrumbItem>
-                        <BreadcrumbPage>Config</BreadcrumbPage>
-                    </BreadcrumbItem>
-                </AppHeader>
-            }
-        >
-            <div className="container mx-auto flex flex-col gap-4 p-4 lg:px-0">
-                <h1 className="sr-only">mac setup</h1>
-                <p className="text-xs text-muted-foreground">
-                    My personal reference for setting up a new macOS machine. Hand the prompts to
-                    your agent, or expand the exact commands if you're doing it by hand.
-                </p>
+    const isMd = useMediaQuery("md");
 
-                <Tabs defaultSelectedKey="cli-tools" className="flex flex-col gap-4">
-                    <TabsList
-                        variant="line"
-                        aria-label="Setup sections"
-                        className="w-full justify-start gap-6 border-b border-subtle"
-                    >
-                        {SETUP_SECTIONS.map((section) => (
-                            <TabsTrigger
-                                key={section.id}
-                                id={section.id}
-                                className="flex-none px-1 text-sm after:bg-primary"
-                            >
-                                {section.title}
-                            </TabsTrigger>
-                        ))}
-                    </TabsList>
-                    <TabsContent id="cli-tools" className="flex flex-col gap-4">
-                        <CliToolsSetup />
-                    </TabsContent>
-                    <TabsContent id="applications" className="flex flex-col gap-4">
-                        <ApplicationsSetup />
-                    </TabsContent>
-                </Tabs>
-            </div>
-        </AppContainer>
+    return (
+        <AppContainer.Root>
+            {isMd && (
+                <AppContainer.Header>
+                    <PageHeader title="Mac setup">
+                        <BreadcrumbItem>
+                            <BreadcrumbLink to="/">Home</BreadcrumbLink>
+                        </BreadcrumbItem>
+                    </PageHeader>
+                </AppContainer.Header>
+            )}
+            <AppContainer.Main>
+                <div className="container mx-auto flex flex-col gap-4 p-4 lg:px-0">
+                    {!isMd && <BackButton to="/" />}
+                    <p className="text-xs text-muted-foreground">
+                        My personal reference for setting up a new macOS machine. Hand the prompts
+                        to your agent, or expand the exact commands if you're doing it by hand.
+                    </p>
+
+                    <Tabs defaultSelectedKey="cli-tools" className="flex flex-col gap-4">
+                        <TabsList
+                            variant="line"
+                            aria-label="Setup sections"
+                            className="w-full justify-start gap-6 border-b border-subtle"
+                        >
+                            {SETUP_SECTIONS.map((section) => (
+                                <TabsTrigger
+                                    key={section.id}
+                                    id={section.id}
+                                    className="flex-none px-1 text-sm after:bg-primary"
+                                >
+                                    {section.title}
+                                </TabsTrigger>
+                            ))}
+                        </TabsList>
+                        <TabsContent id="cli-tools" className="flex flex-col gap-4">
+                            <CliToolsSetup />
+                        </TabsContent>
+                        <TabsContent id="applications" className="flex flex-col gap-4">
+                            <ApplicationsSetup />
+                        </TabsContent>
+                    </Tabs>
+                </div>
+            </AppContainer.Main>
+        </AppContainer.Root>
     );
 }

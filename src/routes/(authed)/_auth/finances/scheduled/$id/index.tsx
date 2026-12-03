@@ -9,18 +9,19 @@ import {
     getScheduledTransactionTemplateByIdFn,
     updateScheduledTransactionTemplateFn,
 } from "@/app/finance/scheduled/scheduled.functions";
-import { AppHeader } from "@/components/app-header";
+import { AppContainer } from "@/components/app-container";
+import { PageHeader } from "@/components/page-header";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { BreadcrumbItem, BreadcrumbPage, TanstackBreadcrumbLink } from "@/components/ui/breadcrumb";
+import { BreadcrumbItem, BreadcrumbLink } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
+import { useMediaQuery } from "@/lib/use-media-query";
 
 import {
     FORM_ID,
     ScheduledTransactionForm,
 } from "../-common/components/scheduled-transaction-form";
-import { FinanceContainer } from "../../-common/components/finance-container";
 import { ArchiveTemplateButton } from "./-common/components/archive-template-button";
 import { TemplateSummaryCard } from "./-common/components/template-summary-card";
 
@@ -47,6 +48,8 @@ function RouteComponent() {
     const { template } = Route.useLoaderData();
     const updateTemplate = useServerFn(updateScheduledTransactionTemplateFn);
     const [isSaving, setIsSaving] = useState(false);
+    const isSm = useMediaQuery("sm");
+    const isMd = useMediaQuery("md");
     const isArchived = template.status === "archived";
 
     const handleBack = () => {
@@ -117,80 +120,78 @@ function RouteComponent() {
     };
     const defaultValues = buildDefaultValues();
 
+    const actions = (
+        <>
+            <Button variant="secondary" className="flex-1 sm:flex-none" onPress={handleBack}>
+                Cancel
+            </Button>
+            {!isArchived && (
+                <Button
+                    className="flex-1 sm:flex-none"
+                    type="submit"
+                    form={FORM_ID}
+                    isDisabled={isSaving}
+                >
+                    {isSaving && <Spinner data-icon="inline-start" />}
+                    Save Changes
+                </Button>
+            )}
+        </>
+    );
+
     return (
-        <FinanceContainer.Root
-            classNames={{
-                root: "flex flex-col lg:h-dvh lg:overflow-hidden",
-                main: "min-h-0 flex-1",
-            }}
-            header={
-                <AppHeader>
-                    <BreadcrumbItem>
-                        <TanstackBreadcrumbLink to="/">Home</TanstackBreadcrumbLink>
-                    </BreadcrumbItem>
-                    <BreadcrumbItem>
-                        <TanstackBreadcrumbLink to="/finances">Finances</TanstackBreadcrumbLink>
-                    </BreadcrumbItem>
-                    <BreadcrumbItem>
-                        <TanstackBreadcrumbLink to="/finances/scheduled">
-                            Scheduled
-                        </TanstackBreadcrumbLink>
-                    </BreadcrumbItem>
-                    <BreadcrumbItem>
-                        <BreadcrumbPage>Edit Schedule</BreadcrumbPage>
-                    </BreadcrumbItem>
-                </AppHeader>
-            }
-        >
-            <div className="mx-auto flex h-full w-full max-w-5xl flex-1 flex-col overflow-y-auto p-4 sm:px-0">
-                <h1 className="sr-only">Edit schedule</h1>
-                <div className="m-auto flex w-full flex-col gap-4">
-                    {isArchived && (
-                        <Alert className="shrink-0">
-                            <AlertTitle>Archived</AlertTitle>
-                            <AlertDescription>
-                                This schedule is archived and cannot be edited.
-                            </AlertDescription>
-                        </Alert>
-                    )}
-                    <Card
-                        variant="flat"
-                        className="flex w-full flex-col gap-4 border-0 bg-transparent lg:flex-row lg:gap-px lg:border lg:bg-border"
-                    >
-                        <ScheduledTransactionForm
-                            defaultValues={defaultValues}
-                            onSubmit={handleSubmit}
-                            isDisabled={isArchived}
-                            headerAction={isArchived ? undefined : <ArchiveTemplateButton />}
-                            actions={
-                                <>
-                                    <Button
-                                        variant="secondary"
-                                        className="flex-1 sm:flex-none"
-                                        onPress={handleBack}
-                                    >
-                                        Cancel
-                                    </Button>
-                                    {!isArchived && (
-                                        <Button
-                                            className="flex-1 sm:flex-none"
-                                            type="submit"
-                                            form={FORM_ID}
-                                            isDisabled={isSaving}
-                                        >
-                                            {isSaving && <Spinner data-icon="inline-start" />}
-                                            Save Changes
-                                        </Button>
-                                    )}
-                                </>
-                            }
-                        />
-                        <div className="lg:w-xs lg:shrink-0">
-                            <TemplateSummaryCard />
-                        </div>
-                    </Card>
+        <AppContainer.Root className="flex flex-col lg:h-dvh lg:overflow-hidden">
+            {isMd && (
+                <AppContainer.Header>
+                    <PageHeader title="Edit schedule">
+                        <BreadcrumbItem>
+                            <BreadcrumbLink to="/">Home</BreadcrumbLink>
+                        </BreadcrumbItem>
+                        <BreadcrumbItem>
+                            <BreadcrumbLink to="/finances">Finances</BreadcrumbLink>
+                        </BreadcrumbItem>
+                        <BreadcrumbItem>
+                            <BreadcrumbLink to="/finances/scheduled">Scheduled</BreadcrumbLink>
+                        </BreadcrumbItem>
+                    </PageHeader>
+                </AppContainer.Header>
+            )}
+            <AppContainer.Main className="min-h-0 flex-1">
+                <div className="mx-auto flex h-full w-full max-w-5xl flex-1 flex-col overflow-y-auto p-4 sm:px-0">
+                    <div className="m-auto flex w-full flex-col gap-4">
+                        {isArchived && (
+                            <Alert className="shrink-0">
+                                <AlertTitle>Archived</AlertTitle>
+                                <AlertDescription>
+                                    This schedule is archived and cannot be edited.
+                                </AlertDescription>
+                            </Alert>
+                        )}
+                        <Card
+                            variant="flat"
+                            className="flex w-full flex-col gap-4 border-0 bg-transparent lg:flex-row lg:gap-px lg:border lg:bg-border"
+                        >
+                            <ScheduledTransactionForm
+                                defaultValues={defaultValues}
+                                onSubmit={handleSubmit}
+                                isDisabled={isArchived}
+                                headerAction={isArchived ? undefined : <ArchiveTemplateButton />}
+                                actions={actions}
+                            />
+                            <div className="lg:w-xs lg:shrink-0">
+                                <TemplateSummaryCard />
+                            </div>
+                        </Card>
+                    </div>
                 </div>
-            </div>
-        </FinanceContainer.Root>
+            </AppContainer.Main>
+            {!isSm && (
+                <AppContainer.Footer>
+                    <div className="container mx-auto flex items-center justify-end gap-2 p-3">
+                        {actions}
+                    </div>
+                </AppContainer.Footer>
+            )}
+        </AppContainer.Root>
     );
 }

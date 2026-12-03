@@ -1,6 +1,6 @@
 import {
-    AlignLeftIcon,
-    AwardIcon,
+    TextAlignLeftIcon,
+    MedalIcon,
     BriefcaseIcon,
     FolderIcon,
     GraduationCapIcon,

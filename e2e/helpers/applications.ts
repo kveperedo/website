@@ -132,7 +132,7 @@ export async function deleteApplicationFromBoard(page: Page, company: string) {
 
 export async function deleteApplicationFromDetail(page: Page, company: string) {
     await openApplicationDetail(page, company);
-    await page.getByRole("button", { name: "Delete application" }).click();
+    await page.getByRole("main").getByRole("button", { name: "Delete", exact: true }).click();
     await confirmDeleteDialog(page);
     await expect(page).toHaveURL(/\/applications\/?$/);
     await expect(applicationCard(page, company)).toHaveCount(0);
