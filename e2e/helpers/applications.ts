@@ -62,7 +62,9 @@ export async function sortClosed(page: Page, label: string) {
 
 /** Opens the add form, which is a side panel at `xl+` and a dialog below it. */
 export async function openApplicationForm(page: Page): Promise<Locator> {
-    if ((await page.locator("form:visible").count()) === 0) {
+    const isXl = await page.evaluate(() => window.matchMedia("(min-width: 1280px)").matches);
+
+    if (!isXl) {
         await page.getByRole("button", { name: "New application" }).click();
     }
 
