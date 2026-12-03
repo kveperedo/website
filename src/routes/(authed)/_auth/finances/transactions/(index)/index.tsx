@@ -147,9 +147,9 @@ function RouteComponent() {
     };
 
     return (
-        <AppContainer.Root className="flex flex-col">
+        <AppContainer.Root className="flex h-dvh flex-col overflow-hidden">
             {isMd && (
-                <AppContainer.Header>
+                <AppContainer.Header className="shrink-0">
                     <PageHeader
                         title="Transactions"
                         trailingElement={
@@ -223,7 +223,7 @@ function RouteComponent() {
                                     className="flex min-h-0 min-w-0 flex-1 flex-col border-0 py-0"
                                 >
                                     <h2 className="sr-only">Transactions</h2>
-                                    <ScrollArea className="min-h-0 flex-1 overflow-x-hidden">
+                                    <ScrollArea className="min-h-0 flex-1 overflow-x-hidden overscroll-y-contain">
                                         {renderTransactionsContent()}
                                     </ScrollArea>
                                 </Card>
