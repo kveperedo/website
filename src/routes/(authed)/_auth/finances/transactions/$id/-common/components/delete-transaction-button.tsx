@@ -2,6 +2,7 @@ import { useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { Trash2Icon } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 
 import { deleteTransactionFn } from "@/app/finance/transactions/transactions.functions";
 import {
@@ -35,7 +36,7 @@ export const DeleteTransactionButton = () => {
                 search: (current) => ({ ...current }),
             });
         } catch {
-            // TODO: Add snackbar for error
+            toast.error("Could not delete the transaction. Please try again.");
         } finally {
             setIsDeleting(false);
         }
