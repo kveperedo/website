@@ -11,7 +11,7 @@ const isTest = process.env.VITEST === "true";
 const config = defineConfig(({ command }) => ({
     server: {
         // Allow the Tailscale hostname.
-        allowedHosts: ["kevin-macbook"],
+        allowedHosts: ["kevin-macbook", "macbook-server"],
         // Use the next available port when the preferred port is already occupied.
         strictPort: false,
     },
