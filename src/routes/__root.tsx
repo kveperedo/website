@@ -1,3 +1,4 @@
+import onestLatinFontUrl from "@fontsource-variable/onest/files/onest-latin-wght-normal.woff2?url";
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import { HeadContent, Scripts, createRootRoute } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
@@ -23,6 +24,13 @@ export const Route = createRootRoute({
             },
         ],
         links: [
+            {
+                rel: "preload",
+                href: onestLatinFontUrl,
+                as: "font",
+                type: "font/woff2",
+                crossOrigin: "anonymous",
+            },
             {
                 rel: "stylesheet",
                 href: appCss,
