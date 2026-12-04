@@ -305,10 +305,17 @@ test.describe("mobile finance layout", () => {
         await expect(searchButton).toBeFocused();
     });
 
-    test("footer keeps navigation reachable after scrolling", async ({ page }) => {
+    test("footer keeps navigation reachable", async ({ page }) => {
         await gotoAndWaitForHydration(page, "/finances/transactions");
-        await page.evaluate(() => window.scrollTo(0, 200));
-        await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+
+        const list = page.getByRole("grid", { name: /Transactions for/ });
+        const scrollArea = list.locator("xpath=ancestor::div[@data-slot='scroll-area']");
+        await scrollArea.hover();
+        await page.mouse.wheel(0, 200);
+        await expect
+            .poll(() => scrollArea.evaluate((element) => element.scrollTop))
+            .toBeGreaterThan(0);
+        expect(await page.evaluate(() => window.scrollY)).toBe(0);
 
         const addTransaction = page.getByRole("link", { name: "Add transaction" });
         await expect(addTransaction).toBeInViewport();
@@ -325,11 +332,14 @@ test.describe("mobile finance layout", () => {
         await page.locator("[data-transaction-id]").first().click();
         await expect(page).toHaveURL(/\/finances\/transactions\/.+/);
 
-        await page.evaluate(() => window.scrollTo(0, 200));
-        await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
-
         const cancel = page.getByRole("button", { name: "Cancel" });
         const saveChanges = page.getByRole("button", { name: "Save Changes" });
+        await expect(cancel).toBeVisible();
+        await expect(saveChanges).toBeVisible();
+
+        await page.mouse.wheel(0, 200);
+        await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+
         await cancel.scrollIntoViewIfNeeded();
         await expect(cancel).toBeInViewport();
         await expect(saveChanges).toBeInViewport();
@@ -337,6 +347,40 @@ test.describe("mobile finance layout", () => {
         await cancel.press("Enter");
         await expect(page).toHaveURL(/\/finances\/transactions\?year=\d+&month=\d+$/);
     });
+});
+
+test("mobile transactions scroll independently of the page", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 320 });
+    await gotoAndWaitForHydration(page, "/finances/transactions");
+
+    const list = page.getByRole("grid", { name: /Transactions for/ });
+    const scrollArea = list.locator("xpath=ancestor::div[@data-slot='scroll-area']");
+    await expect
+        .poll(() => scrollArea.evaluate((element) => element.scrollHeight - element.clientHeight))
+        .toBeGreaterThan(0);
+
+    await scrollArea.hover();
+    await page.mouse.wheel(0, 400);
+    await expect.poll(() => scrollArea.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(page.getByRole("navigation", { name: "Finance navigation" })).toBeInViewport();
+});
+
+test("desktop transactions scroll independently of the page", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 400 });
+    await gotoAndWaitForHydration(page, "/finances/transactions");
+
+    const list = page.getByRole("grid", { name: /Transactions for/ });
+    const scrollArea = list.locator("xpath=ancestor::div[@data-slot='scroll-area']");
+    await expect
+        .poll(() => scrollArea.evaluate((element) => element.scrollHeight - element.clientHeight))
+        .toBeGreaterThan(0);
+
+    await scrollArea.hover();
+    await page.mouse.wheel(0, 400);
+    await expect.poll(() => scrollArea.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(page.getByRole("heading", { name: "Transactions", level: 1 })).toBeInViewport();
 });
 
 test.describe("dashboard with data", () => {
