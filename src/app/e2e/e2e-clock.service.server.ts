@@ -6,12 +6,13 @@ import { getCurrentUser } from "@/app/auth/auth.service.server";
 import { requireEnv } from "@/lib/env";
 
 const CLOCK_TTL = 60 * 60;
+const CLOCK_COOKIE_NAME = "e2e-clock-v1";
 
 const getClockSession = () =>
     getIronSession<{ instant?: string }>(
         { read: getCookie, write: setCookie },
         {
-            cookieName: "e2e-clock-v1",
+            cookieName: CLOCK_COOKIE_NAME,
             password: requireEnv("SESSION_SECRET"),
             ttl: CLOCK_TTL,
             cookieOptions: { httpOnly: true, secure: true, sameSite: "lax", path: "/" },
@@ -19,7 +20,11 @@ const getClockSession = () =>
     );
 
 export async function getE2EClockTime() {
-    if (!env.E2E_PASSWORD || !(await getCurrentUser())) {
+    if (!env.E2E_PASSWORD || !getCookie(CLOCK_COOKIE_NAME)) {
+        return null;
+    }
+
+    if (!(await getCurrentUser())) {
         return null;
     }
 

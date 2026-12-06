@@ -23,7 +23,8 @@ src/app/
 │   ├── clock/                request-clock.server
 │   ├── database/             client.server (getDb + withTransaction)
 │   ├── logging/              logging.middleware
-│   └── rate-limit/           rate-limit.{middleware,service.server,error}
+│   ├── rate-limit/           rate-limit.{middleware,service.server,error}
+│   └── request-context/      request-context.server
 ├── resume/                   resume.{functions,schema,repository.server,service.server}
 └── README.md
 ```

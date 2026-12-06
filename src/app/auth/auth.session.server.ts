@@ -1,6 +1,7 @@
 import { getCookie, setCookie } from "@tanstack/react-start/server";
 import { getIronSession } from "iron-session";
 
+import { cacheForRequest } from "@/app/infra/request-context/request-context.server";
 import { requireEnv } from "@/lib/env";
 
 import type { SessionData } from "./auth.types";
@@ -21,7 +22,7 @@ const getSessionSecret = () => {
     return secret;
 };
 
-export const getAppSession = async () =>
+const loadAppSession = () =>
     getIronSession<SessionData>(
         { read: getCookie, write: setCookie },
         {
@@ -38,3 +39,5 @@ export const getAppSession = async () =>
             },
         },
     );
+
+export const getAppSession = async () => cacheForRequest("app-session", loadAppSession);
