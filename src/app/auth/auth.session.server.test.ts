@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { runWithRequestContext } from "@/app/infra/request-context/request-context.server";
+
 import { getAppSession } from "./auth.session.server";
 
 const { cookies, written, env } = vi.hoisted(() => ({
@@ -83,6 +85,21 @@ describe("getAppSession", () => {
         const second = await getAppSession();
 
         expect(second.isLoggedIn).toBe(true);
+    });
+
+    it("reuses the sealed session within a request", async () => {
+        const savedSession = await getAppSession();
+
+        savedSession.isLoggedIn = true;
+        await savedSession.save();
+
+        await runWithRequestContext(async () => {
+            const firstSession = await getAppSession();
+            const secondSession = await getAppSession();
+
+            expect(secondSession).toBe(firstSession);
+            expect(firstSession.isLoggedIn).toBe(true);
+        });
     });
 
     it("treats a cookie it cannot unseal as logged out", async () => {
