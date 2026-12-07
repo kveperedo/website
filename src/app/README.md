@@ -19,7 +19,7 @@ src/app/
 │   └── transactions/         transactions.{functions,schema,types,parse,service.server,
 │                             repository.server,classification.server,memory.repository.server}
 ├── infra/
-│   ├── cache/                cache-control
+│   ├── cache/                cache-at-edge, cache-control
 │   ├── clock/                request-clock.server
 │   ├── database/             client.server (getDb + withTransaction)
 │   ├── logging/              logging.middleware

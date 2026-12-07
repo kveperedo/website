@@ -29,6 +29,7 @@ function defineWebsiteWorker(resources: typeof PRODUCTION) {
             AI: bindings.ai({ dev: { remote: true } }),
             SESSION_SECRET: bindings.secret(),
             ADMIN_PASSWORD_HASH: bindings.secret(),
+            STEAM_API_KEY: bindings.secret(),
         },
     };
 }

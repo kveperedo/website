@@ -31,6 +31,7 @@ Read the relevant code and follow existing patterns before making changes. Keep 
 
 - Put route-group assets in `-common/`; never edit the generated route tree.
 - Prefer component composition to deeply nested prop drilling.
+- For route-specific components, read route loader data with the route API rather than passing it through props. Keep props for reusable components that need to work independently of a specific route.
 - Keep a component's prop type close to its component definition.
 - Define component props as a separate named type rather than inline in the parameter.
 - Co-locate components with where they are used; move them to a shared location only when used by multiple components.
