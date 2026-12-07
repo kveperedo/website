@@ -39,20 +39,11 @@ The site is available at [http://localhost:3000](http://localhost:3000).
 
 `pnpm run dev` sets `CLOUDFLARE_PREVIEW_BUILD=true`, which makes `cloudflare.config.ts` resolve its `ctx.isPreview` branch locally. That branch declares `E2E_PASSWORD`, so the E2E endpoints exist and the local server matches the Worker Previews CI tests against.
 
-## Environment Variables
+## Environment Configuration
 
-Set these values in `.env`:
+Use `.env.example` as the source of truth for local environment variables. Deployed Workers use the `HYPERDRIVE` binding rather than a database URL; production and preview configurations target separate databases.
 
-| Variable                                                   | Purpose                                                                                 |
-| ---------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `SESSION_SECRET`                                           | At least 32 characters. Seals the session cookie; use a distinct value per environment. |
-| `ADMIN_PASSWORD_HASH`                                      | bcrypt hash of the password for the admin login.                                        |
-| `DATABASE_URL`                                             | Direct PostgreSQL connection string for Prisma CLI commands only.                       |
-| `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE` | Direct PostgreSQL connection string for local Worker development.                       |
-| `BASE_URL`                                                 | Base URL for Playwright tests. Defaults to `http://localhost:3000`.                     |
-| `E2E_PASSWORD`                                             | Plaintext admin password for local E2E tests; it must match `ADMIN_PASSWORD_HASH`.      |
-
-Use `.env.example` as the source of truth for the local environment template. Deployed Workers use the `HYPERDRIVE` binding rather than a database URL; production and preview configurations target separate databases.
+For the Steam card, obtain a key from [Steam](https://steamcommunity.com/dev/apikey) and set `STEAM_API_KEY` in `.env` locally and as a Worker secret in each deployed environment. The card shows up to three owned games with a last-played date, including played free games. Ensure the profile and game details are public before enabling the card; a key associated with the account may have access to private game details.
 
 ## Project Structure
 
