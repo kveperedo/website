@@ -17,6 +17,7 @@ function defineWebsiteWorker(resources: typeof PRODUCTION) {
         compatibilityFlags: ["nodejs_compat"],
         entrypoint: "./src/worker.ts",
         workersDev: true,
+        previewUrls: true,
         observability: {
             logs: {
                 enabled: true,
