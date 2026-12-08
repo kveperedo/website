@@ -16,7 +16,7 @@ const META: Array<React.JSX.IntrinsicElements["meta"]> = [
     { title: "Config | Kevin Von Erich Peredo" },
     { property: "og:url", content: "https://www.kevinperedo.com/config" },
     { property: "og:type", content: "website" },
-    { property: "og:title", content: "mac setup guide | Kevin Von Erich Peredo" },
+    { property: "og:title", content: "Config | Kevin Von Erich Peredo" },
     {
         property: "og:description",
         content:
@@ -26,7 +26,7 @@ const META: Array<React.JSX.IntrinsicElements["meta"]> = [
     { name: "twitter:card", content: "summary_large_image" },
     { property: "twitter:domain", content: "kevinperedo.com" },
     { property: "twitter:url", content: "https://www.kevinperedo.com/config" },
-    { name: "twitter:title", content: "mac setup guide | Kevin Von Erich Peredo" },
+    { name: "twitter:title", content: "Config | Kevin Von Erich Peredo" },
     {
         name: "twitter:description",
         content:
@@ -48,7 +48,7 @@ function ConfigRoute() {
         <AppContainer.Root>
             {isMd && (
                 <AppContainer.Header>
-                    <PageHeader title="Mac setup">
+                    <PageHeader title="Config">
                         <BreadcrumbItem>
                             <BreadcrumbLink to="/">Home</BreadcrumbLink>
                         </BreadcrumbItem>

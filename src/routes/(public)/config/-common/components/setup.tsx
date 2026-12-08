@@ -1,4 +1,7 @@
+import { useId } from "react";
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 
 type SetupRootProps = {
     id?: string;
@@ -39,18 +42,19 @@ type SetupItemProps = {
 };
 
 const SetupItem = ({ label, children }: SetupItemProps) => {
+    const labelId = useId();
+
     return (
-        <div className="flex gap-2.5">
-            <span className="mt-[0.45rem] size-1 shrink-0 rounded-full bg-muted-foreground" />
+        <div className="flex items-start gap-2.5">
+            <Checkbox aria-labelledby={labelId} className="mt-0.5" />
             <div className="min-w-0 flex-1">
-                <span className="text-xs leading-relaxed tracking-wide text-foreground">
+                <span
+                    id={labelId}
+                    className="text-xs leading-relaxed tracking-wide text-foreground"
+                >
                     {label}
                 </span>
-                {children && (
-                    <div className="mt-1.5 flex flex-col gap-1.5 border-l border-border pl-3">
-                        {children}
-                    </div>
-                )}
+                {children && <div className="mt-1.5 flex flex-col gap-1.5">{children}</div>}
             </div>
         </div>
     );
