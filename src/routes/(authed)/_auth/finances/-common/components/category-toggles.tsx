@@ -29,15 +29,29 @@ export function CategoryToggles({
             <ToggleGroup
                 selectionMode="multiple"
                 selectedKeys={selectedKeys}
-                onSelectionChange={(keys) =>
+                onSelectionChange={(keys) => {
+                    const isAllCategoriesSelected =
+                        selectedCategories.length === 0 ||
+                        selectedCategories.length === ALL_CATEGORY_VALUES.length;
+                    const hasToggledOneCategory = keys.size === ALL_CATEGORY_VALUES.length - 1;
+
+                    if (isAllCategoriesSelected && hasToggledOneCategory) {
+                        const selectedCategory = ALL_CATEGORY_VALUES.find(
+                            (value) => !keys.has(value),
+                        );
+
+                        onSelectionChange(selectedCategory ? [selectedCategory] : []);
+                        return;
+                    }
+
                     onSelectionChange(
                         keys.size === ALL_CATEGORY_VALUES.length
                             ? []
                             : CATEGORIES.filter(({ value }) => keys.has(value)).map(
                                   ({ value }) => value,
                               ),
-                    )
-                }
+                    );
+                }}
                 variant="outline"
                 className="flex flex-wrap gap-2"
                 aria-label={label}

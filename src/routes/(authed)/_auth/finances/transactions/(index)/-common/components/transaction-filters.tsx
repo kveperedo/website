@@ -4,6 +4,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { cn } from "@/lib/utils";
 import { CategoryFilter } from "@/routes/(authed)/_auth/finances/-common/components/category-filter";
+import { CATEGORIES } from "@/routes/(authed)/_auth/finances/-common/constants";
 
 import { Route } from "../..";
 import { useTransactionFilterNavigation } from "../use-transaction-filter-navigation";
@@ -18,6 +19,21 @@ export function TransactionFilters() {
     const isMd = useMediaQuery("md");
     const selectedCategories = search.categories ?? [];
     const navigate = useTransactionFilterNavigation();
+    const handleCategorySelectionChange = (categories: typeof selectedCategories) => {
+        const isAllCategoriesSelected = selectedCategories.length === CATEGORIES.length;
+        const hasDeselectedOneCategory = categories.length === CATEGORIES.length - 1;
+
+        if (isAllCategoriesSelected && hasDeselectedOneCategory) {
+            const selectedCategory = CATEGORIES.find(
+                ({ value }) => !categories.includes(value),
+            )?.value;
+
+            navigate({ categories: selectedCategory ? [selectedCategory] : categories });
+            return;
+        }
+
+        navigate({ categories });
+    };
 
     return (
         <div className="flex flex-wrap items-center gap-2">
@@ -63,7 +79,7 @@ export function TransactionFilters() {
                 <div className="ml-auto">
                     <CategoryFilter
                         selectedCategories={selectedCategories}
-                        onSelectionChange={(categories) => navigate({ categories })}
+                        onSelectionChange={handleCategorySelectionChange}
                         showSelectAll={false}
                     />
                 </div>
