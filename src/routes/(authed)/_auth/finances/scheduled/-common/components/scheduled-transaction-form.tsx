@@ -43,7 +43,7 @@ export function ScheduledTransactionForm({
     headerAction,
     actions,
 }: ScheduledTransactionFormProps) {
-    const isSm = useMediaQuery("sm");
+    const isMd = useMediaQuery("md");
     const { control, handleSubmit, reset } = useForm<ScheduledFormEditData>({
         resolver: zodResolver(ScheduledFormEditSchema),
         defaultValues,
@@ -152,7 +152,7 @@ export function ScheduledTransactionForm({
                         </div>
                     </FieldGroup>
                 </CardContent>
-                {actions && isSm && (
+                {actions && isMd && (
                     <CardFooter className="justify-end gap-2 p-3">{actions}</CardFooter>
                 )}
             </Card>

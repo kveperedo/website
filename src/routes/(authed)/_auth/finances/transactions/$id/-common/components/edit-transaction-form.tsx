@@ -36,7 +36,7 @@ type EditTransactionFormProps = {
 
 function EditTransactionForm({ onSubmit, actions }: EditTransactionFormProps) {
     const { transaction } = Route.useLoaderData();
-    const isSm = useMediaQuery("sm");
+    const isMd = useMediaQuery("md");
 
     const {
         control,
@@ -104,7 +104,7 @@ function EditTransactionForm({ onSubmit, actions }: EditTransactionFormProps) {
                             )}
                         </FieldGroup>
                     </CardContent>
-                    {actions && isSm && (
+                    {actions && isMd && (
                         <CardFooter className="justify-end gap-2 p-3">{actions}</CardFooter>
                     )}
                 </Card>

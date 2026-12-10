@@ -48,7 +48,6 @@ function RouteComponent() {
     const { template } = Route.useLoaderData();
     const updateTemplate = useServerFn(updateScheduledTransactionTemplateFn);
     const [isSaving, setIsSaving] = useState(false);
-    const isSm = useMediaQuery("sm");
     const isMd = useMediaQuery("md");
     const isArchived = template.status === "archived";
 
@@ -185,7 +184,7 @@ function RouteComponent() {
                     </div>
                 </div>
             </AppContainer.Main>
-            {!isSm && (
+            {!isMd && (
                 <AppContainer.Footer>
                     <div className="container mx-auto flex items-center justify-end gap-2 p-3">
                         {actions}

@@ -15,7 +15,7 @@ const TRANSACTION_TYPE_DOT_STYLES = {
 
 export function TransactionFilters() {
     const search = Route.useSearch();
-    const isSm = useMediaQuery("sm");
+    const isMd = useMediaQuery("md");
     const selectedCategories = search.categories ?? [];
     const navigate = useTransactionFilterNavigation();
 
@@ -59,7 +59,7 @@ export function TransactionFilters() {
                 <TabsContent id="expense" className="sr-only" />
                 <TabsContent id="income" className="sr-only" />
             </Tabs>
-            {search.type !== "income" && !isSm && (
+            {search.type !== "income" && !isMd && (
                 <div className="ml-auto">
                     <CategoryFilter
                         selectedCategories={selectedCategories}
