@@ -178,10 +178,14 @@ test.describe("transactions", () => {
 
         await page.getByRole("button", { name: "Food & Drinks" }).click();
         await expect(page).toHaveURL(/categories=/);
-        await expect(page).not.toHaveURL(/food_drinks/);
+        await expect(page).toHaveURL(/food_drinks/);
         await expect(page).toHaveURL(/type=expense/);
-        await expect(page.getByRole("row", { name: /Client dinner/ })).toHaveCount(0);
-        await expect(page.getByRole("row", { name: /Groceries run/ })).toBeVisible();
+        await expect(page.getByRole("button", { name: "Food & Drinks" })).toHaveAttribute(
+            "aria-pressed",
+            "true",
+        );
+        await expect(page.getByRole("row", { name: /Client dinner/ })).toBeVisible();
+        await expect(page.getByRole("row", { name: /Groceries run/ })).toHaveCount(0);
         await expect(page.getByRole("row", { name: /Salary/ })).toHaveCount(0);
     });
 
@@ -196,14 +200,15 @@ test.describe("transactions", () => {
         await expect(page.getByRole("row", { name: /Client dinner/ })).toBeVisible();
         await expect(page.getByRole("row", { name: /Groceries run/ })).toHaveCount(0);
 
-        await page.getByRole("button", { name: "Groceries" }).click();
+        await page.getByRole("button", { name: "Food & Drinks" }).click();
         await expect(page).toHaveURL(/categories=/);
-        await expect(page).not.toHaveURL(/groceries_household/);
-        await expect(page.getByRole("button", { name: "Groceries" })).toHaveAttribute(
+        await expect(page).toHaveURL(/food_drinks/);
+        await expect(page.getByRole("button", { name: "Food & Drinks" })).toHaveAttribute(
             "aria-pressed",
-            "false",
+            "true",
         );
         await expect(page.getByRole("row", { name: /Client dinner/ })).toBeVisible();
+        await expect(page.getByRole("row", { name: /Groceries run/ })).toHaveCount(0);
 
         const listUrl = page.url();
         await page.getByRole("row", { name: /Client dinner/ }).click();
