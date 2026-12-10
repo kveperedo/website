@@ -72,7 +72,6 @@ export const Route = createFileRoute("/(authed)/_auth/finances/transactions/(ind
 });
 
 function RouteComponent() {
-    const isSm = useMediaQuery("sm");
     const isMd = useMediaQuery("md");
     const { transactions, summary, monthLabel, year, month } = Route.useLoaderData();
     const search = Route.useSearch();
@@ -191,7 +190,7 @@ function RouteComponent() {
                                             {monthLabel}
                                         </CardTitle>
                                     </div>
-                                    {!isSm && !isSearchOpen && (
+                                    {!isMd && !isSearchOpen && (
                                         <Button
                                             ref={searchButtonRef}
                                             variant="ghost"
@@ -204,7 +203,7 @@ function RouteComponent() {
                                         </Button>
                                     )}
                                 </div>
-                                {!isSm && isSearchOpen && (
+                                {!isMd && isSearchOpen && (
                                     <div className="border-t border-subtle p-3">
                                         <TransactionSearch
                                             autoFocus
@@ -238,7 +237,7 @@ function RouteComponent() {
                             </div>
                         </Card>
                     </div>
-                    {isSm && (
+                    {isMd && (
                         <aside className="w-64 shrink-0 lg:w-72 2xl:w-80">
                             <Card
                                 variant="flat"

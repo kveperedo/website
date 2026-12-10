@@ -53,9 +53,9 @@ export const TransactionOverview = ({
     onSelect,
     onAdd,
 }: TransactionOverviewProps) => {
-    const isLg = useMediaQuery("lg");
+    const isMd = useMediaQuery("md");
 
-    if (!isLg) {
+    if (!isMd) {
         return null;
     }
 

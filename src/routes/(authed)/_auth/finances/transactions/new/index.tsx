@@ -46,7 +46,6 @@ function RouteComponent() {
 
     const [isSaving, setIsSaving] = useState(false);
     const [transactionCount, setTransactionCount] = useState(1);
-    const isSm = useMediaQuery("sm");
     const isMd = useMediaQuery("md");
     const isHydrated = useIsHydrated();
 
@@ -142,7 +141,7 @@ function RouteComponent() {
                     )}
                 </div>
             </AppContainer.Main>
-            {!isSm && (
+            {!isMd && (
                 <AppContainer.Footer>
                     <div className="container mx-auto flex items-center justify-end gap-2 p-3">
                         {actions}

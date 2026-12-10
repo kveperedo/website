@@ -42,7 +42,6 @@ function RouteComponent() {
     const router = useRouter();
     const createTemplate = useServerFn(createStandaloneScheduledTemplateFn);
     const [isSaving, setIsSaving] = useState(false);
-    const isSm = useMediaQuery("sm");
     const isMd = useMediaQuery("md");
 
     const handleBack = () => {
@@ -124,7 +123,7 @@ function RouteComponent() {
                     </div>
                 </div>
             </AppContainer.Main>
-            {!isSm && (
+            {!isMd && (
                 <AppContainer.Footer>
                     <div className="container mx-auto flex items-center justify-end gap-2 p-3">
                         {actions}

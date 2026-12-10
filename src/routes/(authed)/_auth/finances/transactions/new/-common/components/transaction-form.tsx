@@ -48,8 +48,7 @@ type TransactionFormProps = {
 
 function TransactionForm({ onSubmit, onCountChange, isSaving, actions }: TransactionFormProps) {
     const [queuedTransactions] = useState(transactionQueue.read);
-    const isSm = useMediaQuery("sm");
-    const isLg = useMediaQuery("lg");
+    const isMd = useMediaQuery("md");
 
     const methods = useForm<TransactionFormData>({
         resolver: zodResolver(transactionFormSchema),
@@ -66,7 +65,7 @@ function TransactionForm({ onSubmit, onCountChange, isSaving, actions }: Transac
         name: "transactions",
     });
     const [activeIndex, setActiveIndex] = useState(0);
-    const shouldShowAddButton = fields.length === 0 || !isLg;
+    const shouldShowAddButton = fields.length === 0 || !isMd;
 
     useEffect(() => {
         onCountChange(fields.length);
@@ -198,7 +197,7 @@ function TransactionForm({ onSubmit, onCountChange, isSaving, actions }: Transac
                             </div>
                         )}
                     </fieldset>
-                    {isSm && (
+                    {isMd && (
                         <CardFooter className="justify-end gap-2 border-t border-subtle bg-card p-3">
                             {actions}
                         </CardFooter>
