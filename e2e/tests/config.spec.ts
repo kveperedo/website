@@ -8,12 +8,14 @@ test("config page renders the setup tabs", async ({ page }) => {
     await gotoAndWaitForHydration(page, "/config");
 
     await expect(page).toHaveTitle(/Config \| Kevin Von Erich Peredo/);
-    const header = page.locator("header").first();
-    await expect(header.getByRole("heading", { name: "Mac setup", level: 1 })).toBeVisible();
-    await expect(header.getByRole("link", { name: "Home" })).not.toHaveAttribute(
-        "aria-current",
-        "page",
-    );
+
+    const breadcrumb = page.getByRole("navigation", { name: "breadcrumb" });
+    await expect(
+        breadcrumb.getByRole("heading", { name: "Config", level: 1, exact: true }),
+    ).toBeVisible();
+    const homeLink = breadcrumb.getByRole("link", { name: "Home", exact: true });
+    await expect(homeLink).toHaveAttribute("href", "/");
+    await expect(homeLink).not.toHaveAttribute("aria-current", "page");
 
     const tabs = page.getByRole("tablist", { name: "Setup sections" });
     await expect(tabs.getByRole("tab")).toHaveText(["CLI tools", "Applications"]);
