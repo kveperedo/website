@@ -4,6 +4,53 @@ import { gotoAndWaitForHydration } from "../helpers/auth";
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
+test("homepage motion responds to reduced motion preferences", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await gotoAndWaitForHydration(page, "/");
+    const project = page.getByRole("row", { name: "website", exact: true });
+    const arrow = project.locator('[data-direction="up-right"]');
+    await project.hover();
+    await expect(arrow).toHaveCSS("translate", "1px -1px");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(arrow).toHaveCSS("translate", "none");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("opacity", "1");
+});
+
+test("shared buttons scale during a press and reset on release", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await gotoAndWaitForHydration(page, "/design-system#motion");
+    const button = page.getByRole("button", { name: "Try a press" });
+    await button.hover();
+    await page.mouse.down();
+    await expect(button).toHaveCSS("scale", "0.98");
+    await page.mouse.up();
+    await expect(button).toHaveCSS("scale", "1");
+});
+
+test("design system links to live typography and component samples", async ({ page }) => {
+    await gotoAndWaitForHydration(page, "/");
+    await page.getByRole("link", { name: "Design system" }).click();
+    await expect(page).toHaveURL(/\/design-system$/);
+    await page.getByRole("link", { name: /Typography/ }).click();
+    await expect(page).toHaveURL(/#type$/);
+    await page.getByRole("textbox", { name: "Typography sample" }).fill("Preview text");
+    await expect(page.getByText("Preview text", { exact: true })).toHaveCount(3);
+    await page.getByRole("button", { name: /^outline$/i }).click();
+    await expect(page.getByText("Pressed: outline")).toBeVisible();
+});
+
+test("design system previews connected controls and themed overlays", async ({ page }) => {
+    await gotoAndWaitForHydration(page, "/design-system");
+    const period = page.getByLabel("Preview period");
+    await expect(period.getByText("Week")).toHaveCSS("border-radius", "0px");
+    await expect(period.getByText("Day")).toHaveCSS("border-top-left-radius", "4px");
+    await page.getByRole("button", { name: "Open dialog" }).click();
+    await expect(page.getByRole("dialog", { name: "Dialog preview" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Preview date" }).click();
+    await expect(page.getByRole("grid")).toBeVisible();
+});
+
 test("homepage has the expected title", async ({ page }) => {
     await gotoAndWaitForHydration(page, "/");
 
@@ -14,7 +61,7 @@ test("homepage introduces Kevin and his work", async ({ page }) => {
     await gotoAndWaitForHydration(page, "/");
 
     await expect(
-        page.getByRole("heading", { name: "Hey, I'm Kevin Von Erich Peredo." }),
+        page.getByRole("heading", { level: 1, name: "Kevin Von Erich Peredo." }),
     ).toBeVisible();
     const introduction = page.locator("#intro p");
     await expect(introduction).toContainText(

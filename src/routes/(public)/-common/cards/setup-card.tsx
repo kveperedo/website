@@ -14,7 +14,7 @@ export const SetupCard = () => (
                 The tools and configuration I use to set up my machine.
             </p>
             <TanstackLinkButton to="/config" variant="outline" size="sm">
-                Explore my setup <ArrowUpRightIcon />
+                Explore my setup <ArrowUpRightIcon data-direction="up-right" />
             </TanstackLinkButton>
         </div>
     </Card>

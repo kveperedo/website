@@ -27,7 +27,7 @@ export function PlaylistCard() {
                     target="_blank"
                     rel="noreferrer"
                 >
-                    Listen on Spotify <ArrowUpRightIcon />
+                    Listen on Spotify <ArrowUpRightIcon data-direction="up-right" />
                 </LinkButton>
             </div>
         </Card>

@@ -59,7 +59,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
             <head>
                 <HeadContent />
             </head>
-            <body className="wrap-anywhere antialiased">
+            <body className="relative isolate wrap-anywhere antialiased">
                 <RouteProgress />
                 <Background />
                 {children}

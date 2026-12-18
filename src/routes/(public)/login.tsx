@@ -1,3 +1,4 @@
+import { ArrowRightIcon, LockSimpleIcon } from "@phosphor-icons/react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
@@ -7,7 +8,7 @@ import { LoginSearchSchema } from "@/app/auth/auth.schema";
 import { cacheControl } from "@/app/infra/cache/cache-control";
 import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
@@ -32,14 +33,22 @@ function RouteComponent() {
     const [error, setError] = useState<string | null>(null);
 
     return (
-        <main className="relative min-h-screen overflow-hidden">
-            <section className="relative container mx-auto flex min-h-screen items-center justify-center px-4 py-16">
-                <div className="flex w-full max-w-md flex-col gap-6">
-                    <BackButton to="/" />
-                    <p className="text-sm text-muted-foreground">
-                        Enter the admin password to manage the site.
-                    </p>
-                    <Card className="flex flex-col gap-5 p-6">
+        <main className="relative grid min-h-dvh place-items-center px-5 py-10">
+            <div className="relative flex w-full max-w-[26rem] flex-col gap-4">
+                <BackButton to="/" />
+                <Card className="gap-7 py-6 [--card-spacing:--spacing(6)] sm:py-8 sm:[--card-spacing:--spacing(8)]">
+                    <CardHeader className="gap-2">
+                        <span className="mb-3 flex items-center gap-2 text-xs font-medium tracking-[.16em] text-mint uppercase">
+                            <LockSimpleIcon size={16} /> Private access
+                        </span>
+                        <h1 className="text-4xl font-semibold tracking-tight text-foreground">
+                            Sign in<span className="text-primary">.</span>
+                        </h1>
+                        <CardDescription className="text-sm">
+                            Enter the admin password to manage the site.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent>
                         <form
                             onSubmit={async (event) => {
                                 event.preventDefault();
@@ -57,8 +66,7 @@ function RouteComponent() {
 
                                 try {
                                     await login({ data: { password, from } });
-                                } catch (err) {
-                                    console.error(err);
+                                } catch {
                                     setError("Invalid password. Please try again.");
                                 } finally {
                                     setIsLoading(false);
@@ -85,21 +93,33 @@ function RouteComponent() {
                                         type="password"
                                         autoComplete="current-password"
                                         placeholder="Enter password"
+                                        className="h-11 px-3"
+                                        aria-invalid={!!error}
+                                        aria-describedby={error ? "password-error" : undefined}
                                         autoFocus
                                         onChange={() => setError(null)}
                                     />
-                                    <FieldError>{error}</FieldError>
+                                    <FieldError id="password-error">{error}</FieldError>
                                 </Field>
                             </FieldGroup>
 
-                            <Button type="submit" isDisabled={isLoading} className="mt-7 w-full">
-                                {isLoading && <Spinner data-icon="inline-start" />}
+                            <Button
+                                type="submit"
+                                size="xl"
+                                isDisabled={isLoading}
+                                className="mt-6 w-full"
+                            >
                                 Continue
+                                {isLoading ? (
+                                    <Spinner data-icon="inline-end" />
+                                ) : (
+                                    <ArrowRightIcon data-icon="inline-end" data-direction="right" />
+                                )}
                             </Button>
                         </form>
-                    </Card>
-                </div>
-            </section>
+                    </CardContent>
+                </Card>
+            </div>
         </main>
     );
 }

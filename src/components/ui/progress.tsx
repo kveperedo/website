@@ -81,7 +81,7 @@ function ProgressTrack({ className, ...props }: React.ComponentProps<"span">) {
     return (
         <span
             className={cn(
-                "relative flex h-1 w-full items-center overflow-x-hidden rounded-none bg-muted",
+                "relative flex h-1.5 w-full items-center overflow-x-hidden rounded-xs bg-muted",
                 className,
             )}
             data-slot="progress-track"

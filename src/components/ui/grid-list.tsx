@@ -24,7 +24,7 @@ function GridListItem({ className, ...props }: GridListItemProps) {
         <GridListItemPrimitive
             data-slot="grid-list-item"
             className={cn(
-                "outline-none focus-visible:ring-1 focus-visible:ring-ring/50",
+                "rounded-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/70 focus-visible:ring-inset data-selected:bg-primary/10",
                 className,
             )}
             {...props}

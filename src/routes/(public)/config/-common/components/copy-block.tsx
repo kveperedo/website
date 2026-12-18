@@ -1,5 +1,6 @@
 import { CheckIcon, CopyIcon } from "@phosphor-icons/react";
 import { useState } from "react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -21,20 +22,20 @@ export const CopyBlock = ({ label, content, copyLabel, wrap, className }: CopyBl
             setCopied(true);
             setTimeout(() => setCopied(false), 2000);
         } catch {
-            // TODO: surface clipboard failure (blocked by permissions or insecure context)
+            toast.error("Couldn't copy. Select the text and copy it manually.");
         }
     };
 
     return (
         <div
             className={cn(
-                "relative w-full overflow-hidden rounded-none border border-border bg-background",
+                "relative w-full overflow-hidden rounded-md border border-border bg-background",
                 className,
             )}
         >
-            <div className="flex items-center justify-between border-b border-border bg-card/60 px-4 py-2">
-                <span className="text-xs text-muted-foreground">{label}</span>
-                <Button variant="ghost" size="xs" onClick={handleCopy} aria-label={copyLabel}>
+            <div className="flex items-center justify-between border-b bg-popover px-3 py-1.5">
+                <span className="text-xs font-medium text-mint">{label}</span>
+                <Button variant="ghost" size="sm" onPress={handleCopy} aria-label={copyLabel}>
                     {copied ? (
                         <>
                             <CheckIcon />
@@ -48,8 +49,10 @@ export const CopyBlock = ({ label, content, copyLabel, wrap, className }: CopyBl
                     )}
                 </Button>
             </div>
-            <pre className={cn("overflow-x-auto px-4 py-3", wrap && "whitespace-pre-wrap")}>
-                <code className="text-sm text-foreground">{content}</code>
+            <pre className={cn("overflow-x-auto p-3 sm:p-4", wrap && "whitespace-pre-wrap")}>
+                <code className={cn("text-sm leading-relaxed text-body", wrap && "font-sans")}>
+                    {content}
+                </code>
             </pre>
         </div>
     );

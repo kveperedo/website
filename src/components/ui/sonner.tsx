@@ -13,10 +13,10 @@ const Toaster = (props: ToasterProps) => (
         position="top-right"
         className="toaster group"
         icons={{
-            success: <CheckCircleIcon className="size-4" />,
-            info: <InfoIcon className="size-4" />,
-            warning: <WarningIcon className="size-4" />,
-            error: <XCircleIcon className="size-4" />,
+            success: <CheckCircleIcon className="size-4 text-mint" />,
+            info: <InfoIcon className="size-4 text-primary" />,
+            warning: <WarningIcon className="size-4 text-warning" />,
+            error: <XCircleIcon className="size-4 text-destructive" />,
             loading: <CircleNotchIcon className="size-4 animate-spin" />,
         }}
         style={
@@ -24,7 +24,7 @@ const Toaster = (props: ToasterProps) => (
                 "--normal-bg": "var(--popover)",
                 "--normal-text": "var(--popover-foreground)",
                 "--normal-border": "var(--border)",
-                "--border-radius": "0px",
+                "--border-radius": "var(--radius-md)",
             } as React.CSSProperties
         }
         {...props}

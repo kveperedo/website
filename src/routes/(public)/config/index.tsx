@@ -1,10 +1,10 @@
+import { ArrowLeftIcon, TerminalIcon } from "@phosphor-icons/react";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { cacheControl } from "@/app/infra/cache/cache-control";
 import { AppContainer } from "@/components/app-container";
 import { BackButton } from "@/components/back-button";
-import { PageHeader } from "@/components/page-header";
-import { BreadcrumbItem, BreadcrumbLink } from "@/components/ui/breadcrumb";
+import { TanstackLinkButton } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useMediaQuery } from "@/lib/use-media-query";
 
@@ -46,28 +46,39 @@ function ConfigRoute() {
 
     return (
         <AppContainer.Root>
-            {isMd && (
-                <AppContainer.Header>
-                    <PageHeader title="Config">
-                        <BreadcrumbItem>
-                            <BreadcrumbLink to="/">Home</BreadcrumbLink>
-                        </BreadcrumbItem>
-                    </PageHeader>
-                </AppContainer.Header>
-            )}
-            <AppContainer.Main>
-                <div className="container mx-auto flex flex-col gap-4 p-4 lg:px-0">
-                    {!isMd && <BackButton to="/" />}
-                    <p className="text-xs text-muted-foreground">
-                        My personal reference for setting up a new macOS machine. Hand the prompts
-                        to your agent, or expand the exact commands if you're doing it by hand.
-                    </p>
-
-                    <Tabs defaultSelectedKey="cli-tools" className="flex flex-col gap-4">
+            <div className="relative mx-auto max-w-5xl px-5 pb-20 sm:px-10">
+                <header>
+                    <div className="border-b py-5">
+                        {isMd ? (
+                            <TanstackLinkButton to="/" variant="ghost">
+                                <ArrowLeftIcon /> Home
+                            </TanstackLinkButton>
+                        ) : (
+                            <BackButton to="/" />
+                        )}
+                    </div>
+                    <div className="py-10 sm:py-14">
+                        <p className="mb-4 flex items-center gap-2 text-xs font-medium tracking-[.16em] text-mint uppercase">
+                            <TerminalIcon size={16} /> macOS setup
+                        </p>
+                        <h1 className="text-5xl font-semibold tracking-tighter sm:text-7xl">
+                            Config
+                            <span aria-hidden="true" className="text-primary">
+                                .
+                            </span>
+                        </h1>
+                        <p className="mt-4 max-w-xl leading-relaxed text-muted-foreground">
+                            My checklist for setting up a new Mac. Copy a prompt for your agent or
+                            expand the commands to run them yourself.
+                        </p>
+                    </div>
+                </header>
+                <AppContainer.Main>
+                    <Tabs defaultSelectedKey="cli-tools" className="flex flex-col gap-6">
                         <TabsList
                             variant="line"
                             aria-label="Setup sections"
-                            className="w-full justify-start gap-6 border-b border-subtle"
+                            className="h-11 w-full justify-start gap-6 border-b border-border"
                         >
                             {SETUP_SECTIONS.map((section) => (
                                 <TabsTrigger
@@ -86,8 +97,8 @@ function ConfigRoute() {
                             <ApplicationsSetup />
                         </TabsContent>
                     </Tabs>
-                </div>
-            </AppContainer.Main>
+                </AppContainer.Main>
+            </div>
         </AppContainer.Root>
     );
 }
