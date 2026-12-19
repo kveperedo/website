@@ -4,6 +4,8 @@ Read the relevant code and follow existing patterns before making changes. Keep 
 
 ## Development and verification
 
+- Always create changes in a worktree.
+- When generating a commit or commit message, always follow the `commit-message` skill.
 - Use pnpm. Common commands: `pnpm run dev`, `pnpm run checks`, `pnpm run test`, and `pnpm run build`; see `package.json` for the rest.
 - `pnpm run lint` is the project's type check as well as its linter. It requires generated Cloudflare types and Prisma client; use `pnpm run cf:generate` and `pnpm run db:generate` when missing. `checks` generates Cloudflare types but not the Prisma client.
 - For local database work, run `pnpm run db:local:up` and then `pnpm run db:deploy`. After schema changes, generate the Prisma client and apply migrations as appropriate.
