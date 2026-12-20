@@ -33,7 +33,7 @@ import { ApplicationForm, type ApplicationFormRenderProps } from "./application-
 const PANEL_FORM_ID = "create-application-panel";
 const DIALOG_FORM_ID = "create-application-dialog";
 
-const DEFAULT_VALUES: ApplicationFields = {
+export const DEFAULT_VALUES: ApplicationFields = {
     position: "",
     company: "",
     link: "",
@@ -57,7 +57,7 @@ const CreateApplicationFields = ({ isDisabled }: ApplicationFormRenderProps) => 
     );
 };
 
-const useCreateApplication = (onSuccess?: () => void) => {
+export const useCreateApplication = (onSuccess?: () => void | Promise<void>) => {
     const router = useRouter();
     const view = useRouterState({
         select: (state) => (state.location.search as { view?: string }).view,
@@ -70,10 +70,10 @@ const useCreateApplication = (onSuccess?: () => void) => {
         try {
             await createApplication({ data: { ...data, status: "saved", appliedAt: null } });
             await router.invalidate({ sync: true });
-            if (view === "closed") {
+            if (view === "closed" && router.state.location.pathname === "/applications") {
                 await router.navigate({ to: "/applications" });
             }
-            onSuccess?.();
+            await onSuccess?.();
         } finally {
             setIsSaving(false);
         }

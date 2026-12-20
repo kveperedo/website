@@ -155,13 +155,13 @@ function RouteComponent() {
                     >
                         <FileTextIcon className="size-5" />
                     </MobileBar.NavigationItem>
-                    <CreateApplicationDialog
-                        trigger={
-                            <MobileBar.MainActionButton aria-label="New application">
-                                <PlusIcon />
-                            </MobileBar.MainActionButton>
-                        }
-                    />
+                    <MobileBar.MainActionLinkButton
+                        to="/applications/new"
+                        search={{ view: current }}
+                        aria-label="New application"
+                    >
+                        <PlusIcon />
+                    </MobileBar.MainActionLinkButton>
                 </MobileBar.Root>
             )}
             <AppContainer.Main className="min-h-0 flex-1">

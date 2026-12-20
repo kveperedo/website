@@ -54,7 +54,7 @@ test.describe("applications", () => {
         await gotoApplications(page);
 
         const navigation = page.getByRole("navigation", { name: "Applications navigation" });
-        await expect(navigation.getByRole("button", { name: "New application" })).toBeVisible();
+        await expect(navigation.getByRole("link", { name: "New application" })).toBeVisible();
         for (const control of await navigation.getByRole("button").all()) {
             const bounds = await control.boundingBox();
             expect(bounds).toMatchObject({ width: 48, height: 48 });
@@ -463,7 +463,23 @@ test.describe("applications", () => {
         }
     });
 
-    test("creates an application through the dialog below xl", async ({ page }) => {
+    test("mobile creation returns to the board and opens the saved application", async ({
+        page,
+    }) => {
+        const company = uniqueCompany("Mobile");
+        await page.setViewportSize({ width: 390, height: 844 });
+        try {
+            await createApplication(page, { position: "Mobile Engineer", company });
+            await openApplicationDetail(page, company);
+            await expect(page.getByLabel("Company")).toHaveValue(company);
+            await page.getByRole("button", { name: "Cancel" }).click();
+            await expect(page).toHaveURL(/\/applications\/?$/);
+        } finally {
+            await deleteApplicationFixtures(page, company);
+        }
+    });
+
+    test("creates an application through the tablet dialog", async ({ page }) => {
         const company = uniqueCompany("Dialog");
         const position = "Mobile Engineer";
 

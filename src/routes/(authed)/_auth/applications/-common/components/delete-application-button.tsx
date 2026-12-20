@@ -47,7 +47,7 @@ export const DeleteApplicationButton = ({
 
     return (
         <AlertDialogTrigger>
-            <Button variant="destructive" size="sm" isDisabled={isDeleting} className="w-full">
+            <Button variant="destructive" size="sm" isDisabled={isDeleting}>
                 <TrashIcon data-icon="inline-start" />
                 Delete
             </Button>
