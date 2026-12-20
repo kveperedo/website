@@ -22,7 +22,6 @@
         ".agents/*",
         "CLAUDE.md",
         ".claude/skills/*",
-        ".cloudflare/*",
-        ".github/workflows/pullfrog.yml"
+        ".cloudflare/*"
     ]
 }
