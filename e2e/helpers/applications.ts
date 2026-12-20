@@ -60,11 +60,15 @@ export async function sortClosed(page: Page, label: string) {
     await page.getByRole("option", { name: label }).click();
 }
 
-/** Opens the add form, which is a side panel at `xl+` and a dialog below it. */
+/** Opens the mobile page, tablet dialog, or desktop panel. */
 export async function openApplicationForm(page: Page): Promise<Locator> {
     const isXl = await page.evaluate(() => window.matchMedia("(min-width: 1280px)").matches);
 
-    if (!isXl) {
+    if (await page.getByRole("link", { name: "New application" }).isVisible()) {
+        await page.getByRole("link", { name: "New application" }).click();
+        await expect(page).toHaveURL(/\/applications\/new/);
+        await waitForHydration(page);
+    } else if (!isXl) {
         await page.getByRole("button", { name: "New application" }).click();
     }
 

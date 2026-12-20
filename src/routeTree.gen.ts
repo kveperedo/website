@@ -20,6 +20,7 @@ import { Route as ApiE2eSeedRouteImport } from './routes/api/e2e/seed'
 import { Route as authedAuthE2eIndexRouteImport } from './routes/(authed)/_auth/e2e/index'
 import { Route as authedAuthApplicationsIdIndexRouteImport } from './routes/(authed)/_auth/applications/$id/index'
 import { Route as authedAuthApplicationsindexIndexRouteImport } from './routes/(authed)/_auth/applications/(index)/index'
+import { Route as authedAuthApplicationsNewIndexRouteImport } from './routes/(authed)/_auth/applications/new/index'
 import { Route as authedAuthApplicationsResumeIndexRouteImport } from './routes/(authed)/_auth/applications/resume/index'
 import { Route as authedAuthFinancesindexIndexRouteImport } from './routes/(authed)/_auth/finances/(index)/index'
 import { Route as authedAuthFinancesScheduledIdIndexRouteImport } from './routes/(authed)/_auth/finances/scheduled/$id/index'
@@ -85,6 +86,12 @@ const authedAuthApplicationsindexIndexRoute =
     path: '/applications/',
     getParentRoute: () => authedAuthRoute,
   } as any)
+const authedAuthApplicationsNewIndexRoute =
+  authedAuthApplicationsNewIndexRouteImport.update({
+    id: '/applications/new/',
+    path: '/applications/new/',
+    getParentRoute: () => authedAuthRoute,
+  } as any)
 const authedAuthApplicationsResumeIndexRoute =
   authedAuthApplicationsResumeIndexRouteImport.update({
     id: '/applications/resume/',
@@ -145,6 +152,7 @@ export interface FileRoutesByFullPath {
   '/e2e/': typeof authedAuthE2eIndexRoute
   '/applications/$id/': typeof authedAuthApplicationsIdIndexRoute
   '/applications/': typeof authedAuthApplicationsindexIndexRoute
+  '/applications/new/': typeof authedAuthApplicationsNewIndexRoute
   '/applications/resume/': typeof authedAuthApplicationsResumeIndexRoute
   '/finances/': typeof authedAuthFinancesindexIndexRoute
   '/finances/scheduled/$id/': typeof authedAuthFinancesScheduledIdIndexRoute
@@ -165,6 +173,7 @@ export interface FileRoutesByTo {
   '/e2e': typeof authedAuthE2eIndexRoute
   '/applications/$id': typeof authedAuthApplicationsIdIndexRoute
   '/applications': typeof authedAuthApplicationsindexIndexRoute
+  '/applications/new': typeof authedAuthApplicationsNewIndexRoute
   '/applications/resume': typeof authedAuthApplicationsResumeIndexRoute
   '/finances': typeof authedAuthFinancesindexIndexRoute
   '/finances/scheduled/$id': typeof authedAuthFinancesScheduledIdIndexRoute
@@ -187,6 +196,7 @@ export interface FileRoutesById {
   '/(authed)/_auth/e2e/': typeof authedAuthE2eIndexRoute
   '/(authed)/_auth/applications/$id/': typeof authedAuthApplicationsIdIndexRoute
   '/(authed)/_auth/applications/(index)/': typeof authedAuthApplicationsindexIndexRoute
+  '/(authed)/_auth/applications/new/': typeof authedAuthApplicationsNewIndexRoute
   '/(authed)/_auth/applications/resume/': typeof authedAuthApplicationsResumeIndexRoute
   '/(authed)/_auth/finances/(index)/': typeof authedAuthFinancesindexIndexRoute
   '/(authed)/_auth/finances/scheduled/$id/': typeof authedAuthFinancesScheduledIdIndexRoute
@@ -209,6 +219,7 @@ export interface FileRouteTypes {
     | '/e2e/'
     | '/applications/$id/'
     | '/applications/'
+    | '/applications/new/'
     | '/applications/resume/'
     | '/finances/'
     | '/finances/scheduled/$id/'
@@ -229,6 +240,7 @@ export interface FileRouteTypes {
     | '/e2e'
     | '/applications/$id'
     | '/applications'
+    | '/applications/new'
     | '/applications/resume'
     | '/finances'
     | '/finances/scheduled/$id'
@@ -250,6 +262,7 @@ export interface FileRouteTypes {
     | '/(authed)/_auth/e2e/'
     | '/(authed)/_auth/applications/$id/'
     | '/(authed)/_auth/applications/(index)/'
+    | '/(authed)/_auth/applications/new/'
     | '/(authed)/_auth/applications/resume/'
     | '/(authed)/_auth/finances/(index)/'
     | '/(authed)/_auth/finances/scheduled/$id/'
@@ -350,6 +363,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof authedAuthApplicationsindexIndexRouteImport
       parentRoute: typeof authedAuthRoute
     }
+    '/(authed)/_auth/applications/new/': {
+      id: '/(authed)/_auth/applications/new/'
+      path: '/applications/new'
+      fullPath: '/applications/new/'
+      preLoaderRoute: typeof authedAuthApplicationsNewIndexRouteImport
+      parentRoute: typeof authedAuthRoute
+    }
     '/(authed)/_auth/applications/resume/': {
       id: '/(authed)/_auth/applications/resume/'
       path: '/applications/resume'
@@ -413,6 +433,7 @@ interface authedAuthRouteChildren {
   authedAuthE2eIndexRoute: typeof authedAuthE2eIndexRoute
   authedAuthApplicationsIdIndexRoute: typeof authedAuthApplicationsIdIndexRoute
   authedAuthApplicationsindexIndexRoute: typeof authedAuthApplicationsindexIndexRoute
+  authedAuthApplicationsNewIndexRoute: typeof authedAuthApplicationsNewIndexRoute
   authedAuthApplicationsResumeIndexRoute: typeof authedAuthApplicationsResumeIndexRoute
   authedAuthFinancesindexIndexRoute: typeof authedAuthFinancesindexIndexRoute
   authedAuthFinancesScheduledIdIndexRoute: typeof authedAuthFinancesScheduledIdIndexRoute
@@ -427,6 +448,7 @@ const authedAuthRouteChildren: authedAuthRouteChildren = {
   authedAuthE2eIndexRoute: authedAuthE2eIndexRoute,
   authedAuthApplicationsIdIndexRoute: authedAuthApplicationsIdIndexRoute,
   authedAuthApplicationsindexIndexRoute: authedAuthApplicationsindexIndexRoute,
+  authedAuthApplicationsNewIndexRoute: authedAuthApplicationsNewIndexRoute,
   authedAuthApplicationsResumeIndexRoute:
     authedAuthApplicationsResumeIndexRoute,
   authedAuthFinancesindexIndexRoute: authedAuthFinancesindexIndexRoute,
