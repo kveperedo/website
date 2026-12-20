@@ -42,11 +42,11 @@ export const TransactionListItem = ({
             textValue={textValue}
             onAction={onAction ? () => onAction(id) : undefined}
             className={cn(
-                "grid cursor-pointer grid-cols-[1fr_7rem] px-2 py-2 transition-colors hover:bg-muted/20 focus-visible:bg-muted/20",
+                "grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] px-3 py-2 transition-colors hover:bg-muted/50 focus-visible:bg-muted/50",
                 !onAction && "cursor-default",
             )}
         >
-            <GridListCell className="pr-3 text-foreground">
+            <GridListCell className="min-w-0 pr-3 text-foreground">
                 <div className="flex min-h-8 items-center gap-3">
                     <span className="w-5 shrink-0 text-right font-mono text-xs text-muted-foreground">
                         {day}

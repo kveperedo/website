@@ -1,6 +1,6 @@
 import { GameControllerIcon } from "@phosphor-icons/react";
 
-import { Card, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardGroup, CardHeader, CardTitle } from "@/components/ui/card";
 import { GridList, GridListItem } from "@/components/ui/grid-list";
 
 import { Route } from "../../index";
@@ -9,12 +9,12 @@ export const RecentlyPlayedCard = () => {
     const { recentGames } = Route.useLoaderData();
 
     return (
-        <Card variant="flat">
+        <CardGroup>
             <CardHeader variant="flat" className="gap-2">
                 <GameControllerIcon className="size-4 text-muted-foreground" />
                 <CardTitle variant="flat">Recently played</CardTitle>
             </CardHeader>
-            <div className="flex flex-1 flex-col">
+            <Card variant="flat" className="flex-1">
                 {recentGames?.length ? (
                     <GridList
                         aria-label="Recently played games"
@@ -65,7 +65,7 @@ export const RecentlyPlayedCard = () => {
                         last-played date.
                     </p>
                 )}
-            </div>
-        </Card>
+            </Card>
+        </CardGroup>
     );
 };

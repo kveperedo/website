@@ -1,11 +1,10 @@
 import { useId } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, ReferenceLine, XAxis, YAxis } from "recharts";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardGroup, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { formatCurrency } from "@/lib/currency";
-import { cn } from "@/lib/utils";
 
 import { Route } from "../..";
 import { formatMonthLabel, SHORT_MONTHS } from "../months";
@@ -26,7 +25,7 @@ const getSign = (value: number) => {
 
 const getFill = (net: number) => {
     if (net > 0) {
-        return "var(--color-emerald-400)";
+        return "var(--mint)";
     }
     if (net < 0) {
         return "var(--destructive)";
@@ -42,19 +41,13 @@ export const MonthlyNetCard = () => {
     const isEmpty = monthlyNet.length === 0;
 
     return (
-        <Card
-            data-testid="monthly-net-card"
-            variant="flat"
-            className={cn("flex-1 lg:border-0", isEmpty && "pt-6")}
-        >
-            {!isEmpty && (
-                <CardHeader variant="flat">
-                    <CardTitle variant="flat">Monthly net</CardTitle>
-                </CardHeader>
-            )}
-            <CardContent className="flex flex-col pt-3 pb-0 lg:min-h-0 lg:flex-1">
+        <CardGroup data-testid="monthly-net-card" className="flex-1">
+            <CardHeader variant="flat">
+                <CardTitle variant="flat">Monthly net</CardTitle>
+            </CardHeader>
+            <Card variant="flat" className="flex-1 px-4 pt-3 lg:min-h-0">
                 {isEmpty ? (
-                    <div className="px-6 pt-2 pb-6 md:px-8">
+                    <div className="flex flex-1 pb-3">
                         <Empty>
                             <EmptyHeader>
                                 <EmptyTitle>No monthly data yet.</EmptyTitle>
@@ -152,7 +145,7 @@ export const MonthlyNetCard = () => {
                                                             <span className="text-muted-foreground">
                                                                 Income
                                                             </span>
-                                                            <span className="font-medium text-emerald-400">
+                                                            <span className="font-mono font-medium text-mint">
                                                                 {formatCurrency(data.income)}
                                                             </span>
                                                         </div>
@@ -160,7 +153,7 @@ export const MonthlyNetCard = () => {
                                                             <span className="text-muted-foreground">
                                                                 Expenses
                                                             </span>
-                                                            <span className="font-medium text-destructive">
+                                                            <span className="font-mono font-medium text-destructive">
                                                                 {formatCurrency(data.expenses)}
                                                             </span>
                                                         </div>
@@ -170,7 +163,7 @@ export const MonthlyNetCard = () => {
                                         />
                                     }
                                 />
-                                <Bar dataKey="net" radius={0} maxBarSize={48}>
+                                <Bar dataKey="net" radius={2} maxBarSize={48}>
                                     {monthlyNet.map((month) => (
                                         <Cell
                                             key={month.month}
@@ -183,7 +176,7 @@ export const MonthlyNetCard = () => {
                         </ChartContainer>
                     </>
                 )}
-            </CardContent>
-        </Card>
+            </Card>
+        </CardGroup>
     );
 };

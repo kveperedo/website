@@ -21,7 +21,10 @@ export const archivedTemplateRow = (page: Page, description: string) =>
         .filter({ hasText: description });
 
 export async function openNewTransaction(page: Page) {
-    await page.getByRole("link", { name: /^(Add|New) transaction$/ }).press("Enter");
+    // Both links are present in the server-rendered markup.
+    const desktop = await page.evaluate(() => window.matchMedia("(min-width: 768px)").matches);
+    const name = desktop ? "New transaction" : "Add transaction";
+    await page.getByRole("link", { name, exact: true }).press("Enter");
     await expect(page).toHaveURL(/\/finances\/transactions\/new/);
     await expect(page.getByTestId("description-input")).toBeVisible();
 }

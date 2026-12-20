@@ -5,6 +5,7 @@ import { cacheControl } from "@/app/infra/cache/cache-control";
 import { getRecentlyPlayedGamesFn } from "@/app/steam/steam.functions";
 import { AppContainer } from "@/components/app-container";
 import { TanstackLinkButton } from "@/components/ui/button";
+import { CardGroup } from "@/components/ui/card";
 
 import { PlaylistCard } from "./-common/cards/playlist-card";
 import { RecentlyPlayedCard } from "./-common/cards/recently-played-card";
@@ -45,11 +46,11 @@ function Index() {
                         <h2 id="more-heading" className="mb-7 text-3xl font-medium tracking-tight">
                             A little more me
                         </h2>
-                        <div className="grid gap-4 *:transition-colors *:focus-within:border-primary/50 *:hover:border-mint/40 md:grid-cols-3">
+                        <CardGroup className="grid md:grid-cols-3">
                             <RecentlyPlayedCard />
                             <SetupCard />
                             <PlaylistCard />
-                        </div>
+                        </CardGroup>
                     </section>
                 </AppContainer.Main>
                 <footer className="flex items-center justify-between gap-4 border-t py-8">

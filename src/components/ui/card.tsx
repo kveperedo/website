@@ -4,7 +4,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 const cardVariants = cva(
-    "group/card flex flex-col rounded-md border bg-card text-xs/relaxed text-card-foreground [--card-spacing:--spacing(4)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 *:[img:first-child]:rounded-t-md *:[img:last-child]:rounded-b-md",
+    "group/card flex min-w-0 flex-col rounded-md border bg-card text-xs/relaxed text-card-foreground [--card-spacing:--spacing(4)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 *:[img:first-child]:rounded-t-md *:[img:last-child]:rounded-b-md",
     {
         variants: {
             variant: {
@@ -62,6 +62,20 @@ function Card({
             data-variant={variant}
             data-size={size}
             className={cn(cardVariants({ variant, size, className }))}
+            {...props}
+        />
+    );
+}
+
+export function CardGroup({ className, ...props }: React.ComponentProps<"div">) {
+    return (
+        <div
+            data-slot="card-group"
+            className={cn(
+                "flex min-w-0 flex-col gap-px rounded-md border border-border bg-border *:data-[slot=card]:border-0 *:data-[slot=card-group]:border-0",
+                "*:data-[slot=card-header]:shrink-0 *:data-[slot=card-header]:rounded-md *:data-[slot=card-header]:border-0 *:data-[slot=card-header]:bg-card",
+                className,
+            )}
             {...props}
         />
     );

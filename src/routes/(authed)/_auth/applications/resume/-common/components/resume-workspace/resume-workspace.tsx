@@ -5,6 +5,7 @@ import { useFormContext, useWatch } from "react-hook-form";
 
 import type { ResumeContent } from "@/app/resume/resume.schema";
 
+import { Card, CardGroup } from "@/components/ui/card";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
 import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -62,11 +63,14 @@ export const ResumeWorkspace = ({ editor, actions }: ResumeWorkspaceProps) => {
 
     return (
         <div className="resume-print-container flex min-h-0 flex-1 flex-col p-3 lg:p-4">
-            <div className="resume-workspace flex min-h-0 flex-1 flex-col border border-border bg-card/50 backdrop-blur-sm">
-                <div className="print-hide flex h-12 shrink-0 items-center justify-between gap-3 border-b border-border px-4">
+            <CardGroup className="resume-workspace min-h-0 flex-1">
+                <Card
+                    variant="flat"
+                    className="print-hide h-12 shrink-0 flex-row items-center justify-between gap-3 px-4"
+                >
                     <div className="flex min-w-0 items-baseline gap-2">
                         <span className="text-sm font-medium text-foreground">Resume</span>
-                        <span className="font-mono text-xxs text-muted-foreground">
+                        <span className="rounded-xs bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground">
                             {pageCount === null
                                 ? "—"
                                 : `${pageCount} ${pageCount === 1 ? "page" : "pages"}`}
@@ -102,7 +106,7 @@ export const ResumeWorkspace = ({ editor, actions }: ResumeWorkspaceProps) => {
                         )}
                         <DownloadPdfButton isDisabled={pageCount === null} />
                     </div>
-                </div>
+                </Card>
 
                 <div className="resume-workspace-body flex min-h-0 flex-1">
                     <ResizablePanelGroup
@@ -114,7 +118,7 @@ export const ResumeWorkspace = ({ editor, actions }: ResumeWorkspaceProps) => {
                         <ResizablePanel
                             id="resume-preview-pane"
                             minSize="45%"
-                            className="resume-print-panel flex min-h-0 flex-col"
+                            className="resume-print-panel flex min-h-0 flex-col rounded-md bg-card"
                         >
                             <div
                                 id={`${viewsId}-preview-panel`}
@@ -155,10 +159,13 @@ export const ResumeWorkspace = ({ editor, actions }: ResumeWorkspaceProps) => {
                     </ResizablePanelGroup>
                 </div>
 
-                <div className="print-hide flex h-14 shrink-0 items-center justify-end border-t border-border px-4">
+                <Card
+                    variant="flat"
+                    className="print-hide h-14 shrink-0 flex-row items-center justify-end bg-popover px-4"
+                >
                     <div className="flex w-full items-center gap-2 md:w-auto">{actions}</div>
-                </div>
-            </div>
+                </Card>
+            </CardGroup>
         </div>
     );
 };

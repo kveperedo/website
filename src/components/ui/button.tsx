@@ -49,6 +49,7 @@ const buttonVariants = cva(
 );
 
 function Button({
+    isPressAnimationDisabled,
     className,
     variant = "default",
     size = "default",
@@ -57,6 +58,7 @@ function Button({
     React.RefAttributes<HTMLButtonElement> &
     VariantProps<typeof buttonVariants> & {
         className?: string;
+        isPressAnimationDisabled?: boolean;
     }) {
     return (
         <ButtonPrimitive
@@ -65,7 +67,7 @@ function Button({
             data-size={size}
             className={cn(buttonVariants({ variant, size, className }))}
             {...props}
-            {...pressFeedback(props)}
+            {...(!isPressAnimationDisabled && pressFeedback(props))}
         />
     );
 }

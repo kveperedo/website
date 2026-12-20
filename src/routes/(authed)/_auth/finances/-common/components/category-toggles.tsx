@@ -2,11 +2,27 @@
 
 import type { TransactionCategory } from "@/generated/prisma/enums";
 
-import { ToggleGroup } from "@/components/ui/toggle-group";
-import { cn } from "@/lib/utils";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
-import { CATEGORIES, CATEGORY_CHART_COLORS, CATEGORY_COLORS, CATEGORY_LABELS } from "../constants";
-import { CategoryToggleGroupItem } from "./category-toggle";
+import { CATEGORIES, CATEGORY_CHART_COLORS, CATEGORY_LABELS } from "../constants";
+
+type CategoryToggleProps = { category: TransactionCategory; label: string };
+
+export function CategoryToggle({ category, label }: CategoryToggleProps) {
+    return (
+        <ToggleGroupItem
+            id={category}
+            className="gap-2 text-muted-foreground data-selected:border-muted-foreground/60 data-selected:bg-muted data-selected:text-foreground"
+        >
+            <span
+                aria-hidden
+                className="size-2 shrink-0 rounded-xs"
+                style={{ backgroundColor: CATEGORY_CHART_COLORS[category] }}
+            />
+            {label}
+        </ToggleGroupItem>
+    );
+}
 
 const ALL_CATEGORY_VALUES = CATEGORIES.map(({ value }) => value);
 
@@ -57,22 +73,7 @@ export function CategoryToggles({
                 aria-label={label}
             >
                 {CATEGORIES.map(({ value }) => (
-                    <CategoryToggleGroupItem
-                        key={value}
-                        id={value}
-                        colors={CATEGORY_COLORS[value]}
-                        variant="outline"
-                    >
-                        <span
-                            aria-hidden
-                            className={cn(
-                                "size-1.5 shrink-0 rounded-none",
-                                !selectedKeys.includes(value) && "opacity-40",
-                            )}
-                            style={{ backgroundColor: CATEGORY_CHART_COLORS[value] }}
-                        />
-                        {CATEGORY_LABELS[value]}
-                    </CategoryToggleGroupItem>
+                    <CategoryToggle key={value} category={value} label={CATEGORY_LABELS[value]} />
                 ))}
             </ToggleGroup>
         </div>

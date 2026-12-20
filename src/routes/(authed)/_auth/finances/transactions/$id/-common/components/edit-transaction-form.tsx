@@ -6,7 +6,14 @@ import { z } from "zod";
 
 import type { TransactionCategory } from "@/generated/zod/schemas/enums/TransactionCategory.schema";
 
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+    Card,
+    CardContent,
+    CardFooter,
+    CardGroup,
+    CardHeader,
+    CardTitle,
+} from "@/components/ui/card";
 import { FieldGroup } from "@/components/ui/field";
 import { TransactionInputSchema } from "@/generated/zod/schemas/variants/input/Transaction.input";
 import { useMediaQuery } from "@/lib/use-media-query";
@@ -72,16 +79,13 @@ function EditTransactionForm({ onSubmit, actions }: EditTransactionFormProps) {
             onSubmit={handleSubmit(handleSave)}
             className="flex w-full flex-col gap-4"
         >
-            <Card
-                variant="flat"
-                className="flex flex-col gap-4 border-0 bg-transparent lg:flex-row lg:gap-px lg:border lg:bg-border"
-            >
-                <Card variant="flat" className="flex min-w-0 flex-1 flex-col lg:border-0">
+            <CardGroup className="lg:flex-row">
+                <Card variant="flat" className="flex-1">
                     <CardHeader variant="flat" className="justify-between gap-2">
                         <CardTitle variant="flat">Transaction details</CardTitle>
                         <DeleteTransactionButton />
                     </CardHeader>
-                    <CardContent className="p-3">
+                    <CardContent className="p-4 sm:p-6">
                         <FieldGroup className="gap-4">
                             <div className="flex flex-col gap-4 sm:flex-row">
                                 <div className="min-w-0 sm:flex-[6]">
@@ -108,7 +112,7 @@ function EditTransactionForm({ onSubmit, actions }: EditTransactionFormProps) {
                         <CardFooter className="justify-end gap-2 p-3">{actions}</CardFooter>
                     )}
                 </Card>
-                <div className="lg:w-xs lg:shrink-0">
+                <div className="*:data-[slot=card]:border-0 lg:w-xs lg:shrink-0">
                     {transaction.template ? (
                         <ScheduledTransactionCard />
                     ) : (
@@ -118,7 +122,7 @@ function EditTransactionForm({ onSubmit, actions }: EditTransactionFormProps) {
                         />
                     )}
                 </div>
-            </Card>
+            </CardGroup>
         </form>
     );
 }

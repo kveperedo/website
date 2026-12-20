@@ -10,7 +10,7 @@ import { Route } from "../..";
 import { useTransactionFilterNavigation } from "../use-transaction-filter-navigation";
 
 const TRANSACTION_TYPE_DOT_STYLES = {
-    income: "bg-emerald-400",
+    income: "bg-mint",
     expense: "bg-destructive",
 } as const;
 

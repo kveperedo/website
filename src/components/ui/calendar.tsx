@@ -142,6 +142,7 @@ function CalendarInner({
         <div className="relative flex flex-col gap-4 md:flex-row">
             <header className="absolute inset-x-0 top-0 flex w-full items-center justify-between gap-1">
                 <Button
+                    isPressAnimationDisabled
                     variant={buttonVariant}
                     slot="previous"
                     className="size-(--cell-size) p-0 select-none aria-disabled:opacity-50"
@@ -149,6 +150,7 @@ function CalendarInner({
                     <CaretLeftIcon className="size-4" />
                 </Button>
                 <Button
+                    isPressAnimationDisabled
                     variant={buttonVariant}
                     slot="next"
                     className="size-(--cell-size) p-0 select-none aria-disabled:opacity-50"

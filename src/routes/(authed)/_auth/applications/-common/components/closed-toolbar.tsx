@@ -27,8 +27,12 @@ type ClosedToolbarProps = {
 
 export const ClosedToolbar = ({ query, onQueryChange, sort, onSortChange }: ClosedToolbarProps) => {
     return (
-        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
-            <InputGroup className="h-7 w-full sm:w-64">
+        <div
+            role="group"
+            aria-label="Closed application filters"
+            className="flex w-full min-w-0 flex-col gap-2 sm:w-auto sm:flex-row sm:items-center"
+        >
+            <InputGroup className="w-full sm:w-64">
                 <InputGroupAddon>
                     <MagnifyingGlassIcon />
                 </InputGroupAddon>
@@ -37,7 +41,6 @@ export const ClosedToolbar = ({ query, onQueryChange, sort, onSortChange }: Clos
                     onChange={(event) => onQueryChange(event.target.value)}
                     placeholder="Search company or position"
                     aria-label="Search closed applications"
-                    className="h-7 text-xs"
                 />
                 {query && (
                     <InputGroupAddon align="inline-end">
@@ -64,7 +67,7 @@ export const ClosedToolbar = ({ query, onQueryChange, sort, onSortChange }: Clos
                 aria-label="Sort closed applications"
                 className="w-full sm:w-auto"
             >
-                <SelectTrigger size="sm" className="w-full sm:w-40">
+                <SelectTrigger className="w-full sm:w-40">
                     <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

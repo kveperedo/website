@@ -122,7 +122,7 @@ function AlertDialogDescription({ className, ...props }: React.ComponentProps<ty
             slot="description"
             data-slot="alert-dialog-description"
             className={cn(
-                "text-xs/relaxed text-balance text-muted-foreground md:text-pretty *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
+                "text-sm/relaxed text-balance text-muted-foreground md:text-pretty *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-primary",
                 className,
             )}
             {...props}

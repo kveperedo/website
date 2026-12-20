@@ -113,7 +113,7 @@ function RouteComponent() {
                                 {isLoading ? (
                                     <Spinner data-icon="inline-end" />
                                 ) : (
-                                    <ArrowRightIcon data-icon="inline-end" data-direction="right" />
+                                    <ArrowRightIcon data-icon="inline-end" />
                                 )}
                             </Button>
                         </form>

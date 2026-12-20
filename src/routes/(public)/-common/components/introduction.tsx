@@ -46,7 +46,8 @@ export function Introduction() {
                         target="_blank"
                         rel="noreferrer"
                     >
-                        View resume <ArrowUpRightIcon data-direction="up-right" />
+                        View resume
+                        <ArrowUpRightIcon className="motion-safe:transition-[translate] motion-safe:duration-180 motion-safe:ease-out motion-safe:group-hover/button:[translate:1px_-1px] motion-safe:group-focus-visible/button:[translate:1px_-1px]" />
                     </LinkButton>
                     <LinkButton
                         size="xl"

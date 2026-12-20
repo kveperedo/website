@@ -13,7 +13,7 @@ function GridList<T>({ className, ...props }: GridListProps<T>) {
     return (
         <GridListPrimitive
             data-slot="grid-list"
-            className={cn("flex flex-col gap-2", className)}
+            className={cn("flex min-w-0 flex-col gap-2", className)}
             {...props}
         />
     );
@@ -24,7 +24,7 @@ function GridListItem({ className, ...props }: GridListItemProps) {
         <GridListItemPrimitive
             data-slot="grid-list-item"
             className={cn(
-                "rounded-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/70 focus-visible:ring-inset data-selected:bg-primary/10",
+                "transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/70 focus-visible:ring-inset data-selected:bg-primary/10",
                 className,
             )}
             {...props}

@@ -10,6 +10,8 @@ import {
     seedTestDataFn,
     seedTrendsTestDataFn,
 } from "@/app/e2e/e2e.functions";
+import { BackButton } from "@/components/back-button";
+import { Alert } from "@/components/ui/alert";
 import {
     AlertDialog,
     AlertDialogAction,
@@ -21,8 +23,7 @@ import {
     AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { cn } from "@/lib/utils";
+import { Card, CardContent, CardGroup, CardHeader, CardTitle } from "@/components/ui/card";
 
 const META: Array<React.JSX.IntrinsicElements["meta"]> = [
     { title: "E2E Tools | Kevin Von Erich Peredo" },
@@ -172,65 +173,93 @@ function RouteComponent() {
         })),
     ];
 
-    return (
-        <main className="container mx-auto flex min-h-dvh flex-col items-center justify-center px-8 py-16">
-            <Card className="w-full max-w-sm">
-                <CardHeader>
-                    <CardTitle>E2E Database Tools</CardTitle>
-                </CardHeader>
-                <CardContent className="flex flex-col gap-4">
-                    {status && (
-                        <div
-                            className={cn(
-                                "rounded-none border px-3 py-2 text-xs",
-                                status.type === "success"
-                                    ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
-                                    : "border-destructive/30 bg-destructive/10 text-destructive",
-                            )}
-                        >
-                            {status.message}
-                        </div>
-                    )}
+    const groups = [
+        {
+            title: "Sample transactions",
+            description: "Add data for this month or the last six months.",
+            actions: dialogs.filter(({ action }) => action === "seed" || action === "seed-trends"),
+        },
+        {
+            title: "Dashboard scenarios",
+            description: "Replace test data to preview a specific spending pattern.",
+            actions: dialogs.filter(({ action }) => action === "net-card"),
+        },
+        {
+            title: "Reset database",
+            description: "Permanently delete all test transactions.",
+            actions: dialogs.filter(({ action }) => action === "reset"),
+        },
+    ];
 
-                    {dialogs.map((dialog) => (
-                        <AlertDialogTrigger
-                            key={dialog.id}
-                            isOpen={openDialog === dialog.id}
-                            onOpenChange={(open) => setOpenDialog(open ? dialog.id : null)}
-                        >
-                            <Button
-                                variant={dialog.buttonVariant}
-                                className="w-full"
-                                data-testid={dialog.triggerTestId}
-                            >
-                                {dialog.buttonLabel}
-                            </Button>
-                            <AlertDialog>
-                                <AlertDialogHeader>
-                                    <AlertDialogTitle>{dialog.title}</AlertDialogTitle>
-                                    <AlertDialogDescription>
-                                        {dialog.description}
-                                    </AlertDialogDescription>
-                                </AlertDialogHeader>
-                                <AlertDialogFooter>
-                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                    <AlertDialogAction
-                                        data-testid={dialog.confirmTestId}
-                                        isDisabled={pending === dialog.id}
-                                        onPress={() =>
-                                            handleAction(dialog.id, dialog.action, dialog.scenario)
-                                        }
+    return (
+        <main className="mx-auto flex min-h-dvh max-w-2xl flex-col gap-5 px-4 py-8 sm:px-6 sm:py-12">
+            <BackButton to="/" className="self-start" />
+            <h1 className="text-2xl font-semibold tracking-tight">E2E Database Tools</h1>
+            {status && (
+                <Alert
+                    variant={status.type === "success" ? "success" : "destructive"}
+                    role={status.type === "success" ? "status" : "alert"}
+                >
+                    {status.message}
+                </Alert>
+            )}
+            <CardGroup>
+                {groups.map(({ title, description, actions }) => (
+                    <Card key={title} variant="flat" className="gap-3 p-4 sm:p-6">
+                        <h2 className="text-sm font-medium">{title}</h2>
+                        <p className="text-sm text-muted-foreground">{description}</p>
+                        <div className="grid gap-2 sm:grid-cols-2">
+                            {actions.map((dialog) => (
+                                <AlertDialogTrigger
+                                    key={dialog.id}
+                                    isOpen={openDialog === dialog.id}
+                                    onOpenChange={(open) => setOpenDialog(open ? dialog.id : null)}
+                                >
+                                    <Button
+                                        variant={dialog.buttonVariant}
+                                        isDisabled={pending !== null}
+                                        className="w-full"
+                                        data-testid={dialog.triggerTestId}
                                     >
-                                        {pending === dialog.id
-                                            ? dialog.confirmingLabel
-                                            : dialog.confirmLabel}
-                                    </AlertDialogAction>
-                                </AlertDialogFooter>
-                            </AlertDialog>
-                        </AlertDialogTrigger>
-                    ))}
-                </CardContent>
-            </Card>
+                                        {dialog.buttonLabel}
+                                    </Button>
+                                    <AlertDialog>
+                                        <AlertDialogHeader>
+                                            <AlertDialogTitle>{dialog.title}</AlertDialogTitle>
+                                            <AlertDialogDescription>
+                                                {dialog.description}
+                                            </AlertDialogDescription>
+                                        </AlertDialogHeader>
+                                        <AlertDialogFooter>
+                                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                            <AlertDialogAction
+                                                variant={
+                                                    dialog.action === "reset"
+                                                        ? "destructive"
+                                                        : "default"
+                                                }
+                                                data-testid={dialog.confirmTestId}
+                                                isDisabled={pending === dialog.id}
+                                                onPress={() =>
+                                                    handleAction(
+                                                        dialog.id,
+                                                        dialog.action,
+                                                        dialog.scenario,
+                                                    )
+                                                }
+                                            >
+                                                {pending === dialog.id
+                                                    ? dialog.confirmingLabel
+                                                    : dialog.confirmLabel}
+                                            </AlertDialogAction>
+                                        </AlertDialogFooter>
+                                    </AlertDialog>
+                                </AlertDialogTrigger>
+                            ))}
+                        </div>
+                    </Card>
+                ))}
+            </CardGroup>
         </main>
     );
 }

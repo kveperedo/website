@@ -62,7 +62,7 @@ function SidebarProvider({
     onOpenChange?: (open: boolean) => void;
     isKeyboardShortcutEnabled?: boolean;
 }) {
-    const isMd = useMediaQuery("md");
+    const isMd = useMediaQuery("md", { defaultMatches: true });
     const isMobile = !isMd;
     const [openMobile, setOpenMobile] = React.useState(false);
 
@@ -206,7 +206,7 @@ function Sidebar({
 
     return (
         <div
-            className="group peer text-sidebar-foreground print:hidden"
+            className="group peer text-sidebar-foreground max-md:data-[collapsible=icon]:hidden print:hidden"
             data-state={state}
             data-collapsible={state === "collapsed" ? collapsible : ""}
             data-variant={variant}

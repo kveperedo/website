@@ -117,20 +117,18 @@ function RouteComponent() {
 
     return (
         <AppContainer.Root className="flex flex-col lg:h-dvh lg:overflow-hidden">
-            {isMd && (
-                <AppContainer.Header>
-                    <PageHeader title="New transaction">
-                        <BreadcrumbItem>
-                            <BreadcrumbLink to="/">Home</BreadcrumbLink>
-                        </BreadcrumbItem>
-                        <BreadcrumbItem>
-                            <BreadcrumbLink to="/finances">Finances</BreadcrumbLink>
-                        </BreadcrumbItem>
-                    </PageHeader>
-                </AppContainer.Header>
-            )}
+            <AppContainer.Header>
+                <PageHeader title="New transaction">
+                    <BreadcrumbItem>
+                        <BreadcrumbLink to="/">Home</BreadcrumbLink>
+                    </BreadcrumbItem>
+                    <BreadcrumbItem>
+                        <BreadcrumbLink to="/finances">Finances</BreadcrumbLink>
+                    </BreadcrumbItem>
+                </PageHeader>
+            </AppContainer.Header>
             <AppContainer.Main className="min-h-0 flex-1">
-                <div className="mx-auto flex h-full w-full max-w-5xl flex-1 flex-col items-center justify-center gap-4 p-4 sm:px-0">
+                <div className="mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col justify-center-safe gap-4 p-4 lg:overflow-y-auto">
                     {isHydrated && (
                         <TransactionForm
                             onSubmit={handleSubmit}

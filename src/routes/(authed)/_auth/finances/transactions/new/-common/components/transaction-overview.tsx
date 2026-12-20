@@ -28,7 +28,7 @@ const TransactionOverviewItem = ({ itemId, index }: { itemId: string; index: num
             <span
                 className={cn(
                     "shrink-0 font-mono",
-                    type === "income" ? "text-emerald-400" : "text-foreground",
+                    type === "income" ? "text-mint" : "text-foreground",
                 )}
             >
                 {type === "income" ? "+" : "-"}₱

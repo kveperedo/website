@@ -11,8 +11,8 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Spinner } from "@/components/ui/spinner";
 import { ToggleGroup } from "@/components/ui/toggle-group";
 
-import { CATEGORIES, CATEGORY_COLORS } from "../constants";
-import { CategoryToggleGroupItem } from "./category-toggle";
+import { CATEGORIES } from "../constants";
+import { CategoryToggle } from "./category-toggles";
 
 type DescriptionFieldProps<TFieldValues extends FieldValues> = {
     control: Control<TFieldValues>;
@@ -217,6 +217,7 @@ function CategoryField<TFieldValues extends FieldValues>({
                 <Field>
                     <FieldLabel>Category</FieldLabel>
                     <ToggleGroup
+                        aria-label="Category"
                         selectedKeys={catField.value ? [catField.value] : []}
                         onSelectionChange={(v) => {
                             onUserChange?.();
@@ -226,14 +227,9 @@ function CategoryField<TFieldValues extends FieldValues>({
                         variant="outline"
                         className="flex flex-wrap gap-2"
                     >
-                        {CATEGORIES.map(({ value, label }) => {
-                            const colors = CATEGORY_COLORS[value];
-                            return (
-                                <CategoryToggleGroupItem key={value} id={value} colors={colors}>
-                                    {label}
-                                </CategoryToggleGroupItem>
-                            );
-                        })}
+                        {CATEGORIES.map(({ value, label }) => (
+                            <CategoryToggle key={value} category={value} label={label} />
+                        ))}
                     </ToggleGroup>
                     {fieldState.error && <FieldError>{fieldState.error.message}</FieldError>}
                 </Field>

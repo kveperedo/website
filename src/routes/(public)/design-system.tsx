@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { AppContainer } from "@/components/app-container";
 import { Badge } from "@/components/ui/badge";
 import { Button, TanstackLinkButton } from "@/components/ui/button";
+import { Card, CardGroup } from "@/components/ui/card";
 import { DatePicker } from "@/components/ui/date-picker";
 import {
     DialogTrigger,
@@ -202,7 +203,7 @@ function DesignSystem() {
                                                     key={label}
                                                     variant="ghost"
                                                     aria-label={description}
-                                                    className="h-auto min-w-0 flex-col gap-2 border-0 p-0 font-mono text-[10px] text-muted-foreground focus-visible:z-10 sm:text-xs"
+                                                    className="h-auto min-w-0 flex-col gap-2 border-0 p-0 font-mono text-xxs text-muted-foreground focus-visible:z-10 sm:text-xs"
                                                     onPress={({ target }) =>
                                                         copy(
                                                             getComputedStyle(target)
@@ -323,19 +324,51 @@ function DesignSystem() {
                                         Accent detail
                                     </div>
                                 </div>
+                                <div className="space-y-2">
+                                    <h3 className="font-medium">Grouped cards</h3>
+                                    <p className="text-sm text-muted-foreground">
+                                        Use CardGroup to connect related sections. Each flat card
+                                        keeps its rounded corners and shares a 1px border with its
+                                        neighbor.
+                                    </p>
+                                </div>
+                                <CardGroup className="max-w-md">
+                                    <Card variant="flat" className="p-4 text-sm font-medium">
+                                        Monthly activity
+                                    </Card>
+                                    <Card variant="flat" className="divide-y divide-subtle">
+                                        <div className="flex justify-between p-4">
+                                            Salary{" "}
+                                            <span className="font-mono text-mint">+₱45,000</span>
+                                        </div>
+                                        <div className="flex justify-between p-4">
+                                            Groceries{" "}
+                                            <span className="font-mono text-destructive">
+                                                -₱1,500
+                                            </span>
+                                        </div>
+                                    </Card>
+                                    <Card
+                                        variant="flat"
+                                        className="flex-row justify-between p-4 font-medium"
+                                    >
+                                        Net income <span className="font-mono">₱43,500</span>
+                                    </Card>
+                                </CardGroup>
                             </Section>
                             <Section id="motion">
                                 <p className="text-sm leading-relaxed text-muted-foreground">
-                                    Hover or focus a link to move its arrow. Press and hold a button
-                                    to preview its scale, then release to reset it. Both effects
-                                    respect reduced motion.
+                                    Press and hold a button to preview its scale. Selects, date
+                                    pickers, and toggles stay at their original size. Only the
+                                    homepage's View resume arrow moves on hover or keyboard focus.
+                                    Both effects respect reduced motion.
                                 </p>
                                 <div className="flex flex-wrap items-center gap-3">
                                     <Button onPress={() => toast.success("Button pressed")}>
                                         Try a press
                                     </Button>
                                     <TanstackLinkButton to="/" variant="secondary">
-                                        Homepage <ArrowUpRightIcon data-direction="up-right" />
+                                        Homepage <ArrowUpRightIcon />
                                     </TanstackLinkButton>
                                 </div>
                             </Section>

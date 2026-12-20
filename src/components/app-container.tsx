@@ -2,6 +2,7 @@
 
 import type { PropsWithChildren } from "react";
 
+import { useMediaQuery } from "@/lib/use-media-query";
 import { cn } from "@/lib/utils";
 
 type AppContainerProps = PropsWithChildren<{
@@ -19,16 +20,23 @@ const Root = ({ children, className }: AppContainerProps) => (
     </div>
 );
 
-const Header = ({ children, className }: AppContainerProps) => (
-    <header
-        className={cn(
-            "sticky top-0 z-30 flex h-15 items-center border-b border-border bg-background/85 p-4 backdrop-blur",
-            className,
-        )}
-    >
-        <div className="container mx-auto flex flex-col">{children}</div>
-    </header>
-);
+const Header = ({ children, className }: AppContainerProps) => {
+    const isMd = useMediaQuery("md", { defaultMatches: true });
+    if (!isMd) {
+        return null;
+    }
+
+    return (
+        <header
+            className={cn(
+                "sticky top-0 z-30 flex min-h-15 shrink-0 items-center border-b bg-card/90 px-4 py-2 backdrop-blur-md max-md:hidden",
+                className,
+            )}
+        >
+            <div className="container mx-auto flex flex-col">{children}</div>
+        </header>
+    );
+};
 
 const Main = ({ children, className }: AppContainerProps) => (
     <main className={cn("flex flex-col", className)}>{children}</main>
@@ -38,7 +46,7 @@ const Footer = ({ children, className }: AppContainerProps) => (
     <footer
         data-app-footer
         className={cn(
-            "fixed inset-x-6 bottom-[calc(1.5rem+env(safe-area-inset-bottom))] z-30 flex flex-col gap-2 rounded-none border border-border bg-background/90 shadow-xl backdrop-blur sm:inset-x-0 sm:bottom-0 sm:block sm:border-0 sm:border-t sm:pb-[env(safe-area-inset-bottom)] sm:shadow-none",
+            "fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-30 flex flex-col gap-2 rounded-md border border-border-strong bg-popover/95 shadow-xl backdrop-blur-md sm:inset-x-0 sm:bottom-0 sm:block sm:rounded-none sm:border-0 sm:border-t sm:border-border sm:pb-[env(safe-area-inset-bottom)] sm:shadow-none",
             className,
         )}
     >

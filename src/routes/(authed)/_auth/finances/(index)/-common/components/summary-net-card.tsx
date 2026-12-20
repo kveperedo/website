@@ -3,7 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useOptimistic, useState, useTransition } from "react";
 
 import { setHideSummaryCardAmountsFn } from "@/app/finance/preferences/preferences.functions";
-import { Card, CardHeader, CardTitle } from "@/components/ui/card";
+import { CardGroup, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
@@ -71,10 +71,10 @@ function ExpenseProgress() {
         100 - actualBarPercent - (hasScheduled ? scheduledBarPercent : 0),
         0,
     );
-    const EMERALD = "var(--color-emerald-400)";
+    const MINT = "var(--mint)";
     const DESTRUCTIVE = "var(--destructive)";
-    const actualFill = isOverIncome ? DESTRUCTIVE : EMERALD;
-    const scheduledFill = isProjectedOverIncome ? DESTRUCTIVE : EMERALD;
+    const actualFill = isOverIncome ? DESTRUCTIVE : MINT;
+    const scheduledFill = isProjectedOverIncome ? DESTRUCTIVE : MINT;
     const scheduledOpacity = isProjectedOverIncome ? "40%" : "35%";
     const scheduledTranslucent = `color-mix(in oklab, ${scheduledFill} ${scheduledOpacity}, transparent)`;
     const hatchImage = `repeating-linear-gradient(45deg, transparent 0 4px, color-mix(in oklab, var(--foreground) 14%, transparent) 4px 8px)`;
@@ -209,7 +209,7 @@ function PaceComparison({ hideAmounts }: AmountVisibilityProps) {
             <p
                 className={cn(
                     "flex items-center gap-1",
-                    paceDiff > 0 ? "text-destructive" : "text-emerald-400",
+                    paceDiff > 0 ? "text-destructive" : "text-mint",
                 )}
             >
                 {paceDiff > 0 ? (
@@ -296,7 +296,7 @@ function SpendingBreakdown({ hideAmounts }: AmountVisibilityProps) {
                 <div
                     role="img"
                     aria-label="Spending by category"
-                    className="flex h-2.5 w-full overflow-hidden bg-muted"
+                    className="flex h-2 w-full overflow-hidden rounded-xs bg-muted"
                 >
                     {items.map((item) => (
                         <div
@@ -308,10 +308,10 @@ function SpendingBreakdown({ hideAmounts }: AmountVisibilityProps) {
                 </div>
                 <ul className="grid grid-cols-1 gap-x-3 gap-y-1 lg:grid-cols-2">
                     {items.map((item) => (
-                        <li key={item.label} className="flex min-w-0 items-center gap-1.5 text-xxs">
+                        <li key={item.label} className="flex min-w-0 items-center gap-1.5 text-xs">
                             <span
                                 aria-hidden
-                                className="size-1.5 shrink-0"
+                                className="size-2 shrink-0 rounded-xs"
                                 style={{ backgroundColor: item.color }}
                             />
                             <span className="min-w-0 truncate text-muted-foreground">
@@ -357,12 +357,7 @@ export const SummaryNetCard = () => {
     };
 
     return (
-        <Card
-            data-testid="summary-net-card"
-            size="sm"
-            variant="flat"
-            className="min-w-0 flex-1 lg:min-h-0 lg:border-0"
-        >
+        <CardGroup data-testid="summary-net-card" className="flex-1 text-xs/relaxed xl:min-h-0">
             <CardHeader variant="flat" className="justify-between gap-2">
                 <CardTitle variant="flat">
                     Your <span className="text-foreground">{current.label}</span> finances so far
@@ -373,7 +368,7 @@ export const SummaryNetCard = () => {
                     isPending={isPending}
                 />
             </CardHeader>
-            <ScrollArea className="flex min-h-0 flex-col gap-2 overflow-visible p-3 lg:overflow-y-auto">
+            <ScrollArea className="flex min-h-0 flex-1 flex-col gap-2 overflow-visible rounded-md bg-card p-3 xl:overflow-y-auto">
                 {isEmpty ? (
                     <Empty>
                         <EmptyHeader>
@@ -390,6 +385,6 @@ export const SummaryNetCard = () => {
                 )}
                 <SpendingBreakdown hideAmounts={hideAmounts} />
             </ScrollArea>
-        </Card>
+        </CardGroup>
     );
 };

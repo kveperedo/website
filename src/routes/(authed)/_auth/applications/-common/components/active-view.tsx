@@ -4,7 +4,7 @@ import type { JobApplication } from "@/generated/prisma/client";
 import type { ApplicationStatus } from "@/generated/prisma/enums";
 
 import { TanstackLinkButton } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Card, CardGroup } from "@/components/ui/card";
 import {
     Empty,
     EmptyContent,
@@ -80,19 +80,17 @@ export const ActiveView = ({ applications, highlightedId, onStatusChange }: Acti
                     </Empty>
                 </Card>
             ) : (
-                <Card variant="flat" className="flex min-h-0 flex-1 flex-col">
-                    <div className="flex min-h-0 flex-1 flex-col divide-y divide-border lg:flex-row lg:divide-x lg:divide-y-0">
-                        {activeGroups.map((group) => (
-                            <ApplicationBoardColumn
-                                key={group.status}
-                                status={group.status}
-                                applications={group.applications}
-                                highlightedId={highlightedId}
-                                onStatusChange={onStatusChange}
-                            />
-                        ))}
-                    </div>
-                </Card>
+                <CardGroup className="min-h-0 flex-1 lg:flex-row">
+                    {activeGroups.map((group) => (
+                        <ApplicationBoardColumn
+                            key={group.status}
+                            status={group.status}
+                            applications={group.applications}
+                            highlightedId={highlightedId}
+                            onStatusChange={onStatusChange}
+                        />
+                    ))}
+                </CardGroup>
             )}
         </div>
     );

@@ -10,7 +10,6 @@ import {
 } from "react-aria-components";
 
 import { toggleVariants } from "@/components/ui/toggle";
-import { pressFeedback } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 const ToggleGroupContext = React.createContext<
@@ -84,7 +83,6 @@ function ToggleGroupItem({
                 className,
             )}
             {...props}
-            {...pressFeedback(props)}
         >
             {children}
         </TogglePrimitive>

@@ -10,7 +10,7 @@ import { AppContainer } from "@/components/app-container";
 import { PageHeader } from "@/components/page-header";
 import { BreadcrumbItem, BreadcrumbLink } from "@/components/ui/breadcrumb";
 import { Button, TanstackLinkButton } from "@/components/ui/button";
-import { Card, CardTitle } from "@/components/ui/card";
+import { Card, CardGroup, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { TransactionCategorySchema } from "@/generated/zod/schemas/enums/TransactionCategory.schema";
@@ -107,7 +107,7 @@ function RouteComponent() {
     const renderTransactionsContent = () => {
         if (hasNoResults) {
             return (
-                <div className="py-8">
+                <div className="p-4 sm:p-8">
                     <Empty>
                         <EmptyHeader>
                             <EmptyTitle>No transactions match your filters.</EmptyTitle>
@@ -124,7 +124,7 @@ function RouteComponent() {
         }
         if (hasNoTransactions) {
             return (
-                <div className="py-8">
+                <div className="p-4 sm:p-8">
                     <Empty>
                         <EmptyHeader>
                             <EmptyTitle>No transactions in {monthLabel}.</EmptyTitle>
@@ -147,42 +147,34 @@ function RouteComponent() {
 
     return (
         <AppContainer.Root className="flex h-dvh flex-col overflow-hidden">
-            {isMd && (
-                <AppContainer.Header className="shrink-0">
-                    <PageHeader
-                        title="Transactions"
-                        trailingElement={
-                            <TanstackLinkButton
-                                to="/finances/transactions/new"
-                                search={{ returnTo: "/finances/transactions" }}
-                                size="sm"
-                            >
-                                <PlusIcon />
-                                New transaction
-                            </TanstackLinkButton>
-                        }
-                    >
-                        <BreadcrumbItem>
-                            <BreadcrumbLink to="/">Home</BreadcrumbLink>
-                        </BreadcrumbItem>
-                        <BreadcrumbItem>
-                            <BreadcrumbLink to="/finances">Finances</BreadcrumbLink>
-                        </BreadcrumbItem>
-                    </PageHeader>
-                </AppContainer.Header>
-            )}
+            <AppContainer.Header className="shrink-0">
+                <PageHeader
+                    title="Transactions"
+                    trailingElement={
+                        <TanstackLinkButton
+                            to="/finances/transactions/new"
+                            search={{ returnTo: "/finances/transactions" }}
+                            size="sm"
+                        >
+                            <PlusIcon />
+                            New transaction
+                        </TanstackLinkButton>
+                    }
+                >
+                    <BreadcrumbItem>
+                        <BreadcrumbLink to="/">Home</BreadcrumbLink>
+                    </BreadcrumbItem>
+                    <BreadcrumbItem>
+                        <BreadcrumbLink to="/finances">Finances</BreadcrumbLink>
+                    </BreadcrumbItem>
+                </PageHeader>
+            </AppContainer.Header>
             <AppContainer.Main className="min-h-0 flex-1">
                 <div className="container mx-auto flex min-h-0 flex-1 flex-col gap-4 p-4 sm:flex-row lg:px-0">
-                    {!isMd && <h1 className="sr-only">Transactions</h1>}
+                    <h1 className="sr-only md:hidden">Transactions</h1>
                     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-                        <Card
-                            variant="flat"
-                            className="flex min-h-0 flex-1 flex-col gap-px border bg-border"
-                        >
-                            <Card
-                                variant="flat"
-                                className="flex shrink-0 flex-col gap-0 border-0 py-0"
-                            >
+                        <CardGroup className="min-h-0 flex-1">
+                            <Card variant="flat" className="shrink-0">
                                 <div className="flex items-center justify-between gap-2 p-3">
                                     <div className="flex min-w-0 items-center gap-2">
                                         <MonthNavigation />
@@ -216,26 +208,21 @@ function RouteComponent() {
                                     <TransactionFilters />
                                 </div>
                             </Card>
-                            <div className="flex min-h-0 flex-1 flex-col gap-px lg:contents">
-                                <Card
-                                    variant="flat"
-                                    className="flex min-h-0 min-w-0 flex-1 flex-col border-0 py-0"
-                                >
-                                    <h2 className="sr-only">Transactions</h2>
-                                    <ScrollArea className="min-h-0 flex-1 overflow-x-hidden overscroll-y-contain">
-                                        {renderTransactionsContent()}
-                                    </ScrollArea>
-                                </Card>
-                                <SummaryCard
-                                    expenses={summary.expenses}
-                                    income={summary.income}
-                                    label={monthLabel}
-                                    expensesDimmed={search.type === "income"}
-                                    incomeDimmed={search.type === "expense"}
-                                    className="min-w-0 shrink-0 border-0"
-                                />
-                            </div>
-                        </Card>
+                            <Card variant="flat" className="min-h-0 flex-1">
+                                <h2 className="sr-only">Transactions</h2>
+                                <ScrollArea className="min-h-0 flex-1 overflow-x-hidden overscroll-y-contain">
+                                    {renderTransactionsContent()}
+                                </ScrollArea>
+                            </Card>
+                            <SummaryCard
+                                expenses={summary.expenses}
+                                income={summary.income}
+                                label={monthLabel}
+                                expensesDimmed={search.type === "income"}
+                                incomeDimmed={search.type === "expense"}
+                                className="shrink-0"
+                            />
+                        </CardGroup>
                     </div>
                     {isMd && (
                         <aside className="w-64 shrink-0 lg:w-72 2xl:w-80">

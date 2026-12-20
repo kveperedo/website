@@ -7,11 +7,10 @@ import type { TransactionCategory } from "@/generated/prisma/enums";
 
 import { setCategoryTrendsVisibleCategoriesFn } from "@/app/finance/preferences/preferences.functions";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardGroup, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { formatCurrency } from "@/lib/currency";
-import { cn } from "@/lib/utils";
 
 import { Route } from "../..";
 import { CategoryFilter } from "../../../-common/components/category-filter";
@@ -33,7 +32,7 @@ function TrendsLegend({ visibleCategories }: { visibleCategories: Array<Transact
                 (category) => (
                     <div key={category.value} className="flex items-center gap-1.5 p-2 sm:px-4">
                         <span
-                            className="inline-block h-2 w-2 shrink-0 rounded-none"
+                            className="inline-block size-2 shrink-0 rounded-xs"
                             style={{ backgroundColor: CATEGORY_CHART_COLORS[category.value] }}
                         />
                         <span className="text-xs text-muted-foreground">
@@ -76,7 +75,7 @@ export const CategoryTrendsCard = () => {
     const renderTrendsContent = () => {
         if (isEmpty) {
             return (
-                <div className="px-6 pt-2 pb-6 md:px-8">
+                <div className="flex flex-1 pb-3">
                     <Empty>
                         <EmptyHeader>
                             <EmptyTitle>Not enough data for trends.</EmptyTitle>
@@ -198,22 +197,20 @@ export const CategoryTrendsCard = () => {
     };
 
     return (
-        <Card
-            data-testid="category-trends-card"
-            variant="flat"
-            className={cn("flex-1 lg:border-0", isEmpty && "pt-6")}
-        >
-            {!isEmpty && (
-                <CardHeader variant="flat" className="justify-between">
-                    <CardTitle variant="flat">Category trends</CardTitle>
+        <CardGroup data-testid="category-trends-card" className="flex-1">
+            <CardHeader variant="flat" className="justify-between">
+                <CardTitle variant="flat">Category trends</CardTitle>
+                {!isEmpty && (
                     <CategoryFilter
                         selectedCategories={visibleCategories}
                         onSelectionChange={handleSelectionChange}
                         label="Filter"
                     />
-                </CardHeader>
-            )}
-            <CardContent className="pt-3 pb-0">{renderTrendsContent()}</CardContent>
-        </Card>
+                )}
+            </CardHeader>
+            <Card variant="flat" className="flex-1 px-4 pt-3">
+                {renderTrendsContent()}
+            </Card>
+        </CardGroup>
     );
 };

@@ -37,9 +37,18 @@ Use semantic utilities in components. Reserve primitive values for token definit
 - Public page titles use `text-5xl font-semibold tracking-tighter sm:text-7xl`. The homepage centers its larger, balanced name. Keep section headings left-aligned with `text-3xl font-medium tracking-tight` or `text-2xl` for reference sections.
 - Use `text-base leading-relaxed` for prose, `text-sm` for compact content, and `text-xs` for metadata. Reserve uppercase tracking for short labels.
 - Work on a 4px spacing scale. Use `gap-2` for related controls, `gap-4` between cards, and `p-4 sm:p-6` inside panels. Give major public sections more room with `py-10 sm:py-14` or `py-16`.
-- The root layout renders [Background](./src/components/background.tsx) once. It uses `bg-ambient` for public routes and the blueprint grid elsewhere. Keep decorative layers behind the content and out of individual pages.
+- The root layout renders [Background](./src/components/background.tsx) once. It uses `bg-ambient` at full opacity on public routes and 40% elsewhere. Keep decorative layers behind the content and out of individual pages.
+- Authenticated pages use `AppContainer` and `PageHeader`. Use a fixed-width icon sidebar with tooltips on desktop. Below `md`, use `MobileBar` with 48px targets and safe-area spacing.
 - Use `mx-auto max-w-6xl px-6 sm:px-10` for wide pages and narrower widths for forms or reading.
 - Stack content on small screens. Use Tailwind for responsive layout and `useMediaQuery` for conditional rendering. Keep wide code and table scrolling inside their containers.
+
+## Grouped cards
+
+Use `CardGroup` from [card.tsx](./src/components/ui/card.tsx) for connected sections such as filters, a list, and totals. Place `Card variant="flat"` elements directly inside the group. Each section keeps its 6px corners. The group supplies the outer border and 1px seams. Use subtle straight dividers between rows within a section.
+
+For side-by-side panels, nest one `CardGroup` per column. Make the flat `CardHeader` and body card siblings so the rounded seams continue horizontally. Inset list empty states with `p-4 sm:p-8`.
+
+Keep Home consistent with other inactive navigation icons. Use neutral selected surfaces for finance categories and retain each category’s color on its marker.
 
 ## Corner radius
 
@@ -63,9 +72,9 @@ Cap corners at 6px, including popovers, tooltips, and code blocks. Reserve `roun
 
 ## Motion
 
-Keep the page still on load and scroll. [pressFeedback](./src/lib/motion.ts) uses Motion with React Aria press events. Buttons, link buttons, toggles, toggle group items, and select triggers scale to 98% over 90ms and return over 180ms with ease-out. These controls already include the effect.
+Keep the page still on load and scroll. [pressFeedback](./src/lib/motion.ts) uses Motion with React Aria press events. Buttons and link buttons scale to 98% over 90ms and return over 180ms with ease-out. Selects, date pickers, and toggles stay at their original size.
 
-For directional arrows inside buttons and grid list items, set `data-direction="right"` or `data-direction="up-right"` on the icon. Hover and keyboard focus move it 1px per axis over 180ms. Respect `prefers-reduced-motion` for all new effects.
+Reserve directional arrow movement for the homepage’s View resume button. Hover or keyboard focus moves its arrow 1px up and right over 180ms with ease-out. Respect `prefers-reduced-motion` for both effects.
 
 ## Verification
 

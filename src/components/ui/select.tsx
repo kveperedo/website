@@ -20,7 +20,6 @@ import {
 } from "react-aria-components";
 
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
-import { pressFeedback } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 function Select<T extends object, M extends "single" | "multiple" = "single">({
@@ -76,7 +75,6 @@ function SelectTrigger({
                 className,
             )}
             {...props}
-            {...pressFeedback(props)}
         >
             {children}
             <CaretDownIcon className="pointer-events-none size-4 text-muted-foreground" />

@@ -4,6 +4,8 @@ import {
     HouseIcon,
     SquaresFourIcon,
     ListIcon,
+    CheckIcon,
+    XIcon,
     ReceiptIcon,
     BriefcaseIcon,
 } from "@phosphor-icons/react";
@@ -19,7 +21,6 @@ import {
     Sidebar,
     SidebarContent,
     SidebarGroup,
-    SidebarGroupLabel,
     SidebarHeader,
     SidebarMenu,
     SidebarMenuItem,
@@ -45,6 +46,13 @@ const NAVIGATION_GROUPS = [
         ],
     },
 ] as const;
+
+function isSectionActive(pathname: string, to: string) {
+    if (to === "/finances" || pathname === "/applications/resume") {
+        return pathname === to;
+    }
+    return pathname === to || pathname.startsWith(`${to}/`);
+}
 
 type NavigationLinkProps = {
     to: FileRouteTypes["to"];
@@ -72,12 +80,13 @@ const NavigationLink = ({
             aria-current={isActive ? "page" : undefined}
             onPress={onPress}
             className={cn(
-                "w-full justify-start group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:shrink-0 group-data-[collapsible=icon]:justify-center",
-                isActive && "bg-accent text-accent-foreground",
+                "h-10 w-full justify-start gap-3 text-sm text-muted-foreground group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:shrink-0 group-data-[collapsible=icon]:justify-center",
+                isActive &&
+                    "border-primary/20 bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary",
                 className,
             )}
         >
-            <Icon className="size-5" />
+            <Icon weight={isActive ? "fill" : "regular"} className="size-5" />
             <span className="group-data-[collapsible=icon]:hidden">{label}</span>
         </TanstackLinkButton>
         <Tooltip placement="right">{label}</Tooltip>
@@ -90,7 +99,7 @@ const AppNavigationSidebar = () => {
 
     return (
         <Sidebar collapsible="icon" className="z-40 print:hidden">
-            <SidebarHeader className="h-15 shrink-0 justify-center border-b border-border p-0">
+            <SidebarHeader className="h-15 shrink-0 justify-center border-b border-border">
                 <NavigationLink
                     to="/"
                     label="Home"
@@ -99,75 +108,106 @@ const AppNavigationSidebar = () => {
                     className="group-data-[collapsible=icon]:mx-auto"
                 />
             </SidebarHeader>
-            <SidebarContent>
-                {NAVIGATION_GROUPS.map((group) => (
-                    <SidebarGroup key={group.label}>
-                        <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
-                        <SidebarMenu>
-                            {group.items.map((item) => (
-                                <SidebarMenuItem key={item.to}>
-                                    <NavigationLink
-                                        {...item}
-                                        isActive={pathname === item.to}
-                                        onPress={() => setOpenMobile(false)}
-                                    />
-                                </SidebarMenuItem>
-                            ))}
-                        </SidebarMenu>
-                    </SidebarGroup>
-                ))}
+            <SidebarContent className="py-2">
+                <nav aria-label="App navigation" className="divide-y divide-sidebar-border">
+                    {NAVIGATION_GROUPS.map((group) => (
+                        <SidebarGroup key={group.label} className="py-3">
+                            <SidebarMenu className="gap-1 group-data-[collapsible=icon]:items-center">
+                                {group.items.map((item) => (
+                                    <SidebarMenuItem key={item.to}>
+                                        <NavigationLink
+                                            {...item}
+                                            isActive={isSectionActive(pathname, item.to)}
+                                            onPress={() => setOpenMobile(false)}
+                                        />
+                                    </SidebarMenuItem>
+                                ))}
+                            </SidebarMenu>
+                        </SidebarGroup>
+                    ))}
+                </nav>
             </SidebarContent>
         </Sidebar>
     );
 };
 
-const AppNavigationMenu = () => {
+type AppNavigationMenuProps = {
+    className?: string;
+};
+
+const AppNavigationMenu = ({ className }: AppNavigationMenuProps) => {
     const pathname = useRouterState({ select: (state) => state.location.pathname });
     const [isOpen, setIsOpen] = useState(false);
 
     return (
         <PopoverTrigger isOpen={isOpen} onOpenChange={setIsOpen}>
-            <Button variant="ghost" size="icon" className="size-12" aria-label="Open navigation">
-                <ListIcon />
+            <Button
+                variant="ghost"
+                size="icon"
+                className={cn(
+                    "text-muted-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
+                    className,
+                )}
+                aria-label="Open navigation"
+            >
+                {isOpen ? <XIcon className="size-5" /> : <ListIcon className="size-5" />}
             </Button>
             <Popover
                 placement="top start"
-                offset={8}
-                className="max-h-[calc(100dvh-2rem)] w-56 overflow-y-auto"
+                offset={12}
+                className={cn(
+                    "max-h-[calc(100dvh-7rem-env(safe-area-inset-bottom))] max-w-[calc(100vw-1.5rem)] overflow-y-auto p-1 shadow-xl",
+                    pathname.startsWith("/finances") ? "w-60" : "w-48",
+                )}
             >
                 <Dialog aria-label="Navigation" className="outline-none">
-                    <nav aria-label="App navigation" className="flex flex-col gap-2">
+                    <nav aria-label="App navigation" className="flex flex-col gap-1">
                         <TanstackLinkButton
                             to="/"
                             variant="ghost"
                             onPress={() => setIsOpen(false)}
-                            className="justify-start"
+                            className="h-11 justify-start gap-3 px-3 text-xs text-body"
                         >
-                            <HouseIcon />
+                            <HouseIcon className="size-5 text-muted-foreground" />
                             Home
                         </TanstackLinkButton>
                         {NAVIGATION_GROUPS.map((group) => (
-                            <div key={group.label} className="flex flex-col">
-                                <span className="px-2 py-1 text-xs text-muted-foreground">
-                                    {group.label}
-                                </span>
-                                {group.items.map(({ to, label, icon: Icon }) => (
-                                    <TanstackLinkButton
-                                        key={to}
-                                        to={to}
-                                        variant="ghost"
-                                        activeOptions={{ exact: true }}
-                                        aria-current={pathname === to ? "page" : undefined}
-                                        onPress={() => setIsOpen(false)}
-                                        className={cn(
-                                            "justify-start",
-                                            pathname === to && "bg-accent text-accent-foreground",
-                                        )}
-                                    >
-                                        <Icon />
-                                        {label}
-                                    </TanstackLinkButton>
-                                ))}
+                            <div
+                                key={group.label}
+                                role="group"
+                                aria-label={group.label}
+                                className="flex flex-col gap-1 before:mx-3 before:h-px before:bg-border"
+                            >
+                                {group.items.map(({ to, label, icon: Icon }) => {
+                                    const active = isSectionActive(pathname, to);
+                                    return (
+                                        <TanstackLinkButton
+                                            key={to}
+                                            to={to}
+                                            variant="ghost"
+                                            activeOptions={{ exact: true }}
+                                            aria-current={pathname === to ? "page" : undefined}
+                                            onPress={() => setIsOpen(false)}
+                                            className={cn(
+                                                "h-11 justify-start gap-3 px-3 text-xs text-body",
+                                                active &&
+                                                    "bg-primary/15 text-primary hover:bg-primary/15 hover:text-primary",
+                                            )}
+                                        >
+                                            <Icon
+                                                className={cn(
+                                                    "size-5",
+                                                    !active && "text-muted-foreground",
+                                                )}
+                                                weight={active ? "fill" : "regular"}
+                                            />
+                                            {label}
+                                            {active && (
+                                                <CheckIcon className="ml-auto" weight="bold" />
+                                            )}
+                                        </TanstackLinkButton>
+                                    );
+                                })}
                             </div>
                         ))}
                     </nav>

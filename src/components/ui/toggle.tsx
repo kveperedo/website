@@ -1,7 +1,6 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import { ToggleButton as TogglePrimitive, type ToggleButtonProps } from "react-aria-components";
 
-import { pressFeedback } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 const toggleVariants = cva(
@@ -37,7 +36,6 @@ function Toggle({
             data-slot="toggle"
             className={cn(toggleVariants({ variant, size, className }))}
             {...props}
-            {...pressFeedback(props)}
         />
     );
 }

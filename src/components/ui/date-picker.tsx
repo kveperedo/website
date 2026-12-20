@@ -30,7 +30,12 @@ function DatePicker({
 
     return (
         <PopoverTrigger isOpen={open} onOpenChange={setOpen}>
-            <Button variant="outline" aria-label={ariaLabel} isDisabled={isDisabled}>
+            <Button
+                variant="outline"
+                aria-label={ariaLabel}
+                isDisabled={isDisabled}
+                isPressAnimationDisabled
+            >
                 <CalendarIcon data-icon="inline-start" />
                 {value ? (
                     <span className="font-mono">{format(value, "PPP")}</span>

@@ -4,12 +4,24 @@ import { gotoAndWaitForHydration } from "../helpers/auth";
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
+test("missing pages provide a route home", async ({ page }) => {
+    const response = await page.goto("/missing-page");
+    expect(response?.status()).toBe(404);
+    await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+    await page.getByRole("link", { name: "Back home" }).click();
+    await expect(page).toHaveURL("/");
+});
+
 test("homepage motion responds to reduced motion preferences", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await gotoAndWaitForHydration(page, "/");
     const project = page.getByRole("row", { name: "website", exact: true });
-    const arrow = project.locator('[data-direction="up-right"]');
     await project.hover();
+    await expect(project.locator("svg").last()).toHaveCSS("translate", "none");
+    const resume = page.getByRole("link", { name: "View resume" });
+    const arrow = resume.locator("svg");
+    await resume.hover();
+    await expect(arrow).toHaveCSS("transition-duration", "0.18s");
     await expect(arrow).toHaveCSS("translate", "1px -1px");
     await page.emulateMedia({ reducedMotion: "reduce" });
     await expect(arrow).toHaveCSS("translate", "none");
@@ -41,6 +53,14 @@ test("design system links to live typography and component samples", async ({ pa
 
 test("design system previews connected controls and themed overlays", async ({ page }) => {
     await gotoAndWaitForHydration(page, "/design-system");
+    const group = page.locator('[data-slot="card-group"]');
+    await expect(group).toHaveCSS("gap", "1px");
+    const sections = group.locator('[data-slot="card"]');
+    await expect(sections).toHaveCount(3);
+    for (const section of await sections.all()) {
+        await expect(section).toHaveCSS("border-radius", "6px");
+        await expect(section).toHaveCSS("border-width", "0px");
+    }
     const period = page.getByLabel("Preview period");
     await expect(period.getByText("Week")).toHaveCSS("border-radius", "0px");
     await expect(period.getByText("Day")).toHaveCSS("border-top-left-radius", "4px");

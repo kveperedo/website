@@ -14,7 +14,7 @@ import { PageHeader } from "@/components/page-header";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { BreadcrumbItem, BreadcrumbLink } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { CardGroup } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import { useMediaQuery } from "@/lib/use-media-query";
 
@@ -140,23 +140,21 @@ function RouteComponent() {
 
     return (
         <AppContainer.Root className="flex flex-col lg:h-dvh lg:overflow-hidden">
-            {isMd && (
-                <AppContainer.Header>
-                    <PageHeader title="Edit schedule">
-                        <BreadcrumbItem>
-                            <BreadcrumbLink to="/">Home</BreadcrumbLink>
-                        </BreadcrumbItem>
-                        <BreadcrumbItem>
-                            <BreadcrumbLink to="/finances">Finances</BreadcrumbLink>
-                        </BreadcrumbItem>
-                        <BreadcrumbItem>
-                            <BreadcrumbLink to="/finances/scheduled">Scheduled</BreadcrumbLink>
-                        </BreadcrumbItem>
-                    </PageHeader>
-                </AppContainer.Header>
-            )}
+            <AppContainer.Header>
+                <PageHeader title="Edit schedule">
+                    <BreadcrumbItem>
+                        <BreadcrumbLink to="/">Home</BreadcrumbLink>
+                    </BreadcrumbItem>
+                    <BreadcrumbItem>
+                        <BreadcrumbLink to="/finances">Finances</BreadcrumbLink>
+                    </BreadcrumbItem>
+                    <BreadcrumbItem>
+                        <BreadcrumbLink to="/finances/scheduled">Scheduled</BreadcrumbLink>
+                    </BreadcrumbItem>
+                </PageHeader>
+            </AppContainer.Header>
             <AppContainer.Main className="min-h-0 flex-1">
-                <div className="mx-auto flex h-full w-full max-w-5xl flex-1 flex-col overflow-y-auto p-4 sm:px-0">
+                <div className="mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col p-4 lg:overflow-y-auto">
                     <div className="m-auto flex w-full flex-col gap-4">
                         {isArchived && (
                             <Alert className="shrink-0">
@@ -166,10 +164,7 @@ function RouteComponent() {
                                 </AlertDescription>
                             </Alert>
                         )}
-                        <Card
-                            variant="flat"
-                            className="flex w-full flex-col gap-4 border-0 bg-transparent lg:flex-row lg:gap-px lg:border lg:bg-border"
-                        >
+                        <CardGroup className="lg:flex-row [&>*>div[data-slot=card]]:border-0">
                             <ScheduledTransactionForm
                                 defaultValues={defaultValues}
                                 onSubmit={handleSubmit}
@@ -180,7 +175,7 @@ function RouteComponent() {
                             <div className="lg:w-xs lg:shrink-0">
                                 <TemplateSummaryCard />
                             </div>
-                        </Card>
+                        </CardGroup>
                     </div>
                 </div>
             </AppContainer.Main>

@@ -15,7 +15,7 @@ export const PageHeader = ({ title, trailingElement, children }: PageHeaderProps
                     <BreadcrumbList>
                         {children}
                         <BreadcrumbItem>
-                            <h1 aria-current="page" className="font-normal text-foreground">
+                            <h1 aria-current="page" className="font-semibold text-foreground">
                                 {title}
                             </h1>
                         </BreadcrumbItem>

@@ -17,7 +17,7 @@ export function Projects() {
                     rel="noreferrer"
                     textValue="website"
                     aria-label="website"
-                    className="group flex cursor-pointer items-center gap-4 py-4 transition-colors hover:bg-muted/40 focus-visible:bg-muted/40 md:px-4"
+                    className="group flex cursor-pointer items-center gap-4 rounded-sm py-4 transition-colors hover:bg-muted/40 focus-visible:bg-muted/40 md:px-4"
                 >
                     <span className="border border-mint/25 bg-mint/10 p-3 text-mint">
                         <CodeIcon size={24} />
@@ -28,10 +28,7 @@ export function Projects() {
                             The source for this site and my everyday tools.
                         </p>
                     </div>
-                    <ArrowUpRightIcon
-                        data-direction="up-right"
-                        className="ml-auto size-6 shrink-0 text-primary"
-                    />
+                    <ArrowUpRightIcon className="ml-auto size-6 shrink-0 text-primary" />
                 </GridListItem>
             </GridList>
         </section>
