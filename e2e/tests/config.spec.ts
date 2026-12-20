@@ -51,4 +51,10 @@ test("CLI tools pair copyable prompts with collapsible commands", async ({ page 
 
     await commandDisclosures.first().click();
     await expect(cliTools.getByText("chsh -s $(which zsh)")).toBeVisible();
+
+    await commandDisclosures.nth(3).click();
+    await expect(cliTools.getByText("wt fresh <branch>")).toBeVisible();
+    await expect(
+        cliTools.getByText("git fetch origin +refs/heads/main:refs/remotes/origin/main"),
+    ).toBeVisible();
 });
