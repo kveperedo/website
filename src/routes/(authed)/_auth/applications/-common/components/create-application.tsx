@@ -8,7 +8,7 @@ import type { ApplicationFields } from "@/app/applications/applications.schema";
 
 import { createApplicationFn } from "@/app/applications/applications.functions";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Card, CardGroup, CardHeader } from "@/components/ui/card";
 import {
     Dialog,
     DialogDescription,
@@ -92,24 +92,31 @@ export const CreateApplicationPanel = () => {
 
     return (
         <aside className="w-72 shrink-0 2xl:w-80">
-            <Card variant="flat" className="max-h-full gap-3 overflow-y-auto p-4">
-                <p className="shrink-0 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+            <CardGroup className="max-h-full overflow-y-auto">
+                <CardHeader variant="flat" className="shrink-0 text-sm font-medium">
                     Add application
-                </p>
-                <ApplicationForm
-                    formId={PANEL_FORM_ID}
-                    defaultValues={DEFAULT_VALUES}
-                    resetTo={DEFAULT_VALUES}
-                    onSubmit={create}
-                    isDisabled={isSaving}
-                >
-                    {CreateApplicationFields}
-                </ApplicationForm>
-                <Button type="submit" form={PANEL_FORM_ID} isDisabled={isSaving} className="w-full">
-                    {isSaving && <Spinner data-icon="inline-start" />}
-                    Add application
-                </Button>
-            </Card>
+                </CardHeader>
+                <Card variant="flat" className="gap-3 p-4">
+                    <ApplicationForm
+                        formId={PANEL_FORM_ID}
+                        defaultValues={DEFAULT_VALUES}
+                        resetTo={DEFAULT_VALUES}
+                        onSubmit={create}
+                        isDisabled={isSaving}
+                    >
+                        {CreateApplicationFields}
+                    </ApplicationForm>
+                    <Button
+                        type="submit"
+                        form={PANEL_FORM_ID}
+                        isDisabled={isSaving}
+                        className="w-full"
+                    >
+                        {isSaving && <Spinner data-icon="inline-start" />}
+                        Add application
+                    </Button>
+                </Card>
+            </CardGroup>
         </aside>
     );
 };

@@ -67,7 +67,10 @@ function BreadcrumbLinkPrimitive({ className, render, ...props }: LinkProps) {
     return (
         <LinkPrimitive
             data-slot="breadcrumb-link"
-            className={cn("transition-colors hover:text-foreground", className)}
+            className={cn(
+                "rounded-xs transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring",
+                className,
+            )}
             render={render}
             {...props}
             aria-current={undefined}

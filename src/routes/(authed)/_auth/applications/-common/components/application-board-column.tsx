@@ -7,6 +7,7 @@ import { useState } from "react";
 import type { JobApplication } from "@/generated/prisma/client";
 import type { ApplicationStatus } from "@/generated/prisma/enums";
 
+import { Card, CardGroup, CardHeader } from "@/components/ui/card";
 import { GridList, GridListItem } from "@/components/ui/grid-list";
 import {
     InputGroup,
@@ -48,14 +49,11 @@ export const ApplicationBoardColumn = ({
     const label = APPLICATION_STATUS_LABELS[status];
 
     return (
-        <section
-            className={cn(
-                "flex min-h-0 min-w-0 flex-col",
-                status === "saved" ? "lg:flex-[2]" : "lg:flex-[3]",
-            )}
+        <CardGroup
+            className={cn("min-h-0", status === "saved" ? "lg:flex-[2]" : "flex-1 lg:flex-[3]")}
         >
-            <div className="flex shrink-0 items-center gap-2 border-b border-subtle px-3 pt-3 pb-3">
-                <h2 className="flex shrink-0 items-center gap-2 text-xs font-medium tracking-wide text-muted-foreground">
+            <CardHeader variant="flat" className="shrink-0 gap-3 p-3 sm:p-4">
+                <h2 className="flex shrink-0 items-center gap-2 text-sm font-medium">
                     <span
                         aria-hidden
                         className={cn(
@@ -64,9 +62,12 @@ export const ApplicationBoardColumn = ({
                         )}
                     />
                     {label}
+                    <span className="rounded-xs bg-muted px-1.5 font-mono text-xs text-muted-foreground">
+                        {filteredApplications.length}
+                    </span>
                 </h2>
 
-                <InputGroup className="ml-auto h-7 w-40 shrink-0">
+                <InputGroup className="ml-auto max-w-44 min-w-0">
                     <InputGroupAddon>
                         <MagnifyingGlassIcon />
                     </InputGroupAddon>
@@ -75,7 +76,6 @@ export const ApplicationBoardColumn = ({
                         onChange={(event) => setQuery(event.target.value)}
                         placeholder="Search"
                         aria-label={`Search ${label} applications`}
-                        className="h-7 text-xs"
                     />
                     {query && (
                         <InputGroupAddon align="inline-end">
@@ -89,49 +89,50 @@ export const ApplicationBoardColumn = ({
                         </InputGroupAddon>
                     )}
                 </InputGroup>
-            </div>
-
-            {filteredApplications.length === 0 ? (
-                <div className="flex flex-1 items-center justify-center">
-                    <p className="py-2 text-center text-xxs text-muted-foreground">
-                        {isFiltering ? "No matches" : "No applications"}
-                    </p>
-                </div>
-            ) : (
-                <ScrollArea className="min-h-0 overflow-visible lg:flex-1 lg:overflow-y-auto">
-                    <GridList
-                        items={filteredApplications}
-                        dependencies={[highlightedId]}
-                        aria-label={`${label} applications`}
-                        className="flex min-h-0 flex-col gap-0 divide-y divide-subtle"
-                    >
-                        {(application) => (
-                            <GridListItem
-                                id={application.id}
-                                data-application-id={application.id}
-                                data-status={application.status}
-                                textValue={`${application.company}, ${application.position}`}
-                                onAction={() =>
-                                    router.navigate({
-                                        to: "/applications/$id",
-                                        params: { id: application.id },
-                                    })
-                                }
-                                className={cn(
-                                    "relative cursor-pointer px-3 py-3 transition-colors hover:bg-muted/20",
-                                    application.id === highlightedId && "bg-primary/10",
-                                )}
-                            >
-                                <ApplicationBoardCard
-                                    application={application}
-                                    highlighted={application.id === highlightedId}
-                                    onStatusChange={onStatusChange}
-                                />
-                            </GridListItem>
-                        )}
-                    </GridList>
-                </ScrollArea>
-            )}
-        </section>
+            </CardHeader>
+            <Card variant="flat" className="min-h-0 flex-1">
+                {filteredApplications.length === 0 ? (
+                    <div className="flex flex-1 items-center justify-center">
+                        <p className="py-8 text-center text-xs text-muted-foreground">
+                            {isFiltering ? "No matches" : "No applications"}
+                        </p>
+                    </div>
+                ) : (
+                    <ScrollArea className="min-h-0 overflow-visible lg:flex-1 lg:overflow-y-auto">
+                        <GridList
+                            items={filteredApplications}
+                            dependencies={[highlightedId]}
+                            aria-label={`${label} applications`}
+                            className="flex min-h-0 flex-col gap-0 divide-y divide-subtle"
+                        >
+                            {(application) => (
+                                <GridListItem
+                                    id={application.id}
+                                    data-application-id={application.id}
+                                    data-status={application.status}
+                                    textValue={`${application.company}, ${application.position}`}
+                                    onAction={() =>
+                                        router.navigate({
+                                            to: "/applications/$id",
+                                            params: { id: application.id },
+                                        })
+                                    }
+                                    className={cn(
+                                        "relative cursor-pointer p-3 hover:bg-muted/50 focus-visible:bg-muted/50 sm:px-4",
+                                        application.id === highlightedId && "bg-primary/10",
+                                    )}
+                                >
+                                    <ApplicationBoardCard
+                                        application={application}
+                                        highlighted={application.id === highlightedId}
+                                        onStatusChange={onStatusChange}
+                                    />
+                                </GridListItem>
+                            )}
+                        </GridList>
+                    </ScrollArea>
+                )}
+            </Card>
+        </CardGroup>
     );
 };

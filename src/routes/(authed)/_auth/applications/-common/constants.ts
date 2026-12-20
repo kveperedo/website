@@ -26,10 +26,10 @@ export const APPLICATION_STATUS_LABELS: Record<ApplicationStatus, string> = {
 
 export const APPLICATION_STATUS_DOT_STYLES: Record<ApplicationStatus, string> = {
     saved: "bg-muted-foreground",
-    applied: "bg-sky-400",
-    offer: "bg-emerald-400",
-    rejected: "bg-rose-400",
-    withdrawn: "bg-amber-400",
+    applied: "bg-primary",
+    offer: "bg-mint",
+    rejected: "bg-destructive",
+    withdrawn: "bg-warning",
 };
 
 export const createStatusCounts = (): Record<ApplicationStatus, number> => {

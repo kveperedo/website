@@ -42,18 +42,16 @@ function RouteComponent() {
 
     return (
         <AppContainer.Root className="resume-print-root flex h-dvh flex-col overflow-hidden">
-            {isMd && (
-                <AppContainer.Header className="print-hide">
-                    <PageHeader title="Resume">
-                        <BreadcrumbItem>
-                            <BreadcrumbLink to="/">Home</BreadcrumbLink>
-                        </BreadcrumbItem>
-                        <BreadcrumbItem>
-                            <BreadcrumbLink to="/applications">Applications</BreadcrumbLink>
-                        </BreadcrumbItem>
-                    </PageHeader>
-                </AppContainer.Header>
-            )}
+            <AppContainer.Header className="print-hide">
+                <PageHeader title="Resume">
+                    <BreadcrumbItem>
+                        <BreadcrumbLink to="/">Home</BreadcrumbLink>
+                    </BreadcrumbItem>
+                    <BreadcrumbItem>
+                        <BreadcrumbLink to="/applications">Applications</BreadcrumbLink>
+                    </BreadcrumbItem>
+                </PageHeader>
+            </AppContainer.Header>
             <AppContainer.Main className="min-h-0 flex-1">
                 {!isMd && <BackButton to="/applications" className="print-hide mt-3 ml-3" />}
                 <FormProvider {...form}>

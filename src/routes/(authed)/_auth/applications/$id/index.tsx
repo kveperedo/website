@@ -12,7 +12,7 @@ import { AppContainer } from "@/components/app-container";
 import { PageHeader } from "@/components/page-header";
 import { BreadcrumbItem, BreadcrumbLink } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Card, CardGroup } from "@/components/ui/card";
 import { FieldGroup } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
 import { databaseDateToDateOnly } from "@/lib/date-only";
@@ -86,20 +86,18 @@ function RouteComponent() {
 
     return (
         <AppContainer.Root className="flex flex-col">
-            {isMd && (
-                <AppContainer.Header>
-                    <PageHeader title="Edit application">
-                        <BreadcrumbItem>
-                            <BreadcrumbLink to="/">Home</BreadcrumbLink>
-                        </BreadcrumbItem>
-                        <BreadcrumbItem>
-                            <BreadcrumbLink to="/applications" search={backSearch}>
-                                Applications
-                            </BreadcrumbLink>
-                        </BreadcrumbItem>
-                    </PageHeader>
-                </AppContainer.Header>
-            )}
+            <AppContainer.Header>
+                <PageHeader title="Edit application">
+                    <BreadcrumbItem>
+                        <BreadcrumbLink to="/">Home</BreadcrumbLink>
+                    </BreadcrumbItem>
+                    <BreadcrumbItem>
+                        <BreadcrumbLink to="/applications" search={backSearch}>
+                            Applications
+                        </BreadcrumbLink>
+                    </BreadcrumbItem>
+                </PageHeader>
+            </AppContainer.Header>
             <AppContainer.Main className="flex-1">
                 <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 p-4 md:pb-20">
                     <ApplicationForm
@@ -108,22 +106,27 @@ function RouteComponent() {
                         isDisabled={isSaving}
                     >
                         {({ isDisabled }) => (
-                            <Card className="flex flex-col gap-5 p-5">
-                                <div className="grid gap-5 lg:grid-cols-2">
-                                    <PositionTextField isDisabled={isDisabled} />
-                                    <CompanyTextField isDisabled={isDisabled} />
-                                </div>
+                            <CardGroup>
+                                <Card variant="flat" className="gap-5 p-4 sm:p-6">
+                                    <h2 className="text-sm font-medium">Position details</h2>
+                                    <div className="grid gap-5 lg:grid-cols-2">
+                                        <PositionTextField isDisabled={isDisabled} />
+                                        <CompanyTextField isDisabled={isDisabled} />
+                                    </div>
 
-                                <div className="grid gap-5 lg:grid-cols-2">
-                                    <ApplicationStatusField isDisabled={isDisabled} />
-                                    <LinkTextField isDisabled={isDisabled} />
-                                </div>
-
-                                <FieldGroup className="border-t border-border pt-5">
-                                    <ApplicationAppliedAtField isDisabled={isDisabled} />
-                                    <NotesTextareaField isDisabled={isDisabled} />
-                                </FieldGroup>
-                            </Card>
+                                    <div className="grid gap-5 lg:grid-cols-2">
+                                        <ApplicationStatusField isDisabled={isDisabled} />
+                                        <LinkTextField isDisabled={isDisabled} />
+                                    </div>
+                                </Card>
+                                <Card variant="flat" className="gap-5 p-4 sm:p-6">
+                                    <h2 className="text-sm font-medium">Application history</h2>
+                                    <FieldGroup>
+                                        <ApplicationAppliedAtField isDisabled={isDisabled} />
+                                        <NotesTextareaField isDisabled={isDisabled} />
+                                    </FieldGroup>
+                                </Card>
+                            </CardGroup>
                         )}
                     </ApplicationForm>
                     <DeleteApplicationButton

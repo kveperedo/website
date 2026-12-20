@@ -4,7 +4,7 @@ import { useId } from "react";
 import type { TransactionCategory } from "@/generated/prisma/enums";
 
 import { TanstackLinkButton } from "@/components/ui/button";
-import { Card, CardHeader, CardTitle } from "@/components/ui/card";
+import { CardGroup, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { GridList } from "@/components/ui/grid-list";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -30,7 +30,7 @@ function MonthGroup<T>({ label, items, showBorder = false, children }: MonthGrou
         >
             <h3
                 id={headingId}
-                className="px-3 text-xxs tracking-wider text-muted-foreground uppercase"
+                className="px-3 text-xs font-medium tracking-wider text-muted-foreground uppercase"
             >
                 {label}
             </h3>
@@ -50,7 +50,7 @@ export const UpcomingTransactionsCard = () => {
     const isEmpty = upcomingTransactions.length === 0;
 
     return (
-        <Card variant="flat" className="flex min-w-0 flex-1 flex-col lg:min-h-0 lg:border-0">
+        <CardGroup className="flex-1 text-xs/relaxed xl:min-h-0">
             <CardHeader variant="flat" className="justify-between">
                 <CardTitle variant="flat">Upcoming transactions</CardTitle>
                 <TanstackLinkButton
@@ -62,9 +62,9 @@ export const UpcomingTransactionsCard = () => {
                     <ArrowUpRightIcon />
                 </TanstackLinkButton>
             </CardHeader>
-            <ScrollArea className="flex min-h-0 flex-col gap-2 overflow-visible px-0 py-3 lg:overflow-y-auto">
+            <ScrollArea className="flex min-h-0 flex-1 flex-col gap-2 overflow-visible rounded-md bg-card py-3 xl:overflow-y-auto">
                 {isEmpty ? (
-                    <div className="px-3">
+                    <div className="flex flex-1 px-3">
                         <Empty>
                             <EmptyHeader>
                                 <EmptyTitle>No upcoming transactions.</EmptyTitle>
@@ -106,6 +106,6 @@ export const UpcomingTransactionsCard = () => {
                     </div>
                 )}
             </ScrollArea>
-        </Card>
+        </CardGroup>
     );
 };

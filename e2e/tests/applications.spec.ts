@@ -40,6 +40,13 @@ test.describe("applications", () => {
         const resume = page.getByRole("link", { name: "Resume", exact: true });
         await resume.focus();
         await expect(page.locator('[data-slot="tooltip-content"]')).toHaveText("Resume");
+
+        await expect(page.locator('[data-slot="sidebar-trigger"]')).toHaveCount(0);
+        const sidebar = page.getByRole("navigation", { name: "App navigation" });
+        await expect(sidebar.getByRole("link", { name: "Applications" })).toHaveAttribute(
+            "aria-current",
+            "page",
+        );
     });
 
     test("mobile navigation switches between applications and finance", async ({ page }) => {
@@ -63,6 +70,9 @@ test.describe("applications", () => {
         await expect(sidebar).not.toBeVisible();
 
         const financeNavigation = page.getByRole("navigation", { name: "Finance navigation" });
+        await expect
+            .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+            .toBe(320);
         for (const control of await financeNavigation.getByRole("link").all()) {
             expect(await control.boundingBox()).toMatchObject({ width: 48, height: 48 });
         }

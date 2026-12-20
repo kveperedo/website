@@ -4,13 +4,12 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 const cardVariants = cva(
-    "group/card flex flex-col rounded-none border bg-card text-xs/relaxed text-card-foreground [--card-spacing:--spacing(4)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 *:[img:first-child]:rounded-none *:[img:last-child]:rounded-none",
+    "group/card flex min-w-0 flex-col rounded-md border bg-card text-xs/relaxed text-card-foreground [--card-spacing:--spacing(4)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 *:[img:first-child]:rounded-t-md *:[img:last-child]:rounded-b-md",
     {
         variants: {
             variant: {
-                default:
-                    "gap-(--card-spacing) border-border py-(--card-spacing) shadow-xl backdrop-blur",
-                flat: "gap-0 border-subtle py-0 shadow-none",
+                default: "gap-(--card-spacing) border-border py-(--card-spacing) shadow-lg",
+                flat: "gap-0 border-border py-0 shadow-none",
             },
             size: {
                 default: "",
@@ -25,12 +24,12 @@ const cardVariants = cva(
 );
 
 const cardHeaderVariants = cva(
-    "group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-none has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto]",
+    "group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-md has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto]",
     {
         variants: {
             variant: {
                 default: "px-(--card-spacing) [.border-b]:pb-(--card-spacing)",
-                flat: "flex items-center border-b border-subtle p-3",
+                flat: "flex items-center border-b border-border p-4 [&>svg]:text-mint",
             },
         },
         defaultVariants: {
@@ -43,7 +42,7 @@ const cardTitleVariants = cva("", {
     variants: {
         variant: {
             default: "text-sm font-medium group-data-[size=sm]/card:text-sm",
-            flat: "text-xs/7 font-medium text-muted-foreground",
+            flat: "text-sm/7 font-medium text-foreground",
         },
     },
     defaultVariants: {
@@ -63,6 +62,20 @@ function Card({
             data-variant={variant}
             data-size={size}
             className={cn(cardVariants({ variant, size, className }))}
+            {...props}
+        />
+    );
+}
+
+export function CardGroup({ className, ...props }: React.ComponentProps<"div">) {
+    return (
+        <div
+            data-slot="card-group"
+            className={cn(
+                "flex min-w-0 flex-col gap-px rounded-md border border-border bg-border *:data-[slot=card]:border-0 *:data-[slot=card-group]:border-0",
+                "*:data-[slot=card-header]:shrink-0 *:data-[slot=card-header]:rounded-md *:data-[slot=card-header]:border-0 *:data-[slot=card-header]:bg-card",
+                className,
+            )}
             {...props}
         />
     );
@@ -131,7 +144,7 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
     return (
         <div
             data-slot="card-footer"
-            className={cn("flex items-center rounded-none border-t p-(--card-spacing)", className)}
+            className={cn("flex items-center rounded-b-md border-t p-(--card-spacing)", className)}
             {...props}
         />
     );

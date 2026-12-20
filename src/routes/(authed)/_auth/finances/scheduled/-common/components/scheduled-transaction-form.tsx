@@ -67,12 +67,12 @@ export function ScheduledTransactionForm({
             onSubmit={handleSubmit(handleSave)}
             className="flex w-full min-w-0 flex-1 flex-col"
         >
-            <Card variant="flat" className="flex min-w-0 flex-1 flex-col lg:border-0">
+            <Card variant="flat" className="flex-1">
                 <CardHeader variant="flat" className="justify-between gap-2">
                     <CardTitle variant="flat">Schedule details</CardTitle>
                     {headerAction}
                 </CardHeader>
-                <CardContent className="p-3">
+                <CardContent className="p-4 sm:p-6">
                     <FieldGroup className="gap-4">
                         <div className="flex flex-col gap-4 sm:flex-row">
                             <div className="min-w-0 sm:flex-[6]">

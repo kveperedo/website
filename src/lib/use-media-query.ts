@@ -13,8 +13,8 @@ export const TAILWIND_BREAKPOINTS = {
 
 export type TailwindBreakpoint = keyof typeof TAILWIND_BREAKPOINTS;
 
-export function useMediaQuery(breakpoint: TailwindBreakpoint) {
-    const [matches, setMatches] = useState(false);
+export function useMediaQuery(breakpoint: TailwindBreakpoint, { defaultMatches = false } = {}) {
+    const [matches, setMatches] = useState(defaultMatches);
 
     useEffect(() => {
         const mediaQuery = window.matchMedia(`(min-width: ${TAILWIND_BREAKPOINTS[breakpoint]}px)`);

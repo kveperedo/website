@@ -4,13 +4,15 @@ import { getCurrentUserFn } from "@/app/auth/auth.functions";
 import { cacheControl } from "@/app/infra/cache/cache-control";
 import { getRecentlyPlayedGamesFn } from "@/app/steam/steam.functions";
 import { AppContainer } from "@/components/app-container";
+import { TanstackLinkButton } from "@/components/ui/button";
+import { CardGroup } from "@/components/ui/card";
 
-import { IntroductionCard } from "./-common/cards/introduction-card";
 import { PlaylistCard } from "./-common/cards/playlist-card";
-import { ProjectsCard } from "./-common/cards/projects-card";
 import { RecentlyPlayedCard } from "./-common/cards/recently-played-card";
 import { SetupCard } from "./-common/cards/setup-card";
+import { Introduction } from "./-common/components/introduction";
 import { LinkButtons } from "./-common/components/link-buttons";
+import { Projects } from "./-common/components/projects";
 import { META, PUBLIC_CACHE_CONTROL } from "./-common/constants";
 
 export const Route = createFileRoute("/(public)/")({
@@ -30,42 +32,34 @@ export const Route = createFileRoute("/(public)/")({
 function Index() {
     return (
         <AppContainer.Root>
-            <AppContainer.Main>
-                <div className="container mx-auto flex flex-col gap-4 p-4 lg:px-0">
-                    <div className="flex flex-col gap-1 py-3">
-                        <p className="text-xs text-muted-foreground">Home</p>
-                        <h1 className="text-xl font-medium">Overview</h1>
-                        <p className="text-xs text-muted-foreground">
-                            A little bit about me and the things I'm building.
-                        </p>
-                    </div>
-
-                    <div className="grid items-stretch gap-4 lg:grid-cols-2">
-                        <IntroductionCard />
-                        <ProjectsCard />
-                    </div>
-
-                    <section aria-labelledby="more-heading" className="flex flex-col gap-3">
-                        <div className="flex flex-col gap-1 py-3">
-                            <h2 id="more-heading" className="text-xl font-medium">
-                                A little more me
-                            </h2>
-                            <p className="text-xs text-muted-foreground">Beyond the code</p>
-                        </div>
-                        <div className="grid gap-4 md:grid-cols-3">
+            <div className="mx-auto max-w-6xl px-6 sm:px-10">
+                <header className="flex items-center justify-between border-b py-6">
+                    <span className="text-2xl font-bold tracking-tighter">
+                        KP<span className="text-primary">.</span>
+                    </span>
+                    <LinkButtons />
+                </header>
+                <AppContainer.Main>
+                    <Introduction />
+                    <Projects />
+                    <section aria-labelledby="more-heading" className="py-16">
+                        <h2 id="more-heading" className="mb-7 text-3xl font-medium tracking-tight">
+                            A little more me
+                        </h2>
+                        <CardGroup className="grid md:grid-cols-3">
                             <RecentlyPlayedCard />
                             <SetupCard />
                             <PlaylistCard />
-                        </div>
+                        </CardGroup>
                     </section>
-                    <footer className="flex items-center justify-between gap-4 border-t border-subtle py-4">
-                        <p className="text-xs text-muted-foreground">
-                            Find me online or say hello.
-                        </p>
-                        <LinkButtons />
-                    </footer>
-                </div>
-            </AppContainer.Main>
+                </AppContainer.Main>
+                <footer className="flex items-center justify-between gap-4 border-t py-8">
+                    <TanstackLinkButton to="/design-system" variant="ghost">
+                        Design system
+                    </TanstackLinkButton>
+                    <LinkButtons />
+                </footer>
+            </div>
         </AppContainer.Root>
     );
 }

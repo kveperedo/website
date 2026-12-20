@@ -40,7 +40,7 @@ export function CategoryFilter({
                 <span>{label}</span>
                 <CaretDownIcon data-icon="inline-end" />
             </Button>
-            <DropdownMenu className="w-48" placement="bottom end">
+            <DropdownMenu className="w-56" placement="bottom end">
                 <DropdownMenuGroup aria-label="Category filter actions">
                     <DropdownMenuItem
                         isDisabled={areNoCategoriesSelected}
@@ -84,7 +84,7 @@ export function CategoryFilter({
                             shouldCloseOnSelect={false}
                         >
                             <span
-                                className="mr-2 inline-block size-2 shrink-0 rounded-none"
+                                className="inline-block size-2.5 shrink-0 rounded-xs"
                                 style={{ backgroundColor: CATEGORY_CHART_COLORS[category.value] }}
                             />
                             {CATEGORY_LABELS[category.value]}

@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as authedAuthRouteImport } from './routes/(authed)/_auth'
 import { Route as publicIndexRouteImport } from './routes/(public)/index'
+import { Route as publicDesignSystemRouteImport } from './routes/(public)/design-system'
 import { Route as publicLoginRouteImport } from './routes/(public)/login'
 import { Route as publicConfigIndexRouteImport } from './routes/(public)/config/index'
 import { Route as ApiE2eApplicationsRouteImport } from './routes/api/e2e/applications'
@@ -35,6 +36,11 @@ const authedAuthRoute = authedAuthRouteImport.update({
 const publicIndexRoute = publicIndexRouteImport.update({
   id: '/(public)/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const publicDesignSystemRoute = publicDesignSystemRouteImport.update({
+  id: '/(public)/design-system',
+  path: '/design-system',
   getParentRoute: () => rootRouteImport,
 } as any)
 const publicLoginRoute = publicLoginRouteImport.update({
@@ -129,6 +135,7 @@ const authedAuthFinancesTransactionsNewIndexRoute =
   } as any)
 
 export interface FileRoutesByFullPath {
+  '/design-system': typeof publicDesignSystemRoute
   '/login': typeof publicLoginRoute
   '/': typeof publicIndexRoute
   '/api/e2e/applications': typeof ApiE2eApplicationsRoute
@@ -148,6 +155,7 @@ export interface FileRoutesByFullPath {
   '/finances/transactions/new/': typeof authedAuthFinancesTransactionsNewIndexRoute
 }
 export interface FileRoutesByTo {
+  '/design-system': typeof publicDesignSystemRoute
   '/login': typeof publicLoginRoute
   '/': typeof publicIndexRoute
   '/api/e2e/applications': typeof ApiE2eApplicationsRoute
@@ -169,6 +177,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/(authed)/_auth': typeof authedAuthRouteWithChildren
+  '/(public)/design-system': typeof publicDesignSystemRoute
   '/(public)/login': typeof publicLoginRoute
   '/(public)/': typeof publicIndexRoute
   '/api/e2e/applications': typeof ApiE2eApplicationsRoute
@@ -190,6 +199,7 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
+    | '/design-system'
     | '/login'
     | '/'
     | '/api/e2e/applications'
@@ -209,6 +219,7 @@ export interface FileRouteTypes {
     | '/finances/transactions/new/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/design-system'
     | '/login'
     | '/'
     | '/api/e2e/applications'
@@ -229,6 +240,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/(authed)/_auth'
+    | '/(public)/design-system'
     | '/(public)/login'
     | '/(public)/'
     | '/api/e2e/applications'
@@ -250,6 +262,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   authedAuthRoute: typeof authedAuthRouteWithChildren
+  publicDesignSystemRoute: typeof publicDesignSystemRoute
   publicLoginRoute: typeof publicLoginRoute
   publicIndexRoute: typeof publicIndexRoute
   ApiE2eApplicationsRoute: typeof ApiE2eApplicationsRoute
@@ -272,6 +285,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof publicIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/(public)/design-system': {
+      id: '/(public)/design-system'
+      path: '/design-system'
+      fullPath: '/design-system'
+      preLoaderRoute: typeof publicDesignSystemRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/(public)/login': {
@@ -430,6 +450,7 @@ const authedAuthRouteWithChildren = authedAuthRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   authedAuthRoute: authedAuthRouteWithChildren,
+  publicDesignSystemRoute: publicDesignSystemRoute,
   publicLoginRoute: publicLoginRoute,
   publicIndexRoute: publicIndexRoute,
   ApiE2eApplicationsRoute: ApiE2eApplicationsRoute,

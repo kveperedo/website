@@ -38,10 +38,10 @@ export const ScheduledTransactionList = ({
     };
 
     return (
-        <Card variant="flat" className="flex min-h-0 min-w-0 flex-1 flex-col border-0 py-0">
+        <Card variant="flat" className="min-h-0 flex-1">
             <ScrollArea className="min-h-0 flex-1 overflow-x-hidden">
                 {items.length === 0 ? (
-                    <div className="py-8">
+                    <div className="p-4 sm:p-8">
                         <Empty>
                             <EmptyHeader>
                                 <EmptyTitle>

@@ -107,39 +107,37 @@ function RouteComponent() {
 
     return (
         <AppContainer.Root className="flex flex-col lg:h-dvh lg:overflow-hidden">
-            {isMd && (
-                <AppContainer.Header>
-                    <PageHeader
-                        title="Applications"
-                        trailingElement={
-                            <div className="flex items-center gap-2">
-                                <TanstackLinkButton
-                                    to="/applications/resume"
-                                    variant="outline"
-                                    size="sm"
-                                >
-                                    <FileTextIcon data-icon="inline-start" />
-                                    My resume
-                                </TanstackLinkButton>
-                                {!isXl && (
-                                    <CreateApplicationDialog
-                                        trigger={
-                                            <Button size="sm">
-                                                <PlusIcon className="size-3.5" />
-                                                New application
-                                            </Button>
-                                        }
-                                    />
-                                )}
-                            </div>
-                        }
-                    >
-                        <BreadcrumbItem>
-                            <BreadcrumbLink to="/">Home</BreadcrumbLink>
-                        </BreadcrumbItem>
-                    </PageHeader>
-                </AppContainer.Header>
-            )}
+            <AppContainer.Header>
+                <PageHeader
+                    title="Applications"
+                    trailingElement={
+                        <div className="flex items-center gap-2">
+                            <TanstackLinkButton
+                                to="/applications/resume"
+                                variant="outline"
+                                size="sm"
+                            >
+                                <FileTextIcon data-icon="inline-start" />
+                                My resume
+                            </TanstackLinkButton>
+                            {!isXl && (
+                                <CreateApplicationDialog
+                                    trigger={
+                                        <Button size="sm">
+                                            <PlusIcon className="size-3.5" />
+                                            New application
+                                        </Button>
+                                    }
+                                />
+                            )}
+                        </div>
+                    }
+                >
+                    <BreadcrumbItem>
+                        <BreadcrumbLink to="/">Home</BreadcrumbLink>
+                    </BreadcrumbItem>
+                </PageHeader>
+            </AppContainer.Header>
             {!isMd && (
                 <MobileBar.Root aria-label="Applications navigation">
                     <MobileBar.NavigationMenu />
@@ -148,35 +146,28 @@ function RouteComponent() {
                         aria-label="Applications"
                         aria-current={pathname === "/applications" ? "page" : undefined}
                     >
-                        <BriefcaseIcon className="size-4" />
+                        <BriefcaseIcon className="size-5" weight="fill" />
                     </MobileBar.NavigationItem>
                     <MobileBar.NavigationItem
                         to="/applications/resume"
                         aria-label="Resume"
                         aria-current={pathname === "/applications/resume" ? "page" : undefined}
                     >
-                        <FileTextIcon className="size-4" />
+                        <FileTextIcon className="size-5" />
                     </MobileBar.NavigationItem>
-                    <MobileBar.MainAction>
-                        <CreateApplicationDialog
-                            trigger={
-                                <Button
-                                    variant="secondary"
-                                    size="icon"
-                                    className="size-12"
-                                    aria-label="New application"
-                                >
-                                    <PlusIcon />
-                                </Button>
-                            }
-                        />
-                    </MobileBar.MainAction>
+                    <CreateApplicationDialog
+                        trigger={
+                            <MobileBar.MainActionButton aria-label="New application">
+                                <PlusIcon />
+                            </MobileBar.MainActionButton>
+                        }
+                    />
                 </MobileBar.Root>
             )}
             <AppContainer.Main className="min-h-0 flex-1">
                 <div className="flex min-h-0 flex-1 p-4">
                     <div className="container mx-auto flex min-h-0 flex-1 flex-col gap-4">
-                        {!isMd && <h1 className="sr-only">Applications</h1>}
+                        <h1 className="sr-only md:hidden">Applications</h1>
                         <Tabs
                             selectedKey={current}
                             onSelectionChange={(key) => {

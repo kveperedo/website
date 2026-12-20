@@ -112,7 +112,7 @@ function TransactionForm({ onSubmit, onCountChange, isSaving, actions }: Transac
             >
                 <Card
                     variant="flat"
-                    className="flex flex-col border-0 bg-transparent py-0 lg:border lg:bg-border"
+                    className="gap-px bg-border [&_fieldset_[data-slot=card]]:border-0"
                 >
                     <fieldset disabled={isSaving} inert={isSaving} className="min-w-0">
                         {fields.length === 0 ? (
@@ -136,7 +136,10 @@ function TransactionForm({ onSubmit, onCountChange, isSaving, actions }: Transac
                                     variant="flat"
                                     className="flex min-w-0 flex-1 flex-col gap-0 py-0 lg:border-0"
                                 >
-                                    <CardHeader variant="flat" className="justify-between gap-3">
+                                    <CardHeader
+                                        variant="flat"
+                                        className="flex-wrap justify-between gap-2 p-3 sm:p-4"
+                                    >
                                         <div className="flex min-w-0 items-center gap-2">
                                             <div className="flex shrink-0 items-center gap-0.5">
                                                 <Button
@@ -181,7 +184,7 @@ function TransactionForm({ onSubmit, onCountChange, isSaving, actions }: Transac
                                             </Button>
                                         </div>
                                     </CardHeader>
-                                    <CardContent className="border-t border-subtle p-3">
+                                    <CardContent className="p-4 sm:p-6">
                                         <TransactionEditor
                                             key={fields[activeIndex].id}
                                             index={activeIndex}
@@ -198,7 +201,7 @@ function TransactionForm({ onSubmit, onCountChange, isSaving, actions }: Transac
                         )}
                     </fieldset>
                     {isMd && (
-                        <CardFooter className="justify-end gap-2 border-t border-subtle bg-card p-3">
+                        <CardFooter className="justify-end gap-2 rounded-md border-0 bg-card p-4">
                             {actions}
                         </CardFooter>
                     )}

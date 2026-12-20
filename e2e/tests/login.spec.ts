@@ -8,6 +8,7 @@ test("login page renders correctly", async ({ page }) => {
     await gotoAndWaitForHydration(page, "/login");
 
     await expect(page).toHaveTitle(/Login/);
+    await expect(page.getByRole("heading", { name: /Sign in/, level: 1 })).toBeVisible();
 
     await expect(page.getByLabel(/password/i)).toBeVisible();
 
@@ -21,6 +22,9 @@ test("login with invalid password shows error", async ({ page }) => {
     await page.getByRole("button", { name: /continue/i }).click();
 
     await expect(page.getByText(/invalid password/i)).toBeVisible({ timeout: 10000 });
+    await expect(page.getByLabel(/password/i)).toHaveAccessibleDescription(/invalid password/i);
+    await page.getByLabel(/password/i).clear();
+    await expect(page.getByRole("alert")).toHaveCount(0);
 });
 
 test("login returns to the page that required authentication", async ({ page }) => {

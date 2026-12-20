@@ -4,7 +4,6 @@ import { CalendarCheckIcon, SquaresFourIcon, PlusIcon, ReceiptIcon } from "@phos
 import { useRouterState } from "@tanstack/react-router";
 
 import { MobileBar } from "@/components/mobile-bar";
-import { TanstackLinkButton } from "@/components/ui/button";
 import { useMediaQuery } from "@/lib/use-media-query";
 
 const ROUTE_DETAILS = {
@@ -22,11 +21,7 @@ const Root = ({ cta }: FinanceFooterRootProps) => {
     const isMd = useMediaQuery("md");
 
     return (
-        <MobileBar.Root
-            aria-label="Finance navigation"
-            className="md:w-80"
-            navClassName="mx-auto w-60 md:w-auto md:justify-end"
-        >
+        <MobileBar.Root aria-label="Finance navigation">
             {!isMd && <MobileBar.NavigationMenu />}
             {!isMd &&
                 Object.entries(ROUTE_DETAILS).map(([to, route]) => {
@@ -41,7 +36,7 @@ const Root = ({ cta }: FinanceFooterRootProps) => {
                             aria-current={isActive ? "page" : undefined}
                             aria-label={route.label}
                         >
-                            <Icon className="size-4" />
+                            <Icon className="size-5" weight={isActive ? "fill" : "regular"} />
                         </MobileBar.NavigationItem>
                     );
                 })}
@@ -55,18 +50,13 @@ const CreateNewButton = () => {
     const pathname = useRouterState({ select: (state) => state.location.pathname });
 
     return (
-        <MobileBar.MainAction>
-            <TanstackLinkButton
-                to="/finances/transactions/new"
-                search={{ returnTo: pathname }}
-                variant="secondary"
-                size="icon-lg"
-                className="size-12 md:size-9"
-                aria-label="Add transaction"
-            >
-                <PlusIcon />
-            </TanstackLinkButton>
-        </MobileBar.MainAction>
+        <MobileBar.MainActionLinkButton
+            to="/finances/transactions/new"
+            search={{ returnTo: pathname }}
+            aria-label="Add transaction"
+        >
+            <PlusIcon />
+        </MobileBar.MainActionLinkButton>
     );
 };
 

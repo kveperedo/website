@@ -10,7 +10,6 @@ import { AppContainer } from "@/components/app-container";
 import { PageHeader } from "@/components/page-header";
 import { BreadcrumbItem, BreadcrumbLink } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import { todayDateOnly } from "@/lib/date-only";
 import { useMediaQuery } from "@/lib/use-media-query";
@@ -92,34 +91,27 @@ function RouteComponent() {
 
     return (
         <AppContainer.Root className="flex flex-col lg:h-dvh lg:overflow-hidden">
-            {isMd && (
-                <AppContainer.Header>
-                    <PageHeader title="New schedule">
-                        <BreadcrumbItem>
-                            <BreadcrumbLink to="/">Home</BreadcrumbLink>
-                        </BreadcrumbItem>
-                        <BreadcrumbItem>
-                            <BreadcrumbLink to="/finances">Finances</BreadcrumbLink>
-                        </BreadcrumbItem>
-                        <BreadcrumbItem>
-                            <BreadcrumbLink to="/finances/scheduled">Scheduled</BreadcrumbLink>
-                        </BreadcrumbItem>
-                    </PageHeader>
-                </AppContainer.Header>
-            )}
+            <AppContainer.Header>
+                <PageHeader title="New schedule">
+                    <BreadcrumbItem>
+                        <BreadcrumbLink to="/">Home</BreadcrumbLink>
+                    </BreadcrumbItem>
+                    <BreadcrumbItem>
+                        <BreadcrumbLink to="/finances">Finances</BreadcrumbLink>
+                    </BreadcrumbItem>
+                    <BreadcrumbItem>
+                        <BreadcrumbLink to="/finances/scheduled">Scheduled</BreadcrumbLink>
+                    </BreadcrumbItem>
+                </PageHeader>
+            </AppContainer.Header>
             <AppContainer.Main className="min-h-0 flex-1">
-                <div className="mx-auto flex h-full w-full max-w-5xl flex-1 flex-col overflow-y-auto p-4 sm:px-0">
+                <div className="mx-auto flex min-h-0 w-full max-w-2xl flex-1 flex-col p-4 lg:overflow-y-auto">
                     <div className="m-auto w-full">
-                        <Card
-                            variant="flat"
-                            className="flex w-full flex-col border-0 bg-transparent lg:border lg:bg-border"
-                        >
-                            <ScheduledTransactionForm
-                                defaultValues={DEFAULT_VALUES}
-                                onSubmit={handleSubmit}
-                                actions={actions}
-                            />
-                        </Card>
+                        <ScheduledTransactionForm
+                            defaultValues={DEFAULT_VALUES}
+                            onSubmit={handleSubmit}
+                            actions={actions}
+                        />
                     </div>
                 </div>
             </AppContainer.Main>

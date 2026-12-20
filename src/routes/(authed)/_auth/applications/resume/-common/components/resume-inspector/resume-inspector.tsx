@@ -50,8 +50,8 @@ export const ResumeInspector = () => {
     };
 
     return (
-        <div className="flex min-h-0 flex-1 flex-col">
-            <div className="flex h-11 shrink-0 items-center gap-1 border-b border-border px-2">
+        <div className="flex min-h-0 flex-1 flex-col gap-px">
+            <div className="flex h-11 shrink-0 items-center gap-1 rounded-md bg-card px-2">
                 {index !== undefined && (
                     <Button
                         type="button"
@@ -67,7 +67,7 @@ export const ResumeInspector = () => {
                     {TITLES[section]}
                 </span>
             </div>
-            <ScrollArea className="min-h-0 flex-1">
+            <ScrollArea className="min-h-0 flex-1 rounded-md bg-card">
                 <div className="flex flex-col gap-4 p-4">{renderBody()}</div>
             </ScrollArea>
         </div>

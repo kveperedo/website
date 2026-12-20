@@ -13,7 +13,7 @@ import { AppContainer } from "@/components/app-container";
 import { PageHeader } from "@/components/page-header";
 import { BreadcrumbItem, BreadcrumbLink } from "@/components/ui/breadcrumb";
 import { TanstackLinkButton } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { CardGroup } from "@/components/ui/card";
 import { useMediaQuery } from "@/lib/use-media-query";
 
 import { FinanceFooter } from "../-common/components/finance-footer";
@@ -67,48 +67,40 @@ function RouteComponent() {
 
     return (
         <AppContainer.Root>
-            {isMd && (
-                <AppContainer.Header>
-                    <PageHeader
-                        title="Finances"
-                        trailingElement={
-                            <TanstackLinkButton
-                                to="/finances/transactions/new"
-                                search={{ returnTo: "/finances" }}
-                                size="sm"
-                            >
-                                <PlusIcon />
-                                New transaction
-                            </TanstackLinkButton>
-                        }
-                    >
-                        <BreadcrumbItem>
-                            <BreadcrumbLink to="/">Home</BreadcrumbLink>
-                        </BreadcrumbItem>
-                    </PageHeader>
-                </AppContainer.Header>
-            )}
+            <AppContainer.Header>
+                <PageHeader
+                    title="Finances"
+                    trailingElement={
+                        <TanstackLinkButton
+                            to="/finances/transactions/new"
+                            search={{ returnTo: "/finances" }}
+                            size="sm"
+                        >
+                            <PlusIcon />
+                            New transaction
+                        </TanstackLinkButton>
+                    }
+                >
+                    <BreadcrumbItem>
+                        <BreadcrumbLink to="/">Home</BreadcrumbLink>
+                    </BreadcrumbItem>
+                </PageHeader>
+            </AppContainer.Header>
             <AppContainer.Main>
                 <div className="p-4">
                     <div className="container mx-auto flex flex-col gap-4">
-                        {!isMd && <h1 className="sr-only">Finances</h1>}
+                        <h1 className="sr-only md:hidden">Finances</h1>
                         <h2 className="sr-only">{monthLabel}</h2>
                         <ScheduledTransactionNotice />
-                        <Card
-                            variant="flat"
-                            className="flex flex-col gap-4 border-0 bg-transparent lg:h-96 lg:flex-row lg:gap-px lg:border lg:bg-border"
-                        >
+                        <CardGroup className="xl:h-96 xl:flex-row">
                             <SummaryNetCard />
                             <RecentTransactionsCard />
                             <UpcomingTransactionsCard />
-                        </Card>
-                        <Card
-                            variant="flat"
-                            className="flex flex-col gap-4 border-0 bg-transparent lg:flex-row lg:gap-px lg:border lg:bg-border"
-                        >
+                        </CardGroup>
+                        <CardGroup className="lg:flex-row">
                             <MonthlyNetCard />
                             <CategoryTrendsCard />
-                        </Card>
+                        </CardGroup>
                     </div>
                 </div>
             </AppContainer.Main>

@@ -9,11 +9,9 @@ test("config page renders the setup tabs", async ({ page }) => {
 
     await expect(page).toHaveTitle(/Config \| Kevin Von Erich Peredo/);
 
-    const breadcrumb = page.getByRole("navigation", { name: "breadcrumb" });
-    await expect(
-        breadcrumb.getByRole("heading", { name: "Config", level: 1, exact: true }),
-    ).toBeVisible();
-    const homeLink = breadcrumb.getByRole("link", { name: "Home", exact: true });
+    const header = page.getByRole("heading", { name: "Config", level: 1, exact: true });
+    await expect(header).toBeVisible();
+    const homeLink = page.getByRole("link", { name: "Home", exact: true });
     await expect(homeLink).toHaveAttribute("href", "/");
     await expect(homeLink).not.toHaveAttribute("aria-current", "page");
 

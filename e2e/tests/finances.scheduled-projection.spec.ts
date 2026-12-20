@@ -194,7 +194,7 @@ test.describe("scheduled expense projection in summary net card", () => {
         );
         await expect(singleProgress.getByTestId("expense-progress-actual")).toHaveAttribute(
             "style",
-            /var\(--color-emerald-400\)/,
+            /var\(--mint\)/,
         );
         await expect(singleProgress.getByTestId("expense-progress-remaining")).toBeVisible();
         await expect(singleProgress.getByTestId("expense-progress-remaining")).toHaveAttribute(
@@ -251,11 +251,10 @@ test.describe("scheduled expense projection in summary net card", () => {
         const remaining = projected.getByTestId("expense-progress-remaining");
         await expect(actual).toBeVisible();
         await expect(actual).toHaveAttribute("style", /width:\s*58%/);
-        await expect(actual).toHaveAttribute("style", /var\(--color-emerald-400\)/);
+        await expect(actual).toHaveAttribute("style", /var\(--mint\)/);
         await expect(scheduled).toBeVisible();
         await expect(scheduled).toHaveAttribute("style", /width:\s*7%/);
-        // Scheduled uses hatched pattern with translucent emerald
-        await expect(scheduled).toHaveAttribute("data-fill", "var(--color-emerald-400)");
+        await expect(scheduled).toHaveAttribute("data-fill", "var(--mint)");
         await expect(scheduled).toHaveAttribute("data-opacity", "35%");
         await expect(scheduled).toHaveAttribute("style", /repeating-linear-gradient/);
         await expect(scheduled).toHaveAttribute("style", /var\(--foreground\)/);
@@ -301,9 +300,9 @@ test.describe("scheduled expense projection in summary net card", () => {
         await expect(scheduled).toHaveAttribute("data-opacity", "40%");
         await expect(scheduled).toHaveAttribute("style", /var\(--destructive\)/);
 
-        // Actual bar still emerald (since actual 58% <100), only scheduled pattern destructive
+        // Only the projected total exceeds income.
         const actual = projected.getByTestId("expense-progress-actual");
-        await expect(actual).toHaveAttribute("style", /var\(--color-emerald-400\)/);
+        await expect(actual).toHaveAttribute("style", /var\(--mint\)/);
     });
 
     test("reverts to single-segment after archiving scheduled template", async ({ page }) => {

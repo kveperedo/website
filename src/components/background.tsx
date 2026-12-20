@@ -1,7 +1,19 @@
+import { useMatches } from "@tanstack/react-router";
+
+import { cn } from "@/lib/utils";
+
 export const Background = () => {
+    const isPublic = useMatches({
+        select: (matches) => matches.some((match) => match.routeId.startsWith("/(public)/")),
+    });
+
     return (
-        <div className="print-hide fixed flex h-screen w-full items-center justify-center overflow-hidden bg-scanlines">
-            <div className="absolute inset-0 bg-blueprint-grid" aria-hidden="true" />
-        </div>
+        <div
+            aria-hidden="true"
+            className={cn(
+                "print-hide bg-ambient pointer-events-none absolute inset-x-0 top-0 -z-10 h-[min(38rem,100%)] overflow-hidden",
+                !isPublic && "opacity-40",
+            )}
+        />
     );
 };

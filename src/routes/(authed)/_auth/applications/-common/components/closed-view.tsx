@@ -6,7 +6,7 @@ import { useState } from "react";
 import type { JobApplication } from "@/generated/prisma/client";
 import type { ApplicationStatus } from "@/generated/prisma/enums";
 
-import { Card } from "@/components/ui/card";
+import { Card, CardGroup } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { GridList, GridListItem } from "@/components/ui/grid-list";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -66,8 +66,11 @@ export const ClosedView = ({ applications, highlightedId, onStatusChange }: Clos
     const closedTotal = closedApplications.length;
 
     return (
-        <Card variant="flat" className="flex min-h-0 flex-1 flex-col">
-            <div className="flex shrink-0 flex-col gap-3 border-b border-subtle bg-card p-3 lg:flex-row lg:items-center lg:justify-between">
+        <CardGroup className="min-h-0 flex-1">
+            <Card
+                variant="flat"
+                className="shrink-0 gap-3 p-3 sm:p-4 lg:flex-row lg:items-center lg:justify-between"
+            >
                 <ClosedTabs filter={filter} onFilterChange={setFilter} />
                 <ClosedToolbar
                     query={query}
@@ -75,60 +78,62 @@ export const ClosedView = ({ applications, highlightedId, onStatusChange }: Clos
                     sort={sort}
                     onSortChange={setSort}
                 />
-            </div>
-
-            {filteredApplications.length === 0 ? (
-                <div className="flex min-h-0 flex-1 items-center justify-center p-8">
-                    {closedTotal === 0 ? (
-                        <Empty>
-                            <EmptyHeader>
-                                <EmptyTitle>No closed applications yet</EmptyTitle>
-                                <EmptyDescription>
-                                    Applications in Offer, Rejected, or Withdrawn will show up here.
-                                </EmptyDescription>
-                            </EmptyHeader>
-                        </Empty>
-                    ) : (
-                        <p className="py-2 text-center text-xxs text-muted-foreground">
-                            {isFiltering ? "No matches" : "No closed applications"}
-                        </p>
-                    )}
-                </div>
-            ) : (
-                <ScrollArea className="min-h-0 flex-1 overflow-x-hidden">
-                    <GridList
-                        items={filteredApplications}
-                        dependencies={[highlightedId]}
-                        aria-label="Closed applications"
-                        className="flex min-h-0 flex-col gap-0 divide-y divide-subtle"
-                    >
-                        {(application) => (
-                            <GridListItem
-                                id={application.id}
-                                data-application-id={application.id}
-                                data-status={application.status}
-                                textValue={`${application.company}, ${application.position}`}
-                                onAction={() =>
-                                    router.navigate({
-                                        to: "/applications/$id",
-                                        params: { id: application.id },
-                                    })
-                                }
-                                className={cn(
-                                    "relative cursor-pointer px-3 py-3 transition-colors hover:bg-muted/20",
-                                    application.id === highlightedId && "bg-primary/10",
-                                )}
-                            >
-                                <ClosedRow
-                                    application={application}
-                                    highlighted={application.id === highlightedId}
-                                    onStatusChange={onStatusChange}
-                                />
-                            </GridListItem>
+            </Card>
+            <Card variant="flat" className="min-h-0 flex-1">
+                {filteredApplications.length === 0 ? (
+                    <div className="flex min-h-0 flex-1 items-center justify-center p-8">
+                        {closedTotal === 0 ? (
+                            <Empty>
+                                <EmptyHeader>
+                                    <EmptyTitle>No closed applications yet</EmptyTitle>
+                                    <EmptyDescription>
+                                        Applications in Offer, Rejected, or Withdrawn will show up
+                                        here.
+                                    </EmptyDescription>
+                                </EmptyHeader>
+                            </Empty>
+                        ) : (
+                            <p className="py-2 text-center text-xs text-muted-foreground">
+                                {isFiltering ? "No matches" : "No closed applications"}
+                            </p>
                         )}
-                    </GridList>
-                </ScrollArea>
-            )}
-        </Card>
+                    </div>
+                ) : (
+                    <ScrollArea className="min-h-0 flex-1 overflow-x-hidden">
+                        <GridList
+                            items={filteredApplications}
+                            dependencies={[highlightedId]}
+                            aria-label="Closed applications"
+                            className="flex min-h-0 flex-col gap-0 divide-y divide-subtle"
+                        >
+                            {(application) => (
+                                <GridListItem
+                                    id={application.id}
+                                    data-application-id={application.id}
+                                    data-status={application.status}
+                                    textValue={`${application.company}, ${application.position}`}
+                                    onAction={() =>
+                                        router.navigate({
+                                            to: "/applications/$id",
+                                            params: { id: application.id },
+                                        })
+                                    }
+                                    className={cn(
+                                        "relative cursor-pointer p-3 hover:bg-muted/50 focus-visible:bg-muted/50 sm:px-4",
+                                        application.id === highlightedId && "bg-primary/10",
+                                    )}
+                                >
+                                    <ClosedRow
+                                        application={application}
+                                        highlighted={application.id === highlightedId}
+                                        onStatusChange={onStatusChange}
+                                    />
+                                </GridListItem>
+                            )}
+                        </GridList>
+                    </ScrollArea>
+                )}
+            </Card>
+        </CardGroup>
     );
 };
