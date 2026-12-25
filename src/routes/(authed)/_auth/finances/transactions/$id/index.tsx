@@ -1,4 +1,4 @@
-import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
+import { createFileRoute, redirect, useCanGoBack, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { z } from "zod";
@@ -56,16 +56,20 @@ export const Route = createFileRoute("/(authed)/_auth/finances/transactions/$id/
 
 function RouteComponent() {
     const router = useRouter();
+    const canGoBack = useCanGoBack();
     const { transaction } = Route.useLoaderData();
     const updateTransaction = useServerFn(updateTransactionFn);
     const [isSaving, setIsSaving] = useState(false);
     const isMd = useMediaQuery("md");
 
-    const handleBack = () => {
-        void router.navigate({
+    const navigateBackToList = () =>
+        router.navigate({
             to: "/finances/transactions",
             search: (current) => ({ ...current }),
         });
+
+    const handleBack = () => {
+        void navigateBackToList();
     };
 
     const actions = (
@@ -101,7 +105,13 @@ function RouteComponent() {
                     },
                 },
             });
-            await router.invalidate();
+            void router.invalidate();
+
+            if (canGoBack) {
+                router.history.back();
+            } else {
+                await navigateBackToList();
+            }
         } finally {
             setIsSaving(false);
         }

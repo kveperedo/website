@@ -192,10 +192,8 @@ test.describe("scheduled creation via /scheduled/new", () => {
 
             const dayInput = page.getByLabel("Day of month");
             await dayInput.fill("15");
-            const saveButton = page.getByRole("button", { name: "Save Changes" });
-            await saveButton.click();
-            await expect(saveButton).toBeDisabled();
-            await expect(saveButton).toBeEnabled({ timeout: 15000 });
+            await page.getByRole("button", { name: "Save Changes" }).click();
+            await page.waitForURL(/\/finances\/scheduled$/, { timeout: 15000 });
 
             await gotoAndWaitForHydration(page, `/finances/scheduled/${templateId}`);
             await expect(page.getByLabel("Day of month")).toHaveValue("15");

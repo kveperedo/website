@@ -285,10 +285,8 @@ test.describe("scheduled expense projection in summary net card", () => {
         const amountInput = page.getByLabel("Amount");
         await expect(amountInput).toBeVisible();
         await amountInput.fill("600");
-        const saveButton = page.getByRole("button", { name: "Save Changes" });
-        await saveButton.click();
-        await expect(saveButton).toBeDisabled();
-        await expect(saveButton).toBeEnabled({ timeout: 15000 });
+        await page.getByRole("button", { name: "Save Changes" }).click();
+        await page.waitForURL(/\/finances\/scheduled$/, { timeout: 15000 });
 
         await gotoAndWaitForHydration(page, "/finances");
         const projected = page.getByTestId("expense-progress-projected");

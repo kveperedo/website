@@ -16,7 +16,7 @@ import {
     openApplicationMenu,
     sortClosed,
 } from "../helpers/applications";
-import { gotoAndWaitForHydration, waitForHydration } from "../helpers/auth";
+import { waitForHydration } from "../helpers/auth";
 
 const DATE_TEXT = /^\d{2}\/\d{2}\/\d{4}$/;
 
@@ -413,7 +413,7 @@ test.describe("applications", () => {
                 saveButton.click(),
             ]);
 
-            await gotoAndWaitForHydration(page, "/applications");
+            await expect(page).toHaveURL(/\/applications\/?$/, { timeout: 15000 });
 
             const card = applicationCard(page, updatedCompany);
             await expect(card).toBeVisible();
@@ -428,6 +428,33 @@ test.describe("applications", () => {
             ).toBeVisible();
         } finally {
             await deleteApplicationFixtures(page, originalCompany, updatedCompany);
+        }
+    });
+
+    test("returns to the previous closed view after saving an application", async ({ page }) => {
+        const company = uniqueCompany("Closed Edit");
+        const updatedNotes = "Updated from the closed view.";
+
+        try {
+            await createApplication(page, { position: "Platform Engineer", company });
+            await changeApplicationStatus(page, company, "rejected");
+
+            await gotoClosed(page);
+            await openApplicationDetail(page, company);
+            await expect(
+                page.getByRole("heading", { name: "Edit application", level: 1 }),
+            ).toBeVisible();
+
+            await page.getByLabel("Notes").fill(updatedNotes);
+            await page.getByRole("button", { name: "Save changes" }).click();
+
+            await expect(page).toHaveURL(/\/applications\?view=closed$/, { timeout: 15000 });
+
+            const card = applicationCard(page, company);
+            await expect(card).toBeVisible();
+            await expect(card.getByText(updatedNotes)).toBeVisible();
+        } finally {
+            await deleteApplicationFixtures(page, company);
         }
     });
 
