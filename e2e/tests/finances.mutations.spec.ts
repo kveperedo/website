@@ -413,20 +413,21 @@ test.describe("scheduled template editing", () => {
         }
     });
 
-    test("editing a scheduled transaction persists changes", async ({ page }) => {
+    test("editing a scheduled transaction persists and returns to the list", async ({ page }) => {
         const description = "Persist edit test";
         const updated = "Persist edit updated";
 
         try {
             const { templateId } = await createScheduledTransactionFixture(page, description);
+            await gotoAndWaitForHydration(page, "/finances/scheduled");
+            await scheduledTemplateRow(page, description).click();
+            await expect(page).toHaveURL(new RegExp(`/finances/scheduled/${templateId}`));
+            await expect(page.getByTestId("description-input")).toHaveValue(description);
 
-            await openScheduledTemplateForEdit(page, templateId);
             await page.getByTestId("description-input").fill(updated);
-
-            const saveButton = page.getByRole("button", { name: "Save Changes" });
-            await saveButton.click();
-            await expect(saveButton).toBeDisabled();
-            await expect(saveButton).toBeEnabled();
+            await page.getByRole("button", { name: "Save Changes" }).click();
+            await page.waitForURL(/\/finances\/scheduled$/, { timeout: 15000 });
+            await expect(scheduledTemplateRow(page, updated)).toBeVisible();
 
             await gotoAndWaitForHydration(page, `/finances/scheduled/${templateId}`);
             await expect(page.getByTestId("description-input")).toHaveValue(updated);

@@ -1,4 +1,4 @@
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { createFileRoute, useCanGoBack, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 
@@ -45,14 +45,17 @@ export const Route = createFileRoute("/(authed)/_auth/finances/scheduled/$id/")(
 
 function RouteComponent() {
     const router = useRouter();
+    const canGoBack = useCanGoBack();
     const { template } = Route.useLoaderData();
     const updateTemplate = useServerFn(updateScheduledTransactionTemplateFn);
     const [isSaving, setIsSaving] = useState(false);
     const isMd = useMediaQuery("md");
     const isArchived = template.status === "archived";
 
+    const navigateBackToList = () => router.navigate({ to: "/finances/scheduled" });
+
     const handleBack = () => {
-        void router.navigate({ to: "/finances/scheduled" });
+        void navigateBackToList();
     };
 
     const handleSubmit = async (data: ScheduledFormEditData) => {
@@ -80,7 +83,13 @@ function RouteComponent() {
                     },
                 },
             });
-            await router.invalidate();
+            void router.invalidate();
+
+            if (canGoBack) {
+                router.history.back();
+            } else {
+                await navigateBackToList();
+            }
         } finally {
             setIsSaving(false);
         }

@@ -441,6 +441,9 @@ test.describe("applications", () => {
 
             await gotoClosed(page);
             await openApplicationDetail(page, company);
+            await expect(
+                page.getByRole("heading", { name: "Edit application", level: 1 }),
+            ).toBeVisible();
 
             await page.getByLabel("Notes").fill(updatedNotes);
             await page.getByRole("button", { name: "Save changes" }).click();

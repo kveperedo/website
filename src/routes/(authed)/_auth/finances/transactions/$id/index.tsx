@@ -105,7 +105,7 @@ function RouteComponent() {
                     },
                 },
             });
-            await router.invalidate({ sync: true });
+            void router.invalidate();
 
             if (canGoBack) {
                 router.history.back();

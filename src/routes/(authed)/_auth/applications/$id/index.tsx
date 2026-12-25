@@ -58,7 +58,7 @@ function RouteComponent() {
         setIsSaving(true);
         try {
             await updateApplication({ data: { id: application.id, data } });
-            await router.invalidate({ sync: true });
+            void router.invalidate();
 
             if (canGoBack) {
                 router.history.back();
