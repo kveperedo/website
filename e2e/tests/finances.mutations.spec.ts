@@ -149,22 +149,61 @@ test.describe("transaction mutations", () => {
         await expect(saveButton).toBeEnabled();
     });
 
-    test("updating a transaction persists the changes", async ({ page }) => {
+    test("updating a transaction persists and returns to the previous list", async ({ page }) => {
         const description = "Bread loaf";
         const updated = "Bread loaf edited";
 
         try {
             const id = await createTransactionFixture(page, description);
-            await openTransactionForEdit(page, id);
+            await gotoAndWaitForHydration(page, "/finances/transactions");
+            await page.locator(`[data-transaction-id="${id}"]`).click();
+            await expect(page).toHaveURL(new RegExp(`/finances/transactions/${id}`));
+
             await descriptionField(page).fill(updated);
 
-            const saveButton = page.getByRole("button", { name: "Save Changes" });
-            await saveButton.click();
-            await expect(saveButton).toBeDisabled();
-            await expect(saveButton).toBeEnabled({ timeout: 15000 });
+            await page.getByRole("button", { name: "Save Changes" }).click();
+            await page.waitForURL(/\/finances\/transactions(\?|$)/, { timeout: 15000 });
+
+            await expect(page.locator(`[data-transaction-id="${id}"]`)).toContainText(updated);
 
             await gotoAndWaitForHydration(page, `/finances/transactions/${id}`);
             await expect(descriptionField(page)).toHaveValue(updated);
+        } finally {
+            await deleteFixtures(page, description, updated);
+        }
+    });
+
+    test("saving an edited transaction preserves the previous search and filters", async ({
+        page,
+    }) => {
+        const description = `E2E filtered ${Date.now()}`;
+        const updated = `${description} edited`;
+
+        try {
+            const id = await createTransactionFixture(page, description);
+            await gotoAndWaitForHydration(page, "/finances/transactions");
+            await page.getByRole("tab", { name: "Expenses", exact: true }).click();
+            await expect(page).toHaveURL(/type=expense/);
+
+            const search = page.getByLabel(/Search .* transactions/);
+            await search.fill(description);
+            await expect(page).toHaveURL(/q=/);
+
+            const row = page.locator(`[data-transaction-id="${id}"]`);
+            await expect(row).toBeVisible();
+            const listUrl = page.url();
+
+            await row.click();
+            await expect(page).toHaveURL(new RegExp(`/finances/transactions/${id}`));
+            await descriptionField(page).fill(updated);
+
+            await page.getByRole("button", { name: "Save Changes" }).click();
+            await page.waitForURL(/\/finances\/transactions(\?|$)/, { timeout: 15000 });
+
+            await expect(page).toHaveURL(listUrl);
+            await expect(page).toHaveURL(/q=/);
+            await expect(page).toHaveURL(/type=expense/);
+            await expect(page.locator(`[data-transaction-id="${id}"]`)).toContainText(updated);
         } finally {
             await deleteFixtures(page, description, updated);
         }

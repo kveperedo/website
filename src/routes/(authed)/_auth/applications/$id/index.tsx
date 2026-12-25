@@ -1,4 +1,4 @@
-import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
+import { createFileRoute, redirect, useCanGoBack, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 
@@ -36,6 +36,7 @@ export const Route = createFileRoute("/(authed)/_auth/applications/$id/")({
 
 function RouteComponent() {
     const router = useRouter();
+    const canGoBack = useCanGoBack();
     const { application } = Route.useLoaderData();
     const updateApplication = useServerFn(updateApplicationFn);
     const [isSaving, setIsSaving] = useState(false);
@@ -57,7 +58,16 @@ function RouteComponent() {
         setIsSaving(true);
         try {
             await updateApplication({ data: { id: application.id, data } });
-            await router.invalidate();
+            await router.invalidate({ sync: true });
+
+            if (canGoBack) {
+                router.history.back();
+            } else {
+                const fallbackSearch = CLOSED_APPLICATION_STATUSES.includes(data.status)
+                    ? { view: "closed" as const }
+                    : undefined;
+                await router.navigate({ to: "/applications", search: fallbackSearch });
+            }
         } finally {
             setIsSaving(false);
         }
