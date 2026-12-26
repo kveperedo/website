@@ -56,3 +56,13 @@ Read the relevant code and follow existing patterns before making changes. Keep 
 - Use Vitest for unit tests and Playwright for E2E. For local E2E, start `pnpm run dev`, then run `pnpm run test:e2e`; configuration comes from `.env`.
 - Playwright projects have dependencies, including shared authentication setup; preserve that chain when adding projects.
 - `pnpm run test:e2e:route-changed` selects projects by changed paths, not Playwright's `--only-changed`. Add mappings in `e2e/route-changed.ts` for new route or domain prefixes; shared or unmapped changes fall back to the full suite.
+
+## OpenCode agent workflow
+
+- The shared OpenCode agents and `commit-message` skill are installed globally on the machine; their definitions live outside this repository. Project-specific checks and protected areas live here for those agents to follow.
+- This repository also keeps its own specialized subagents in `.opencode/agents/`: `clean-code-reviewer`, `design-system-auditor`, `security-vulnerability-scanner`, and `e2e-test-master`. The `self-review` skill runs all four in parallel, so keep using them for their existing review roles alongside the shared workflow.
+- Verification for the integration owner:
+    - Code changes → `pnpm run checks`; run `pnpm run build` when the build is affected.
+    - Browser flows → `pnpm run test:e2e`, or `pnpm run test:e2e:route-changed` when selecting by changed paths.
+    - Documentation or skill-only changes → `pnpm run format:check` and verify affected links.
+- Protected areas for risk flags and `advanced-reviewer`: authentication and authorization, private user data, database transactions and concurrency, and Cloudflare preview and security bindings.
