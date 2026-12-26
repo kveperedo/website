@@ -60,7 +60,7 @@ Read the relevant code and follow existing patterns before making changes. Keep 
 
 ## Testing
 
-- Use Vitest for unit tests and Playwright for E2E. For local E2E, start `pnpm run dev`, then run `pnpm run test:e2e`; configuration comes from `.env`.
+- Use Vitest for unit tests and Playwright for E2E. For local E2E, start `pnpm run dev`, then run `pnpm run test:e2e` in another terminal. If you use `pnpm run dev --port 3001`, override `.env` with `BASE_URL=http://localhost:3001 pnpm run test:e2e` to target that server.
 - Playwright projects have dependencies, including shared authentication setup; preserve that chain when adding projects.
 - `pnpm run test:e2e:route-changed` selects projects by changed paths, not Playwright's `--only-changed`. Add mappings in `e2e/route-changed.ts` for new route or domain prefixes; shared or unmapped changes fall back to the full suite.
 

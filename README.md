@@ -97,8 +97,11 @@ Run E2E tests against a running local server and the local Compose database:
 pnpm run db:local:up
 pnpm run db:deploy
 pnpm run dev
+# In another terminal:
 pnpm run test:e2e
 ```
+
+Playwright defaults to `http://localhost:3000`. If you start the server with `pnpm run dev --port 3001`, run `BASE_URL=http://localhost:3001 pnpm run test:e2e` in the second terminal to target that server.
 
 Local E2E resets and seeds the local database. CI E2E instead runs against the
 deployed Preview Worker and its remote database.
