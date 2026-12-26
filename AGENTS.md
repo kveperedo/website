@@ -67,7 +67,8 @@ Read the relevant code and follow existing patterns before making changes. Keep 
 
 - The shared OpenCode agents and the `commit-message` and `pr-review-loop` skills are installed globally on the machine; their definitions live outside this repository. Project-specific checks and protected areas live here for those agents to follow.
 - Bug fixes use `fixer`; features, refactors, and risky changes use `orchestrator` with `implementer`, `fallback-implementer`, and `reviewer` or `advanced-reviewer`.
-- This repository also keeps its own specialized subagents in `.opencode/agents/`: `clean-code-reviewer`, `design-system-auditor`, `security-vulnerability-scanner`, and `e2e-test-master`. The `self-review` skill runs all four in parallel, so keep using them for their existing review roles alongside the shared workflow.
+- This repository has no local subagent definitions. Use the shared read-only `reviewer` for ordinary review and `advanced-reviewer` for complex changes or protected areas, or run the same review directly with read-only tools when the active primary agent cannot delegate.
+- Review passes must cover code quality and project conventions, design-system and accessibility rules, security and Cloudflare preview safeguards, and E2E coverage with the current Playwright conventions and checks in Testing.
 - Verification for the integration owner:
     - Code changes → `pnpm run checks`; run `pnpm run build` when the build is affected.
     - Browser flows → `pnpm run test:e2e`, or `pnpm run test:e2e:route-changed` when selecting by changed paths.
