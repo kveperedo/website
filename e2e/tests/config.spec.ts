@@ -72,11 +72,12 @@ test("CLI tools includes the OpenCode config setup", async ({ page }) => {
     await expect(repoLink).toHaveAttribute("href", "https://github.com/kveperedo/opencode-config");
 
     await cliTools.getByRole("button", { name: "Exact commands" }).first().click();
-    await expect(
-        cliTools.getByText(
+
+    const commands = cliTools.locator("code", {
+        hasText:
             "git clone https://github.com/kveperedo/opencode-config.git ~/repositories/opencode-config",
-        ),
-    ).toBeVisible();
-    await expect(cliTools.getByText("./scripts/install.sh --dry-run").first()).toBeVisible();
-    await expect(cliTools.getByText("./scripts/install.sh --apply").first()).toBeVisible();
+    });
+    await expect(commands).toBeVisible();
+    await expect(commands).toContainText("./scripts/install.sh --dry-run");
+    await expect(commands).toContainText("./scripts/install.sh --apply");
 });
