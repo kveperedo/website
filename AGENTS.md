@@ -12,6 +12,12 @@ Read the relevant code and follow existing patterns before making changes. Keep 
 - Do not edit generated files such as `src/routeTree.gen.ts` or `src/generated/prisma/`.
 - Use `cf`, not Wrangler, for Cloudflare operations. `cloudflare.config.ts` must remain loadable by Node.
 
+## Pull requests
+
+- Pull requests are opt-in: open one only when the user explicitly asks. Otherwise leave changes uncommitted in the worktree.
+- Use the branch's worktree, follow the `commit-message` skill after the required checks pass, push only that branch, and open a manual-review PR against `main` without auto-merge.
+- After the PR exists, load the `pr-review-loop` skill and register its automation from the original primary session. The loop validates Pullfrog feedback, fixes safe issues up to three rounds, never merges, and notifies when ready, blocked, timed out, or out of rounds.
+
 ## Code conventions
 
 - Use descriptive, domain-specific variable names that make intent clear at the call site. Follow the [React Spectrum API design guidelines](https://github.com/adobe/react-spectrum/blob/main/specs/api/Guidelines.md) for naming and component APIs.
@@ -56,3 +62,15 @@ Read the relevant code and follow existing patterns before making changes. Keep 
 - Use Vitest for unit tests and Playwright for E2E. For local E2E, start `pnpm run dev`, then run `pnpm run test:e2e`; configuration comes from `.env`.
 - Playwright projects have dependencies, including shared authentication setup; preserve that chain when adding projects.
 - `pnpm run test:e2e:route-changed` selects projects by changed paths, not Playwright's `--only-changed`. Add mappings in `e2e/route-changed.ts` for new route or domain prefixes; shared or unmapped changes fall back to the full suite.
+
+## OpenCode agent workflow
+
+- The shared OpenCode agents and the `commit-message` and `pr-review-loop` skills are installed globally on the machine; their definitions live outside this repository. Project-specific checks and protected areas live here for those agents to follow.
+- Bug fixes use `fixer`; features, refactors, and risky changes use `orchestrator` with `implementer`, `fallback-implementer`, and `reviewer` or `advanced-reviewer`.
+- This repository has no local subagent definitions. Use the shared read-only `reviewer` for ordinary review and `advanced-reviewer` for complex changes or protected areas, or run the same review directly with read-only tools when the active primary agent cannot delegate.
+- Review passes must cover code quality and project conventions, design-system and accessibility rules, security and Cloudflare preview safeguards, and E2E coverage with the current Playwright conventions and checks in Testing.
+- Verification for the integration owner:
+    - Code changes → `pnpm run checks`; run `pnpm run build` when the build is affected.
+    - Browser flows → `pnpm run test:e2e`, or `pnpm run test:e2e:route-changed` when selecting by changed paths.
+    - Documentation or skill-only changes → `pnpm run format:check` and verify affected links.
+- Protected areas for risk flags and `advanced-reviewer`: authentication and authorization, private user data, database transactions and concurrency, and Cloudflare preview and security bindings.
