@@ -35,7 +35,7 @@ migrations. The connection strings in `.env.example` already point at it.
 pgvector is required by the transaction-memory migration. Use
 `pnpm run db:local:down` to stop the database.
 
-The site is available at [http://localhost:3000](http://localhost:3000).
+Open the URL Vite prints at startup (default: [http://localhost:3000](http://localhost:3000)). If the requested port is busy, Vite stops. Choose another port with `pnpm run dev --port 3001`.
 
 `pnpm run dev` sets `CLOUDFLARE_PREVIEW_BUILD=true`, which makes `cloudflare.config.ts` resolve its `ctx.isPreview` branch locally. That branch declares `E2E_PASSWORD`, so the E2E endpoints exist and the local server matches the Worker Previews CI tests against.
 

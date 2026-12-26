@@ -12,8 +12,8 @@ const config = defineConfig(({ command }) => ({
     server: {
         // Allow the Tailscale hostname.
         allowedHosts: ["kevin-macbook", "macbook-server"],
-        // Use the next available port when the preferred port is already occupied.
-        strictPort: false,
+        port: 3000,
+        strictPort: true,
     },
     define: {
         __LOCAL_DEV_SERVER__: JSON.stringify(command === "serve"),
