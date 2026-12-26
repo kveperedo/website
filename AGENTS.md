@@ -12,6 +12,12 @@ Read the relevant code and follow existing patterns before making changes. Keep 
 - Do not edit generated files such as `src/routeTree.gen.ts` or `src/generated/prisma/`.
 - Use `cf`, not Wrangler, for Cloudflare operations. `cloudflare.config.ts` must remain loadable by Node.
 
+## Pull requests
+
+- Pull requests are opt-in: open one only when the user explicitly asks. Otherwise leave changes uncommitted in the worktree.
+- Use the branch's worktree, follow the `commit-message` skill after the required checks pass, push only that branch, and open a manual-review PR against `main` without auto-merge.
+- After the PR exists, load the `pr-review-loop` skill and register its automation from the original primary session. The loop validates Pullfrog feedback, fixes safe issues up to three rounds, never merges, and notifies when ready, blocked, timed out, or out of rounds.
+
 ## Code conventions
 
 - Use descriptive, domain-specific variable names that make intent clear at the call site. Follow the [React Spectrum API design guidelines](https://github.com/adobe/react-spectrum/blob/main/specs/api/Guidelines.md) for naming and component APIs.
@@ -59,7 +65,8 @@ Read the relevant code and follow existing patterns before making changes. Keep 
 
 ## OpenCode agent workflow
 
-- The shared OpenCode agents and `commit-message` skill are installed globally on the machine; their definitions live outside this repository. Project-specific checks and protected areas live here for those agents to follow.
+- The shared OpenCode agents and the `commit-message` and `pr-review-loop` skills are installed globally on the machine; their definitions live outside this repository. Project-specific checks and protected areas live here for those agents to follow.
+- Bug fixes use `fixer`; features, refactors, and risky changes use `orchestrator` with `implementer`, `fallback-implementer`, and `reviewer` or `advanced-reviewer`.
 - This repository also keeps its own specialized subagents in `.opencode/agents/`: `clean-code-reviewer`, `design-system-auditor`, `security-vulnerability-scanner`, and `e2e-test-master`. The `self-review` skill runs all four in parallel, so keep using them for their existing review roles alongside the shared workflow.
 - Verification for the integration owner:
     - Code changes → `pnpm run checks`; run `pnpm run build` when the build is affected.
