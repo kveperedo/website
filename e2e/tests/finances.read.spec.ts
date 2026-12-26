@@ -1,9 +1,45 @@
 import { expect, test, type Page } from "@playwright/test";
-import { addMonths, format, getDaysInMonth, subMonths } from "date-fns";
+import { getDaysInMonth } from "date-fns";
+import { formatInTimeZone, fromZonedTime } from "date-fns-tz";
+import path from "node:path";
 
 import { formatCurrency } from "../../src/lib/currency";
 import { gotoAndWaitForHydration } from "../helpers/auth";
+import { seedDatabase } from "../helpers/database";
 import { openNewTransaction } from "../helpers/transactions";
+
+const TIME_ZONE = "Asia/Manila";
+
+const TEST_NOW = (() => {
+    const dateOnly = formatInTimeZone(new Date(), TIME_ZONE, "yyyy-MM-dd");
+    return fromZonedTime(`${dateOnly}T12:00:00`, TIME_ZONE);
+})();
+
+function formatMonthAtOffset(offset: number, formatStr: string) {
+    const [year, month] = formatInTimeZone(TEST_NOW, TIME_ZONE, "yyyy-MM").split("-").map(Number);
+    const targetMonthIndex = year * 12 + (month - 1) + offset;
+    const targetYear = Math.floor(targetMonthIndex / 12);
+    const targetMonth = (((targetMonthIndex % 12) + 12) % 12) + 1;
+    const monthStart = fromZonedTime(
+        `${targetYear}-${String(targetMonth).padStart(2, "0")}-01T12:00:00`,
+        TIME_ZONE,
+    );
+    return formatInTimeZone(monthStart, TIME_ZONE, formatStr);
+}
+
+function getManilaToday() {
+    const [year, month, day] = formatInTimeZone(TEST_NOW, TIME_ZONE, "yyyy-MM-dd")
+        .split("-")
+        .map(Number);
+    return { day, daysInMonth: getDaysInMonth(new Date(year, month - 1)) };
+}
+
+async function useTestClock(page: Page) {
+    const response = await page.request.post("/api/e2e/seed", {
+        data: { action: "set-clock", instant: TEST_NOW.toISOString() },
+    });
+    expect(response.status(), await response.text()).toBe(204);
+}
 
 function getTransactionSearch(page: Page) {
     return page.getByLabel(/Search .* transactions/);
@@ -21,6 +57,24 @@ function expenseBreakdownPattern(expenses: number, income: number) {
 
 test.describe.configure({ mode: "serial" });
 
+test.beforeAll(async ({ browser }) => {
+    const context = await browser.newContext({
+        storageState: path.join(import.meta.dirname, "..", ".auth", "user.json"),
+    });
+
+    try {
+        const page = await context.newPage();
+        await useTestClock(page);
+        await seedDatabase(page);
+    } finally {
+        await context.close();
+    }
+});
+
+test.beforeEach(async ({ page }) => {
+    await useTestClock(page);
+});
+
 test.describe("dashboard", () => {
     test("finances dashboard loads after login", async ({ page }) => {
         await gotoAndWaitForHydration(page, "/finances");
@@ -32,7 +86,7 @@ test.describe("dashboard", () => {
     test("dashboard shows the current month", async ({ page }) => {
         await gotoAndWaitForHydration(page, "/finances");
 
-        const monthLabel = format(new Date(), "MMMM yyyy");
+        const monthLabel = formatMonthAtOffset(0, "MMMM yyyy");
         await expect(page.getByText(`Your ${monthLabel} finances so far`)).toBeVisible();
     });
 
@@ -97,7 +151,7 @@ test.describe("transactions", () => {
     }) => {
         await gotoAndWaitForHydration(page, "/finances/transactions");
 
-        const monthLabel = format(new Date(), "MMMM yyyy");
+        const monthLabel = formatMonthAtOffset(0, "MMMM yyyy");
         await expect(page).toHaveTitle(new RegExp(`${monthLabel} Transactions`));
         await expect(page.getByLabel(`Search ${monthLabel} transactions`)).toBeVisible();
     });
@@ -108,7 +162,7 @@ test.describe("transactions", () => {
         await page.getByRole("link", { name: "Previous month" }).click();
         await expect(page).toHaveURL(/\/finances\/transactions\?.*(year|month)=/);
 
-        const prevLabel = format(subMonths(new Date(), 1), "MMMM yyyy");
+        const prevLabel = formatMonthAtOffset(-1, "MMMM yyyy");
         await expect(page.getByText(prevLabel, { exact: true })).toBeVisible();
     });
 
@@ -121,7 +175,7 @@ test.describe("transactions", () => {
 
         await expect(page).toHaveURL(/\/finances\/transactions\?.*(year|month)=/);
 
-        const nextLabel = format(addMonths(new Date(), 1), "MMMM yyyy");
+        const nextLabel = formatMonthAtOffset(1, "MMMM yyyy");
         await expect(page.getByText(nextLabel, { exact: true })).toBeVisible();
     });
 
@@ -285,7 +339,7 @@ test.describe("transactions", () => {
         await expect(nextMonth).toBeEnabled();
         await nextMonth.click();
 
-        const currentLabel = format(new Date(), "MMMM yyyy");
+        const currentLabel = formatMonthAtOffset(0, "MMMM yyyy");
         await expect(page.getByText(currentLabel, { exact: true })).toBeVisible();
     });
 });
@@ -392,15 +446,15 @@ test.describe("dashboard with data", () => {
     test("dashboard groups upcoming scheduled transactions by month", async ({ page }) => {
         await gotoAndWaitForHydration(page, "/finances");
 
-        const now = new Date();
-        const currentMonthLabel = format(now, "MMMM");
-        const nextMonthLabel = format(addMonths(now, 1), "MMMM");
+        const today = getManilaToday();
+        const currentMonthLabel = formatMonthAtOffset(0, "MMMM");
+        const nextMonthLabel = formatMonthAtOffset(1, "MMMM");
         const nextMonth = page.getByRole("grid", { name: nextMonthLabel });
 
         await expect(nextMonth).toContainText("Spotify subscription");
         await expect(nextMonth).toContainText("Google One storage");
 
-        if (now.getDate() < getDaysInMonth(now)) {
+        if (today.day < today.daysInMonth) {
             const currentMonth = page.getByRole("grid", { name: currentMonthLabel });
             await expect(currentMonth).toContainText("Internet bill");
             await expect(currentMonth).not.toContainText("Google One storage");
@@ -410,19 +464,19 @@ test.describe("dashboard with data", () => {
     test("net card shows the current month label with data", async ({ page }) => {
         await gotoAndWaitForHydration(page, "/finances");
 
-        const monthLabel = format(new Date(), "MMMM yyyy");
+        const monthLabel = formatMonthAtOffset(0, "MMMM yyyy");
         await expect(page.getByText(`Your ${monthLabel} finances so far`)).toBeVisible();
     });
 
     test("net card shows the seeded net amount, percentage, and pace", async ({ page }) => {
         await gotoAndWaitForHydration(page, "/finances");
 
-        const now = new Date();
+        const today = getManilaToday();
         const expenses =
             750 +
-            (now.getDate() >= 2 ? 1500 : 0) +
-            (now.getDate() >= 5 ? 850 : 0) +
-            (now.getDate() === getDaysInMonth(now) ? 180 : 0);
+            (today.day >= 2 ? 1500 : 0) +
+            (today.day >= 5 ? 850 : 0) +
+            (today.day === today.daysInMonth ? 180 : 0);
         await expect(
             page.getByText(
                 `₱${(45000 - expenses).toLocaleString("en-PH", { minimumFractionDigits: 2 })} left`,
@@ -443,7 +497,7 @@ test.describe("dashboard with data", () => {
         // The seed schedules the ₱240 Internet bill for tomorrow when today isn't the last day of the
         // month; the progressbar then reports the projected (expenses + scheduled) percentage under the
         // "including scheduled" accessible name (summary-net-card.tsx).
-        const scheduledExpenses = now.getDate() < getDaysInMonth(now) ? 240 : 0;
+        const scheduledExpenses = today.day < today.daysInMonth ? 240 : 0;
         const progressName =
             scheduledExpenses > 0
                 ? "Expenses as a percentage of income including scheduled"
