@@ -58,7 +58,7 @@ const PROJECTS_BY_PATH: Array<[string, Array<string>]> = [
     ["src/routes/(authed)/_auth/finances/transactions/", ["finance.mutations"]],
     ["src/app/finance/transactions/", ["finance.mutations"]],
     ["src/app/ai/", ["finance.mutations"]],
-    ["src/app/finance/analytics/", ["finance.trends"]],
+    ["src/app/finance/analytics/", ["finance.trends", "finance.read-scenarios"]],
     ["src/app/finance/preferences/", FINANCE_READ],
     ["src/routes/(authed)/_auth/finances/(index)/", FINANCE_READ],
     ["src/routes/(authed)/_auth/finances/", ALL_FINANCE],
