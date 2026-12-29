@@ -64,7 +64,7 @@ export const Route = createFileRoute("/api/e2e/seed")({
                     }
                     console.error("e2e_seed.transaction_timeout", { phase });
                     return Response.json(
-                        { error: `E2E seed transaction timed out during ${phase}` },
+                        { error: `E2E transaction timed out during ${phase}` },
                         { status: 500 },
                     );
                 }
