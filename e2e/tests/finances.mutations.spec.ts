@@ -335,7 +335,7 @@ test.describe("transaction mutations", () => {
             await page.getByRole("button", { name: "Make recurring" }).click();
             await expect(page.getByRole("heading", { name: "Make recurring" })).toBeVisible();
             await page.getByRole("button", { name: "Create schedule" }).click();
-            await expect(page.getByRole("heading", { name: "Make recurring" })).toHaveCount(0);
+            await expect(page.getByText(/^Every \d+.*\| No end$/)).toBeVisible();
 
             await gotoAndWaitForHydration(page, "/finances/scheduled");
             const template = scheduledTemplateRow(page, description);
