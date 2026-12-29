@@ -2,7 +2,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { dateOnlyToDatabaseDate } from "@/lib/date-only";
 
-import { seedTestData } from "./e2e.service.server";
+import {
+    createE2EFixture,
+    deleteE2EFixtures,
+    getE2ETransactionTimeoutPhase,
+    resetTestData,
+    seedTestData,
+    seedTrendsTestData,
+} from "./e2e.service.server";
 
 const { getDbMock, workerEnv } = vi.hoisted(() => ({
     getDbMock: vi.fn(),
@@ -63,11 +70,13 @@ const mockSeedDb = () => {
         },
     };
 
-    getDbMock.mockReturnValue({
-        $transaction: vi.fn((callback: (tx: typeof db) => Promise<void>) => callback(db)),
-    });
+    const transaction = vi.fn(
+        (callback: (tx: typeof db) => Promise<void>, _options?: { maxWait?: number }) =>
+            callback(db),
+    );
+    getDbMock.mockReturnValue({ $transaction: transaction });
 
-    return { templates, transactions };
+    return { templates, transaction, transactions };
 };
 
 const transactionDatesFor = (transactions: Array<SeedTransaction>, description: string) =>
@@ -166,5 +175,80 @@ describe("seedTestData default data", () => {
             "2027-02-28T04:00:00.000Z",
             "2027-03-31T04:00:00.000Z",
         ]);
+    });
+});
+
+describe("E2E transaction options", () => {
+    beforeEach(() => {
+        getDbMock.mockReset();
+    });
+
+    afterEach(() => {
+        vi.clearAllMocks();
+    });
+
+    it.each([
+        ["resetTestData", () => resetTestData()],
+        [
+            "createE2EFixture",
+            () =>
+                createE2EFixture({
+                    description: "Fixture",
+                    amount: 75,
+                    type: "expense",
+                    category: null,
+                    withTransaction: true,
+                }),
+        ],
+        ["deleteE2EFixtures", () => deleteE2EFixtures(["Fixture"])],
+        ["seedTestData", () => seedTestData(undefined, new Date("2026-12-29T06:59:38.000Z"))],
+        ["seedTrendsTestData", () => seedTrendsTestData(new Date("2026-12-29T06:59:38.000Z"))],
+    ])("uses a 10s maxWait for %s", async (_name, run) => {
+        const { transaction } = mockSeedDb();
+
+        await run();
+
+        expect(transaction).toHaveBeenCalledTimes(1);
+        expect(transaction).toHaveBeenCalledWith(expect.any(Function), { maxWait: 10_000 });
+    });
+});
+
+describe("getE2ETransactionTimeoutPhase", () => {
+    const p2028Error = (message: string) =>
+        Object.assign(new Error(`Transaction API error: ${message}`), { code: "P2028" });
+
+    it("identifies acquisition timeouts", () => {
+        expect(
+            getE2ETransactionTimeoutPhase(
+                p2028Error("Unable to start a transaction in the given time."),
+            ),
+        ).toBe("acquisition");
+    });
+
+    it("identifies execution timeouts", () => {
+        expect(
+            getE2ETransactionTimeoutPhase(
+                p2028Error(
+                    "A query cannot be executed on an expired transaction. The timeout for this transaction was 5000 ms, however 5001 ms passed since the start of the transaction.",
+                ),
+            ),
+        ).toBe("execution");
+    });
+
+    it("ignores other transaction or non-Prisma errors", () => {
+        expect(
+            getE2ETransactionTimeoutPhase(
+                p2028Error(
+                    "Transaction already closed: A query cannot be executed on a committed transaction.",
+                ),
+            ),
+        ).toBeNull();
+        expect(getE2ETransactionTimeoutPhase(p2028Error("Transaction not found."))).toBeNull();
+        expect(
+            getE2ETransactionTimeoutPhase(
+                Object.assign(new Error("Unique constraint failed"), { code: "P2002" }),
+            ),
+        ).toBeNull();
+        expect(getE2ETransactionTimeoutPhase(new Error("boom"))).toBeNull();
     });
 });
