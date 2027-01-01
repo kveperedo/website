@@ -1,4 +1,4 @@
-# Design system
+# Kevin's website design system
 
 The site uses a dark theme with cool black surfaces, purple actions, and mint details. Use spacing, typography, and thin borders to establish hierarchy. Keep motion tied to user interaction.
 
@@ -76,6 +76,28 @@ Keep the page still on load and scroll. [pressFeedback](./src/lib/motion.ts) use
 
 Reserve directional arrow movement for the homepage’s View resume button. Hover or keyboard focus moves its arrow 1px up and right over 180ms with ease-out. Respect `prefers-reduced-motion` for both effects.
 
+## Public portfolio
+
+Visitors should quickly see who Kevin is, what he builds and how to reach him. Pair the primary resume action with a quieter contact action. Keep social links accessible by name. On phones, allow the name to wrap naturally and preserve room for both actions and the header links.
+
+Use generous space and thin rules between left-aligned sections. Keep projects easy to scan with a title, short description and clear link affordance.
+
+## Authenticated applications
+
+Prioritize repeated tasks and comparable values. Leave space for the mobile navigation so it never obscures the final row or submit action.
+
+### Finance dashboard
+
+- Keep the active period and filters near the totals they affect. Label chart series and provide readable values.
+- Align comparable amounts and use [formatCurrency](./src/lib/currency.ts) for peso values and signs. Distinguish income, spending and scheduled entries with words or signs alongside color.
+- Keep transaction identity and amount visible on narrow screens. Let secondary details wrap or move into the detail view. Confine horizontal scrolling to wide tables.
+
+## Accessibility
+
+Keep field labels visible, explain invalid input beside the field and preserve edits after a failed save. Return focus to the trigger after closing a dialog. Ensure keyboard users can reach all actions and read chart values.
+
 ## Verification
+
+For finance, use synthetic examples covering long amounts, zero, empty filters and failed requests. Keep private data out of screenshots and reports.
 
 Check desktop and narrow mobile layouts, keyboard navigation, focus visibility, reduced motion, and relevant error and disabled states. Run `pnpm run lint` and the affected Playwright tests. Include representative consumers when changing shared controls.
