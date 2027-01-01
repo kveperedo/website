@@ -12,6 +12,7 @@ import { PageHeader } from "@/components/page-header";
 import { BreadcrumbItem, BreadcrumbLink } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { useIsHydrated } from "@/lib/use-is-hydrated";
 import { useMediaQuery } from "@/lib/use-media-query";
 
 import type { TransactionFormData } from "../../-common/transaction-form-schema";
@@ -22,7 +23,6 @@ import {
     TransactionForm,
     type NewTransactionInput,
 } from "./-common/components/transaction-form";
-import { useIsHydrated } from "./-common/use-is-hydrated";
 
 type AppRoutePath = FileRouteTypes["to"];
 

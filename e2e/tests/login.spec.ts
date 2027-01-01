@@ -27,6 +27,39 @@ test("login with invalid password shows error", async ({ page }) => {
     await expect(page.getByRole("alert")).toHaveCount(0);
 });
 
+test.describe("login without hydration", () => {
+    test.use({ javaScriptEnabled: false });
+
+    test("keeps the submit button disabled before hydration", async ({ page }) => {
+        await page.goto("/login");
+
+        const continueButton = page.getByRole("button", { name: /continue/i });
+        await expect(continueButton).toBeDisabled();
+
+        const passwordField = page.getByLabel(/password/i);
+        await passwordField.fill("wrong-password");
+        await passwordField.press("Enter");
+
+        await expect(page).toHaveURL(/\/login$/);
+    });
+
+    test("does not leak credentials into the URL on native submit", async ({ page }) => {
+        await page.goto("/login");
+
+        await page.getByLabel(/password/i).fill("wrong-password");
+
+        const nativeSubmitResponse = page.waitForResponse(
+            (response) =>
+                response.request().method() === "POST" &&
+                new URL(response.url()).pathname === "/login",
+        );
+        await page.evaluate(() => document.querySelector("form")?.requestSubmit());
+        await nativeSubmitResponse;
+
+        await expect(page).toHaveURL(/\/login$/);
+    });
+});
+
 test("login returns to the page that required authentication", async ({ page }) => {
     const password = process.env.E2E_PASSWORD;
 
