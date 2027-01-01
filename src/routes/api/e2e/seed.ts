@@ -5,6 +5,7 @@ import type { TransactionCategory } from "@/generated/prisma/enums";
 
 import { setE2EClock } from "@/app/e2e/e2e-clock.service.server";
 import {
+    getE2ETransactionTimeoutPhase,
     rejectUnlessE2E,
     resetFinancePreferences,
     resetTestData,
@@ -40,19 +41,31 @@ export const Route = createFileRoute("/api/e2e/seed")({
                     return Response.json({ error: z.prettifyError(parsed.error) }, { status: 400 });
                 }
                 const input = parsed.data;
-                if (input.action === "reset") {
-                    await resetTestData();
-                } else if (input.action === "seed") {
-                    await seedTestData(input.scenario, await getRequestTime());
-                } else if (input.action === "seed-trends") {
-                    await seedTrendsTestData(await getRequestTime());
-                } else if (input.action === "reset-preferences") {
-                    await resetFinancePreferences();
-                } else if (input.action === "set-clock") {
-                    await setE2EClock(input.instant);
-                } else {
-                    await setCategoryTrendsVisibleCategories(
-                        input.categories as Array<TransactionCategory>,
+                try {
+                    if (input.action === "reset") {
+                        await resetTestData();
+                    } else if (input.action === "seed") {
+                        await seedTestData(input.scenario, await getRequestTime());
+                    } else if (input.action === "seed-trends") {
+                        await seedTrendsTestData(await getRequestTime());
+                    } else if (input.action === "reset-preferences") {
+                        await resetFinancePreferences();
+                    } else if (input.action === "set-clock") {
+                        await setE2EClock(input.instant);
+                    } else {
+                        await setCategoryTrendsVisibleCategories(
+                            input.categories as Array<TransactionCategory>,
+                        );
+                    }
+                } catch (error) {
+                    const phase = getE2ETransactionTimeoutPhase(error);
+                    if (!phase) {
+                        throw error;
+                    }
+                    console.error("e2e_seed.transaction_timeout", { phase });
+                    return Response.json(
+                        { error: `E2E transaction timed out during ${phase}` },
+                        { status: 500 },
                     );
                 }
                 return new Response(null, { status: 204 });

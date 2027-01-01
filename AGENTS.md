@@ -7,6 +7,7 @@ Read the relevant code and follow existing patterns before making changes. Keep 
 - Always create changes in a worktree. Create it with the OpenCode `worktree_create` tool or `wt switch --create` so worktrunk's post-start hook copies ignored files such as `.env`; never use `git worktree add`, which skips the hook.
 - When generating a commit or commit message, always follow the `commit-message` skill.
 - Use pnpm. Common commands: `pnpm run dev`, `pnpm run checks`, `pnpm run test`, and `pnpm run build`; see `package.json` for the rest.
+- Report the port Vite prints. If port 3000 is busy, startup fails; use an explicit port such as `pnpm run dev --port 3001` for additional servers.
 - `pnpm run lint` is the project's type check as well as its linter. It requires generated Cloudflare types and Prisma client; use `pnpm run cf:generate` and `pnpm run db:generate` when missing. `checks` generates Cloudflare types but not the Prisma client.
 - For local database work, run `pnpm run db:local:up` and then `pnpm run db:deploy`. After schema changes, generate the Prisma client and apply migrations as appropriate.
 - Do not edit generated files such as `src/routeTree.gen.ts` or `src/generated/prisma/`.
@@ -59,7 +60,7 @@ Read the relevant code and follow existing patterns before making changes. Keep 
 
 ## Testing
 
-- Use Vitest for unit tests and Playwright for E2E. For local E2E, start `pnpm run dev`, then run `pnpm run test:e2e`; configuration comes from `.env`.
+- Use Vitest for unit tests and Playwright for E2E. For local E2E, start `pnpm run dev`, then run `pnpm run test:e2e` in another terminal. If you use `pnpm run dev --port 3001`, override `.env` with `BASE_URL=http://localhost:3001 pnpm run test:e2e` to target that server.
 - Playwright projects have dependencies, including shared authentication setup; preserve that chain when adding projects.
 - `pnpm run test:e2e:route-changed` selects projects by changed paths, not Playwright's `--only-changed`. Add mappings in `e2e/route-changed.ts` for new route or domain prefixes; shared or unmapped changes fall back to the full suite.
 

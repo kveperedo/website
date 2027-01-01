@@ -1,13 +1,6 @@
 import { env } from "cloudflare:workers";
-import {
-    addDays,
-    addHours,
-    addMonths,
-    getDaysInMonth,
-    setDate,
-    setHours,
-    startOfMonth,
-} from "date-fns";
+import { addDays, addHours, format, getDaysInMonth, subMonths } from "date-fns";
+import { fromZonedTime, toZonedTime } from "date-fns-tz";
 
 import type {
     ScheduledTransactionStatus,
@@ -17,11 +10,40 @@ import type {
 
 import { getCurrentUser } from "@/app/auth/auth.service.server";
 import { getDb, type DbTransactionClient } from "@/app/infra/database/client.server";
-import { dateOnlyToDatabaseDate, todayDateOnly } from "@/lib/date-only";
+import { dateOnlyToDatabaseDate, formatLocal, TIME_ZONE, todayDateOnly } from "@/lib/date-only";
 
 import { getCurrentYearMonth, startOfLocalMonth } from "../finance/shared/local-date";
 
 export type NetCardScenario = "below-pace" | "no-history" | "on-pace" | "over-income";
+
+// Preview cold starts can exceed Prisma's 2s default to acquire a connection.
+const E2E_TRANSACTION_OPTIONS = { maxWait: 10_000 };
+
+type E2ETransactionTimeoutPhase = "acquisition" | "execution";
+
+const getErrorCode = (error: unknown) => {
+    if (typeof error !== "object" || error === null || !("code" in error)) {
+        return undefined;
+    }
+
+    return typeof error.code === "string" ? error.code : undefined;
+};
+
+/** Only Prisma's P2028 timeout messages are distinguishable from other transaction errors. */
+export function getE2ETransactionTimeoutPhase(error: unknown): E2ETransactionTimeoutPhase | null {
+    if (getErrorCode(error) !== "P2028" || !(error instanceof Error)) {
+        return null;
+    }
+
+    if (error.message.includes("Unable to start a transaction in the given time.")) {
+        return "acquisition";
+    }
+    if (error.message.includes("cannot be executed on an expired transaction")) {
+        return "execution";
+    }
+
+    return null;
+}
 
 export function isE2EAvailable() {
     return !!env.E2E_PASSWORD;
@@ -51,7 +73,7 @@ async function clearTestData(db: DbTransactionClient) {
 }
 
 export async function resetTestData() {
-    await getDb().$transaction(clearTestData);
+    await getDb().$transaction(clearTestData, E2E_TRANSACTION_OPTIONS);
 }
 
 export async function resetFinancePreferences() {
@@ -129,7 +151,7 @@ export async function createE2EFixture(input: E2EFixtureInput, now = new Date())
             templateId: template?.id ?? null,
             noticeId: notice?.id ?? null,
         };
-    });
+    }, E2E_TRANSACTION_OPTIONS);
 }
 
 /** Hard-deletes every transaction and template matching the descriptions, archived or not. */
@@ -139,7 +161,7 @@ export async function deleteE2EFixtures(descriptions: Array<string>) {
         await db.scheduledTransactionTemplate.deleteMany({
             where: { description: { in: descriptions } },
         });
-    });
+    }, E2E_TRANSACTION_OPTIONS);
 }
 
 /** Hard-deletes job applications by company. Used to clean up rows created by E2E tests. */
@@ -158,16 +180,22 @@ export async function seedTestData(scenario?: NetCardScenario, now = new Date())
         }
 
         await seedDefaultTestData(db, now);
-    });
+    }, E2E_TRANSACTION_OPTIONS);
 }
 
 async function seedDefaultTestData(db: DbTransactionClient, now: Date) {
-    const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-    const monthStart = startOfMonth(now);
-    const nextMonthStart = startOfMonth(addMonths(now, 1));
-    const at = (day: number, hour = 9) => setHours(setDate(monthStart, day), hour);
-    const hasUpcomingCurrentMonth = now.getDate() < getDaysInMonth(now);
-    const upcomingDay = hasUpcomingCurrentMonth ? now.getDate() + 1 : now.getDate();
+    const manilaNow = toZonedTime(now, TIME_ZONE);
+    const { year, month } = getCurrentYearMonth(now);
+    const today = dateOnlyToDatabaseDate(todayDateOnly(now));
+    const monthStartDateOnly = formatLocal(startOfLocalMonth(year, month), "yyyy-MM-dd");
+    const nextMonthStartDateOnly = formatLocal(startOfLocalMonth(year, month + 1), "yyyy-MM-dd");
+    const monthStart = dateOnlyToDatabaseDate(monthStartDateOnly);
+    const nextMonthStart = dateOnlyToDatabaseDate(nextMonthStartDateOnly);
+    const at = (day: number, hour = 9) =>
+        fromZonedTime(new Date(year, month - 1, day, hour), TIME_ZONE);
+    const todayDay = manilaNow.getDate();
+    const hasUpcomingCurrentMonth = todayDay < getDaysInMonth(manilaNow);
+    const upcomingDay = hasUpcomingCurrentMonth ? todayDay + 1 : todayDay;
 
     await db.transaction.createMany({
         data: [
@@ -194,16 +222,15 @@ async function seedDefaultTestData(db: DbTransactionClient, now: Date) {
         ],
     });
 
-    const dueScheduleDate = new Date(
-        Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - 1, today.getUTCDate()),
-    );
+    const priorMonthDateOnly = format(subMonths(manilaNow, 1), "yyyy-MM-dd");
+    const dueScheduleDate = dateOnlyToDatabaseDate(priorMonthDateOnly);
     const template = await db.scheduledTransactionTemplate.create({
         data: {
             description: "Disney+ subscription",
             amount: 750.0,
             type: "expense",
             category: "bills_utilities",
-            dayOfMonth: today.getUTCDate(),
+            dayOfMonth: todayDay,
             startDate: dueScheduleDate,
             maxOccurrences: 2,
             status: "paused",
@@ -637,5 +664,5 @@ export async function seedTrendsTestData(now = new Date()) {
                 })),
             ],
         });
-    });
+    }, E2E_TRANSACTION_OPTIONS);
 }

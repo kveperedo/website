@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { Controller, type Control, type FieldPath, type FieldValues } from "react-hook-form";
 
 import type { TransactionCategory } from "@/generated/prisma/enums";
@@ -31,38 +32,50 @@ function DescriptionField<TFieldValues extends FieldValues>({
     isClassifying,
     onValueChange,
 }: DescriptionFieldProps<TFieldValues>) {
+    const descriptionInputId = useId();
+    const descriptionErrorId = `${descriptionInputId}-error`;
+
     return (
         <Controller
             control={control}
             name={name}
-            render={({ field, fieldState }) => (
-                <Field>
-                    <FieldLabel>Description</FieldLabel>
-                    <div className="relative">
-                        <Input
-                            data-testid="description-input"
-                            {...field}
-                            disabled={isDisabled}
-                            autoFocus={autoFocus}
-                            className="pr-9"
-                            onChange={(event) => {
-                                field.onChange(event);
-                                onValueChange?.(event.target.value);
-                            }}
-                        />
-                        {isClassifying && (
-                            <Spinner
-                                aria-hidden="true"
-                                className="absolute top-1/2 right-3 -translate-y-1/2 text-muted-foreground"
+            render={({ field, fieldState }) => {
+                const errorMessage = fieldState.error?.message;
+
+                return (
+                    <Field>
+                        <FieldLabel htmlFor={descriptionInputId}>Description</FieldLabel>
+                        <div className="relative">
+                            <Input
+                                data-testid="description-input"
+                                {...field}
+                                id={descriptionInputId}
+                                aria-invalid={errorMessage ? true : undefined}
+                                aria-describedby={errorMessage ? descriptionErrorId : undefined}
+                                disabled={isDisabled}
+                                autoFocus={autoFocus}
+                                className="pr-9"
+                                onChange={(event) => {
+                                    field.onChange(event);
+                                    onValueChange?.(event.target.value);
+                                }}
                             />
+                            {isClassifying && (
+                                <Spinner
+                                    aria-hidden="true"
+                                    className="absolute top-1/2 right-3 -translate-y-1/2 text-muted-foreground"
+                                />
+                            )}
+                            <span role="status" className="sr-only">
+                                {isClassifying ? "Finding a type and category" : ""}
+                            </span>
+                        </div>
+                        {errorMessage && (
+                            <FieldError id={descriptionErrorId}>{errorMessage}</FieldError>
                         )}
-                        <span role="status" className="sr-only">
-                            {isClassifying ? "Finding a type and category" : ""}
-                        </span>
-                    </div>
-                    {fieldState.error && <FieldError>{fieldState.error.message}</FieldError>}
-                </Field>
-            )}
+                    </Field>
+                );
+            }}
         />
     );
 }

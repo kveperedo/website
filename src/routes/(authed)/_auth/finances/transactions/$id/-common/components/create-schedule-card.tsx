@@ -106,7 +106,14 @@ export const CreateScheduleCard = ({ isDisabled, transactedAt }: CreateScheduleC
                                 This transaction becomes the first occurrence in a monthly schedule.
                             </DialogDescription>
                         </DialogHeader>
-                        <form className="flex flex-col gap-4" onSubmit={handleSubmit(handleCreate)}>
+                        <form
+                            className="flex flex-col gap-4"
+                            onSubmit={(event) => {
+                                // Portal events still bubble to the transaction editor.
+                                event.stopPropagation();
+                                void handleSubmit(handleCreate)(event);
+                            }}
+                        >
                             <FieldGroup className="flex flex-col gap-4 border-t border-border pt-5">
                                 <DayOfMonthField control={control} name="dayOfMonth" />
                                 <EndTypeField control={control} name="endType" />

@@ -12,6 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
+import { useIsHydrated } from "@/lib/use-is-hydrated";
 
 import { PUBLIC_CACHE_CONTROL } from "./-common/constants";
 
@@ -31,6 +32,7 @@ function RouteComponent() {
     const login = useServerFn(loginFn);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const isHydrated = useIsHydrated();
 
     return (
         <main className="relative grid min-h-dvh place-items-center px-5 py-10">
@@ -50,6 +52,7 @@ function RouteComponent() {
                     </CardHeader>
                     <CardContent>
                         <form
+                            method="post"
                             onSubmit={async (event) => {
                                 event.preventDefault();
 
@@ -106,7 +109,7 @@ function RouteComponent() {
                             <Button
                                 type="submit"
                                 size="xl"
-                                isDisabled={isLoading}
+                                isDisabled={isLoading || !isHydrated}
                                 className="mt-6 w-full"
                             >
                                 Continue

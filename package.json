@@ -3,7 +3,7 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "dev": "CLOUDFLARE_PREVIEW_BUILD=true cf dev --port 3000 --host",
+        "dev": "CLOUDFLARE_PREVIEW_BUILD=true cf dev --host",
         "lint": "oxlint",
         "lint:fix": "oxlint --fix",
         "format": "oxfmt",

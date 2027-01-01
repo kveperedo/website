@@ -1,5 +1,5 @@
 import { Setup } from "../components/setup";
-import { GitSetup, OpenCodeSetup, WorktrunkSetup } from "./ai-tools-setup";
+import { GitSetup, OpenCodeConfigSetup, OpenCodeSetup, WorktrunkSetup } from "./ai-tools-setup";
 import { ChromeSetup, VSCodeSetup } from "./common-app-setup";
 import { JetbrainsFontSetup, NVMSetup, ZshSetup } from "./common-config-setup";
 
@@ -7,6 +7,7 @@ export const CliToolsSetup = () => {
     return (
         <Setup.Root id="cli-tools" title="CLI tools">
             <OpenCodeSetup />
+            <OpenCodeConfigSetup />
             <JetbrainsFontSetup />
             <ZshSetup />
             <NVMSetup />

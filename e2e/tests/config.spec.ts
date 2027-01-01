@@ -44,17 +44,40 @@ test("CLI tools pair copyable prompts with collapsible commands", async ({ page 
 
     const cliTools = page.locator("#cli-tools");
 
-    await expect(cliTools.getByRole("button", { name: "Copy prompt" })).toHaveCount(5);
+    await expect(cliTools.getByRole("button", { name: "Copy prompt" })).toHaveCount(6);
 
     const commandDisclosures = cliTools.getByRole("button", { name: "Exact commands" });
-    await expect(commandDisclosures).toHaveCount(4);
+    await expect(commandDisclosures).toHaveCount(5);
 
-    await commandDisclosures.first().click();
+    await commandDisclosures.nth(1).click();
     await expect(cliTools.getByText("chsh -s $(which zsh)")).toBeVisible();
 
-    await commandDisclosures.nth(3).click();
+    await commandDisclosures.nth(4).click();
     await expect(cliTools.getByText("wt fresh <branch>")).toBeVisible();
     await expect(
         cliTools.getByText('args.push("--create", "--base", "origin/main");'),
     ).toBeVisible();
+});
+
+test("CLI tools includes the OpenCode config setup", async ({ page }) => {
+    await gotoAndWaitForHydration(page, "/config");
+
+    const cliTools = page.locator("#cli-tools");
+
+    await expect(cliTools.getByRole("checkbox", { name: /OpenCode config/ })).toBeVisible();
+    const repoLink = cliTools.getByRole("link", {
+        name: "https://github.com/kveperedo/opencode-config",
+        exact: true,
+    });
+    await expect(repoLink).toHaveAttribute("href", "https://github.com/kveperedo/opencode-config");
+
+    await cliTools.getByRole("button", { name: "Exact commands" }).first().click();
+
+    const commands = cliTools.locator("code", {
+        hasText:
+            "git clone https://github.com/kveperedo/opencode-config.git ~/repositories/opencode-config",
+    });
+    await expect(commands).toBeVisible();
+    await expect(commands).toContainText("./scripts/install.sh --dry-run");
+    await expect(commands).toContainText("./scripts/install.sh --apply");
 });
