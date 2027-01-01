@@ -43,7 +43,7 @@ Read the relevant code and follow existing patterns before making changes. Keep 
 - Keep a component's prop type close to its component definition.
 - Define component props as a separate named type rather than inline in the parameter.
 - Co-locate components with where they are used; move them to a shared location only when used by multiple components.
-- Before UI work, read [DESIGN.md](./DESIGN.md) and follow the [design system](./design-system.md) for styling and interaction.
+- Before UI work, follow [DESIGN.md](./DESIGN.md) for layout, styling, interaction and accessibility.
 - Always apply component styles directly to the element's `className` using Tailwind utilities. Reserve global CSS for site-wide styles and theme tokens.
 - Use `useMediaQuery` from `src/lib/use-media-query.ts` when a breakpoint determines what React renders. Use responsive Tailwind classes for layout and visibility, including before hydration.
 - Use `font-mono` for numbers and `font-sans` for other text.
