@@ -59,6 +59,16 @@ describe("classifyTransactions", () => {
         expect(runDecisionModelMock).toHaveBeenCalledTimes(1);
     });
 
+    it("treats a remembered income category as uncategorized", async () => {
+        vi.mocked(findExactTransactionMemory).mockResolvedValue(
+            new Map([["payroll", { id: "1", type: "income", category: "food_drinks" }]]),
+        );
+
+        await expect(classifyTransactions([salary])).resolves.toEqual([
+            { type: "income", category: null },
+        ]);
+    });
+
     it("applies a nearest-neighbour hit over the decision model", async () => {
         vi.mocked(findClosestTransactionMemories).mockResolvedValue([
             { id: "1", type: "expense", category: "transportation", distance: 0.02 },

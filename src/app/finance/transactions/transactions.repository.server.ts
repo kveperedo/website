@@ -3,6 +3,7 @@ import type { TransactionInputType } from "@/generated/zod/schemas/variants/inpu
 import { getDb, type DbTransactionClient } from "@/app/infra/database/client.server";
 import { databaseDateToDateOnly } from "@/lib/date-only";
 
+import { normalizeTransactionCategory } from "../shared/transaction-category";
 import { buildTransactionFilters, type TransactionFilters } from "../shared/transaction-filters";
 
 type DateRange = {
@@ -89,7 +90,7 @@ export const createTransaction = async (db: DbTransactionClient, data: CreateTra
             description: data.description,
             amount: data.amount,
             type: data.type,
-            category: data.category ?? undefined,
+            category: normalizeTransactionCategory(data),
             transactedAt: data.transactedAt,
             templateId: data.templateId ?? undefined,
         },
@@ -107,7 +108,7 @@ export const createManyTransactions = async (
     const result = await db.transaction.createMany({
         data: data.map((transaction) => ({
             ...transaction,
-            category: transaction.category ?? undefined,
+            category: normalizeTransactionCategory(transaction),
         })),
     });
 
@@ -121,7 +122,7 @@ export const updateTransaction = async (id: string, data: TransactionInputType) 
             description: data.description,
             amount: data.amount,
             type: data.type,
-            category: data.type === "income" ? null : (data.category ?? null),
+            category: normalizeTransactionCategory(data),
             transactedAt: data.transactedAt,
         },
     });

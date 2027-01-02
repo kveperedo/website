@@ -12,6 +12,7 @@ import {
     startOfLocalMonth,
     startOfNextLocalMonth,
 } from "../shared/local-date";
+import { normalizeTransactionCategory } from "../shared/transaction-category";
 import {
     embedTransactionDescriptions,
     normalizeTransactionDescription,
@@ -74,7 +75,7 @@ const rememberTransactions = async (
             .map((transaction) => ({
                 normalizedDescription: normalizeTransactionDescription(transaction.description),
                 type: transaction.type,
-                category: transaction.type === "income" ? null : (transaction.category ?? null),
+                category: normalizeTransactionCategory(transaction),
             }))
             .filter((entry) => entry.normalizedDescription.length > 0);
         if (entries.length === 0) {
@@ -139,7 +140,7 @@ export const updateTransaction = async (id: string, data: TransactionInputType) 
         {
             description: data.description,
             type: data.type,
-            category: data.type === "income" ? null : (data.category ?? null),
+            category: normalizeTransactionCategory(data),
         },
     ]);
 
