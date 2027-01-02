@@ -13,6 +13,7 @@ import { getDb, type DbTransactionClient } from "@/app/infra/database/client.ser
 import { dateOnlyToDatabaseDate, formatLocal, TIME_ZONE, todayDateOnly } from "@/lib/date-only";
 
 import { getCurrentYearMonth, startOfLocalMonth } from "../finance/shared/local-date";
+import { normalizeTransactionCategory } from "../finance/shared/transaction-category";
 
 export type NetCardScenario = "below-pace" | "no-history" | "on-pace" | "over-income";
 
@@ -105,7 +106,7 @@ export type E2EFixtureInput = {
  */
 export async function createE2EFixture(input: E2EFixtureInput, now = new Date()) {
     const today = dateOnlyToDatabaseDate(todayDateOnly(now));
-    const category = input.type === "income" ? null : input.category;
+    const category = normalizeTransactionCategory(input);
 
     return getDb().$transaction(async (db) => {
         const template = input.schedule

@@ -12,12 +12,8 @@ import type { TransactionInputType } from "@/generated/zod/schemas/variants/inpu
 import { withTransaction, type DbTransactionClient } from "@/app/infra/database/client.server";
 import { databaseDateToDateOnly, dateOnlyToDatabaseDate, TIME_ZONE } from "@/lib/date-only";
 
-import {
-    getCurrentMonthRange,
-    getCurrentYearMonth,
-    startOfLocalMonth,
-    startOfNextLocalMonth,
-} from "../shared/local-date";
+import { getCurrentMonthRange, getCurrentYearMonth } from "../shared/local-date";
+import { normalizeTransactionCategory } from "../shared/transaction-category";
 import {
     attachTemplateToTransaction,
     countTransactionsByTemplate,
@@ -148,42 +144,73 @@ export const acknowledgeScheduledTransactionNotices = async (noticeIds: Array<st
     await markScheduledTransactionNoticesAcknowledged(noticeIds);
 };
 
-export const getUpcomingScheduledTransactionTemplates = async (now = new Date()) => {
-    const { monthStart, monthEnd } = getCurrentMonthRange(now);
-    const nextMonthEnd = getCurrentMonthRange(addMonths(now, 1)).monthEnd;
+type EligibleTemplate = {
+    dayOfMonth: number;
+    startDate: Date;
+    endDate: Date | null;
+    maxOccurrences: number | null;
+    _count: { transactions: number };
+    transactions: Array<{ transactedAt: Date }>;
+};
+
+const getEligibleOccurrenceInMonth = <T extends EligibleTemplate>(
+    template: T,
+    monthStart: Date,
+    nowDateOnly: string,
+) => {
+    if (hasReachedMaxOccurrences(template)) {
+        return null;
+    }
+
+    const zoned = toZonedTime(monthStart, TIME_ZONE);
+    const occurrence = getDayInMonth(
+        zoned.getFullYear(),
+        zoned.getMonth() + 1,
+        template.dayOfMonth,
+    );
+    const occurrenceDateOnly = databaseDateToDateOnly(occurrence);
+    const isEligible =
+        isFutureOccurrence(occurrence, nowDateOnly) &&
+        isOccurrenceWithinTemplateRange(occurrence, template.startDate, template.endDate) &&
+        !isRecordedOn(template.transactions, occurrenceDateOnly);
+
+    return isEligible ? { occurrence, template } : null;
+};
+
+const findEarliestEligibleOccurrence = <T extends EligibleTemplate>(
+    template: T,
+    monthStarts: Array<Date>,
+    nowDateOnly: string,
+) => {
+    for (const monthStart of monthStarts) {
+        const eligibleOccurrence = getEligibleOccurrenceInMonth(template, monthStart, nowDateOnly);
+        if (eligibleOccurrence) {
+            return eligibleOccurrence;
+        }
+    }
+
+    return null;
+};
+
+const buildUpcomingTransactions = <
+    T extends EligibleTemplate & { amount: { toNumber: () => number } },
+>(
+    templates: Array<T>,
+    {
+        monthStart,
+        monthEnd,
+        nowDateOnly,
+    }: { monthStart: Date; monthEnd: Date; nowDateOnly: string },
+) => {
     const monthStarts = [monthStart, monthEnd];
-
-    const templates = await findUpcomingTemplates({ monthStart, rangeEnd: nextMonthEnd });
-
-    const nowDateOnly = databaseDateToDateOnly(now);
-
     const upcomingTransactions = templates
         .flatMap((template) => {
-            if (hasReachedMaxOccurrences(template)) {
-                return [];
-            }
-
-            for (const occurrenceMonthStart of monthStarts) {
-                const zoned = toZonedTime(occurrenceMonthStart, TIME_ZONE);
-                const year = zoned.getFullYear();
-                const month = zoned.getMonth() + 1;
-                const occurrence = getDayInMonth(year, month, template.dayOfMonth);
-                const occurrenceDateOnly = databaseDateToDateOnly(occurrence);
-
-                if (
-                    isFutureOccurrence(occurrence, nowDateOnly) &&
-                    isOccurrenceWithinTemplateRange(
-                        occurrence,
-                        template.startDate,
-                        template.endDate,
-                    ) &&
-                    !isRecordedOn(template.transactions, occurrenceDateOnly)
-                ) {
-                    return [{ occurrence, template }];
-                }
-            }
-
-            return [];
+            const eligibleOccurrence = findEarliestEligibleOccurrence(
+                template,
+                monthStarts,
+                nowDateOnly,
+            );
+            return eligibleOccurrence ? [eligibleOccurrence] : [];
         })
         .sort((a, b) => a.occurrence.getTime() - b.occurrence.getTime())
         .slice(0, 3);
@@ -208,37 +235,75 @@ export const getUpcomingScheduledTransactionTemplates = async (now = new Date())
         }));
 };
 
-export const getScheduledExpensesForCurrentMonth = async (now = new Date()) => {
-    const { year, month } = getCurrentYearMonth(now);
-    const monthStart = startOfLocalMonth(year, month);
-    const nextMonthStart = startOfNextLocalMonth(year, month);
-    const nowDateOnly = databaseDateToDateOnly(now);
-
-    const templates = await findExpenseTemplatesInMonth({
-        monthStart,
-        monthEnd: nextMonthStart,
-    });
-
+const summarizeScheduledExpenses = <
+    T extends EligibleTemplate & {
+        type: TransactionType;
+        amount: { toNumber: () => number };
+    },
+>(
+    templates: Array<T>,
+    { monthStart, nowDateOnly }: { monthStart: Date; nowDateOnly: string },
+) => {
     let scheduledExpenses = 0;
     let scheduledCount = 0;
 
     for (const template of templates) {
-        if (hasReachedMaxOccurrences(template)) {
+        if (template.type !== "expense") {
             continue;
         }
-        const occurrence = getDayInMonth(year, month, template.dayOfMonth);
-        const occurrenceDateOnly = databaseDateToDateOnly(occurrence);
-        if (
-            isFutureOccurrence(occurrence, nowDateOnly) &&
-            isOccurrenceWithinTemplateRange(occurrence, template.startDate, template.endDate) &&
-            !isRecordedOn(template.transactions, occurrenceDateOnly)
-        ) {
-            scheduledExpenses += template.amount.toNumber();
-            scheduledCount += 1;
+        const eligibleOccurrence = getEligibleOccurrenceInMonth(template, monthStart, nowDateOnly);
+        if (!eligibleOccurrence) {
+            continue;
         }
+        scheduledExpenses += template.amount.toNumber();
+        scheduledCount += 1;
     }
 
     return { scheduledExpenses, scheduledCount };
+};
+
+export const getUpcomingScheduledTransactionTemplates = async (now = new Date()) => {
+    const { monthStart, monthEnd } = getCurrentMonthRange(now);
+    const nextMonthEnd = getCurrentMonthRange(addMonths(now, 1)).monthEnd;
+    const templates = await findUpcomingTemplates({ monthStart, rangeEnd: nextMonthEnd });
+
+    return buildUpcomingTransactions(templates, {
+        monthStart,
+        monthEnd,
+        nowDateOnly: databaseDateToDateOnly(now),
+    });
+};
+
+export const getScheduledExpensesForCurrentMonth = async (now = new Date()) => {
+    const { monthStart, monthEnd } = getCurrentMonthRange(now);
+    const templates = await findExpenseTemplatesInMonth({
+        monthStart,
+        monthEnd,
+    });
+
+    return summarizeScheduledExpenses(templates, {
+        monthStart,
+        nowDateOnly: databaseDateToDateOnly(now),
+    });
+};
+
+export const getFinanceDashboardScheduledProjections = async (now = new Date()) => {
+    const { monthStart, monthEnd } = getCurrentMonthRange(now);
+    const nextMonthEnd = getCurrentMonthRange(addMonths(now, 1)).monthEnd;
+    const templates = await findUpcomingTemplates({ monthStart, rangeEnd: nextMonthEnd });
+    const nowDateOnly = databaseDateToDateOnly(now);
+
+    return {
+        upcomingTransactions: buildUpcomingTransactions(templates, {
+            monthStart,
+            monthEnd,
+            nowDateOnly,
+        }),
+        scheduledProjection: summarizeScheduledExpenses(templates, {
+            monthStart,
+            nowDateOnly,
+        }),
+    };
 };
 
 export const createScheduledTransaction = async (
@@ -247,20 +312,21 @@ export const createScheduledTransaction = async (
     schedule: ScheduledTransactionInput,
 ) => {
     const endDate = schedule.endDate ? dateOnlyToDatabaseDate(schedule.endDate) : undefined;
+    const category = normalizeTransactionCategory(data);
 
     try {
         const template = await createTemplate(db, {
             description: data.description,
             amount: data.amount,
             type: data.type,
-            category: (data.category as TransactionCategory) ?? undefined,
+            category,
             dayOfMonth: schedule.dayOfMonth,
             startDate: data.transactedAt,
             endDate,
             maxOccurrences: schedule.maxOccurrences ?? undefined,
             status: "active",
         });
-        return await createTransaction(db, { ...data, templateId: template.id });
+        return await createTransaction(db, { ...data, category, templateId: template.id });
     } catch (err) {
         console.error(err);
         throw new Error("Failed to create scheduled transaction.");
@@ -290,7 +356,7 @@ export const createScheduledTransactionTemplate = async (
                 description: transaction.description,
                 amount: transaction.amount,
                 type: transaction.type,
-                category: transaction.category ?? undefined,
+                category: normalizeTransactionCategory(transaction),
                 dayOfMonth: schedule.dayOfMonth,
                 startDate: transaction.transactedAt,
                 endDate,
@@ -385,7 +451,7 @@ export const updateScheduledTransactionTemplate = async (
             description: data.description,
             amount: data.amount,
             type: data.type,
-            category: data.type === "income" ? null : (data.category ?? null),
+            category: normalizeTransactionCategory(data),
             startDate,
             dayOfMonth: data.dayOfMonth,
             endDate,
@@ -413,7 +479,7 @@ export const createStandaloneScheduledTransactionTemplate = async (
             description: data.description,
             amount: data.amount,
             type: data.type,
-            category: data.type === "income" ? null : (data.category ?? null),
+            category: normalizeTransactionCategory(data),
             startDate,
             dayOfMonth: data.dayOfMonth,
             endDate,
@@ -500,7 +566,7 @@ export const generateScheduledTransactions = async (date: Date) => {
                     description: template.description,
                     amount: template.amount.toNumber(),
                     type: template.type,
-                    category: template.category,
+                    category: normalizeTransactionCategory(template),
                     transactedAt: scheduledAt,
                     templateId: template.id,
                 });

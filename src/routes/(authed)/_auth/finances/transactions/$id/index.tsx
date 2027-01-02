@@ -16,6 +16,7 @@ import { TransactionCategorySchema } from "@/generated/zod/schemas/enums/Transac
 import { TransactionTypeSchema } from "@/generated/zod/schemas/enums/TransactionType.schema";
 import { useMediaQuery } from "@/lib/use-media-query";
 
+import { normalizeTransactionSearch } from "../../-common/transaction-search";
 import {
     EditTransactionForm,
     FORM_ID,
@@ -31,7 +32,7 @@ const searchSchema = z.object({
 });
 
 export const Route = createFileRoute("/(authed)/_auth/finances/transactions/$id/")({
-    validateSearch: searchSchema,
+    validateSearch: (search) => normalizeTransactionSearch(searchSchema.parse(search)),
     loader: async ({ params }) => {
         const transaction = await getTransactionByIdFn({ data: params.id });
 
@@ -65,7 +66,7 @@ function RouteComponent() {
     const navigateBackToList = () =>
         router.navigate({
             to: "/finances/transactions",
-            search: (current) => ({ ...current }),
+            search: (current) => normalizeTransactionSearch(current),
         });
 
     const handleBack = () => {

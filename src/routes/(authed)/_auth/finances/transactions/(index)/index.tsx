@@ -1,6 +1,6 @@
 import { MagnifyingGlassIcon, PlusIcon } from "@phosphor-icons/react";
-import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { createFileRoute, useLocation, useRouter } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 
 import { getMonthlySummaryByMonthFn } from "@/app/finance/analytics/analytics.functions";
@@ -22,6 +22,10 @@ import { SummaryCard } from "@/routes/(authed)/_auth/finances/-common/components
 import { TransactionList } from "@/routes/(authed)/_auth/finances/-common/components/transaction-list";
 
 import { FinanceFooter } from "../../-common/components/finance-footer";
+import {
+    normalizeTransactionFilters,
+    normalizeTransactionSearch,
+} from "../../-common/transaction-search";
 import { MonthNavigation } from "./-common/components/month-navigation";
 import { TransactionFilters } from "./-common/components/transaction-filters";
 import { TransactionSearch } from "./-common/components/transaction-search";
@@ -36,14 +40,8 @@ const searchSchema = z.object({
 });
 
 export const Route = createFileRoute("/(authed)/_auth/finances/transactions/(index)/")({
-    validateSearch: searchSchema,
-    loaderDeps: ({ search: { year, month, q, type, categories } }) => ({
-        year,
-        month,
-        q,
-        type,
-        categories,
-    }),
+    validateSearch: (search) => normalizeTransactionSearch(searchSchema.parse(search)),
+    loaderDeps: ({ search }) => normalizeTransactionSearch(search),
     loader: async ({ deps }) => {
         const { year: currentYear, month: currentMonth } = getCurrentYearMonth();
         const year = deps.year ?? currentYear;
@@ -51,9 +49,11 @@ export const Route = createFileRoute("/(authed)/_auth/finances/transactions/(ind
         const monthQuery = {
             year,
             month,
-            q: deps.q || undefined,
-            type: deps.type,
-            categories: deps.type === "income" ? undefined : deps.categories,
+            ...normalizeTransactionFilters({
+                q: deps.q,
+                type: deps.type,
+                categories: deps.categories,
+            }),
         };
         const [transactions, summary] = await Promise.all([
             getTransactionsByMonthFn({ data: monthQuery }),
@@ -76,10 +76,24 @@ function RouteComponent() {
     const { transactions, summary, monthLabel, year, month } = Route.useLoaderData();
     const search = Route.useSearch();
     const router = useRouter();
-    const selectedCategories = search.categories ?? [];
+    const location = useLocation();
+    const selectedCategories = search.type === "income" ? [] : (search.categories ?? []);
     const navigateTransactionFilters = useTransactionFilterNavigation();
     const [isSearchOpen, setIsSearchOpen] = useState(Boolean(search.q));
     const searchButtonRef = useRef<HTMLButtonElement>(null);
+    const hasIncomeCategoriesInUrl =
+        search.type === "income" && new URLSearchParams(location.searchStr).has("categories");
+
+    useEffect(() => {
+        if (!hasIncomeCategoriesInUrl) {
+            return;
+        }
+        void router.navigate({
+            to: "/finances/transactions",
+            search: (current) => normalizeTransactionSearch(current),
+            replace: true,
+        });
+    }, [hasIncomeCategoriesInUrl, router]);
 
     const closeSearch = () => {
         setIsSearchOpen(false);
@@ -234,12 +248,14 @@ function RouteComponent() {
                                     Filters
                                 </p>
                                 <TransactionSearch />
-                                <CategoryToggles
-                                    selectedCategories={selectedCategories}
-                                    onSelectionChange={(categories) =>
-                                        navigateTransactionFilters({ categories })
-                                    }
-                                />
+                                {search.type !== "income" && (
+                                    <CategoryToggles
+                                        selectedCategories={selectedCategories}
+                                        onSelectionChange={(categories) =>
+                                            navigateTransactionFilters({ categories })
+                                        }
+                                    />
+                                )}
                             </Card>
                         </aside>
                     )}

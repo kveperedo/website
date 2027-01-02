@@ -4,6 +4,8 @@ import type { TransactionCategory, TransactionType } from "@/generated/prisma/en
 import { embedTexts } from "@/app/ai/ai.service.server";
 import { getDb } from "@/app/infra/database/client.server";
 
+import { normalizeTransactionCategory } from "../shared/transaction-category";
+
 /** Cosine distance below which a memory is auto-applied (≈ similarity > 0.85). */
 export const MEMORY_MATCH_MAX_DISTANCE = 0.15;
 
@@ -110,9 +112,15 @@ export const upsertTransactionMemories = async (
         return;
     }
     const db = getDb();
+    const categorizedEntries = entries.map((entry) => ({
+        ...entry,
+        category: normalizeTransactionCategory(entry),
+    }));
     // Dedupe by description so concurrent upserts can't race on the same key.
     const unique = [
-        ...new Map(entries.map((entry) => [entry.normalizedDescription, entry])).values(),
+        ...new Map(
+            categorizedEntries.map((entry) => [entry.normalizedDescription, entry]),
+        ).values(),
     ];
     await Promise.all(
         unique.map(

@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 
 import { Route } from "../..";
+import { normalizeTransactionSearch } from "../../../../-common/transaction-search";
 
 export const DeleteTransactionButton = () => {
     const { transaction } = Route.useLoaderData();
@@ -30,11 +31,11 @@ export const DeleteTransactionButton = () => {
         setIsDeleting(true);
         try {
             await deleteTransaction({ data: transaction.id });
-            await router.invalidate({ sync: true });
             await router.navigate({
                 to: "/finances/transactions",
-                search: (current) => ({ ...current }),
+                search: (current) => normalizeTransactionSearch(current),
             });
+            await router.invalidate({ sync: true });
         } catch {
             toast.error("Could not delete the transaction. Please try again.");
         } finally {

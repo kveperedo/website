@@ -178,4 +178,32 @@ describe("incrementTransactionMemoryUseCount and upsertTransactionMemories", () 
         ]);
         expect(executeRaw).toHaveBeenCalledTimes(2);
     });
+
+    it("writes income memories without a category and preserves expense categories", async () => {
+        const executeRaw = vi.fn().mockResolvedValue(1);
+        mockDb({ $executeRaw: executeRaw });
+
+        await upsertTransactionMemories([
+            {
+                normalizedDescription: "salary",
+                embedding: [0.1],
+                type: "income",
+                category: "food_drinks",
+            },
+            {
+                normalizedDescription: "starbucks",
+                embedding: [0.2],
+                type: "expense",
+                category: "food_drinks",
+            },
+        ]);
+
+        expect(executeRaw.mock.calls[0]!.slice(1, 5)).toEqual(["salary", "[0.1]", "income", null]);
+        expect(executeRaw.mock.calls[1]!.slice(1, 5)).toEqual([
+            "starbucks",
+            "[0.2]",
+            "expense",
+            "food_drinks",
+        ]);
+    });
 });

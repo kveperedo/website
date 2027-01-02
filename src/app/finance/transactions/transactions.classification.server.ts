@@ -9,6 +9,7 @@ import { TransactionCategory } from "@/generated/prisma/enums";
 
 import type { TransactionClassification, TransactionToClassify } from "./transactions.types";
 
+import { normalizeTransactionCategory } from "../shared/transaction-category";
 import {
     embedTransactionDescriptions,
     findClosestTransactionMemories,
@@ -86,7 +87,10 @@ const classifyWithDecisionModel = async (
 
         const type = answers.type.noul >= INCOME_PROBABILITY_THRESHOLD ? "income" : "expense";
 
-        return { type, category: type === "income" ? null : answers.category.choice };
+        return {
+            type,
+            category: normalizeTransactionCategory({ type, category: answers.category.choice }),
+        };
     } catch (err) {
         console.error("Decision model classification failed:", err);
         return fallbackClassification();
@@ -106,7 +110,10 @@ export const classifyTransactions = async (
     );
 
     const applyMemory = (index: number, memory: { id: string } & TransactionClassification) => {
-        classifications[index] = { type: memory.type, category: memory.category };
+        classifications[index] = {
+            type: memory.type,
+            category: normalizeTransactionCategory(memory),
+        };
         void incrementTransactionMemoryUseCount(memory.id).catch((err) => {
             console.error("Transaction memory touch failed:", err);
         });

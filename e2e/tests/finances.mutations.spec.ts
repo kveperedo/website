@@ -221,6 +221,31 @@ test.describe("transaction mutations", () => {
         }
     });
 
+    test("deleting from a direct income edit link returns to a canonical list URL", async ({
+        page,
+    }) => {
+        const description = `Delete income ${Date.now()}`;
+        const id = await createTransactionFixture(page, description, { type: "income" });
+
+        try {
+            await gotoAndWaitForHydration(
+                page,
+                `/finances/transactions/${id}?type=income&categories=%5B%22food_drinks%22%5D`,
+            );
+            await expect(page).toHaveURL(new RegExp(`/finances/transactions/${id}`));
+
+            await page.getByRole("button", { name: "Delete Transaction" }).click();
+            await page.getByRole("button", { name: "Delete", exact: true }).click();
+
+            await expect(page).toHaveURL(/\/finances\/transactions(\?|$)/);
+            await expect(page).toHaveURL(/type=income/);
+            await expect(page).not.toHaveURL(/categories=/);
+            await expect(page.locator(`[data-transaction-id="${id}"]`)).toHaveCount(0);
+        } finally {
+            await deleteFixtures(page, description);
+        }
+    });
+
     test("delete confirmation dialog opens and Cancel dismisses it", async ({ page }) => {
         const description = "Tea 20";
 

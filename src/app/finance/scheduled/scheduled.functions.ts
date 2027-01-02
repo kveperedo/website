@@ -15,6 +15,7 @@ import {
     archiveScheduledTransactionTemplate,
     createStandaloneScheduledTransactionTemplate,
     getArchivedScheduledTransactionTemplates,
+    getFinanceDashboardScheduledProjections,
     getScheduledTransactionNotices,
     getScheduledExpensesForCurrentMonth,
     getScheduledTransactionTemplateById,
@@ -89,6 +90,10 @@ export const updateScheduledTransactionTemplateFn = createServerFn({ method: "PO
 export const getScheduledExpensesForCurrentMonthFn = createServerFn()
     .middleware([authMiddleware])
     .handler(async () => getScheduledExpensesForCurrentMonth(await getRequestTime()));
+
+export const getFinanceDashboardScheduledProjectionsFn = createServerFn()
+    .middleware([authMiddleware])
+    .handler(async () => getFinanceDashboardScheduledProjections(await getRequestTime()));
 
 export const createStandaloneScheduledTemplateFn = createServerFn({ method: "POST" })
     .middleware([authMiddleware, createRateLimitMiddleware()])
