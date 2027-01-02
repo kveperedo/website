@@ -4,9 +4,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { getFinanceDashboardFn } from "@/app/finance/analytics/analytics.functions";
 import { getFinancePreferencesFn } from "@/app/finance/preferences/preferences.functions";
 import {
+    getFinanceDashboardScheduledProjectionsFn,
     getScheduledTransactionNoticesFn,
-    getScheduledExpensesForCurrentMonthFn,
-    getUpcomingScheduledTransactionTemplatesFn,
 } from "@/app/finance/scheduled/scheduled.functions";
 import { getRecentTransactionsFn } from "@/app/finance/transactions/transactions.functions";
 import { AppContainer } from "@/components/app-container";
@@ -34,25 +33,23 @@ export const Route = createFileRoute("/(authed)/_auth/finances/(index)/")({
         const [
             financeDashboard,
             transactions,
-            upcomingTransactions,
             financePreferences,
-            scheduledProjection,
+            scheduledProjections,
             pendingScheduledTransactions,
         ] = await Promise.all([
             getFinanceDashboardFn(),
             getRecentTransactionsFn(),
-            getUpcomingScheduledTransactionTemplatesFn(),
             getFinancePreferencesFn(),
-            getScheduledExpensesForCurrentMonthFn(),
+            getFinanceDashboardScheduledProjectionsFn(),
             getScheduledTransactionNoticesFn(),
         ]);
         const monthLabel = financeDashboard.history.current.label;
         return {
             transactions,
             financeDashboard,
-            upcomingTransactions,
+            upcomingTransactions: scheduledProjections.upcomingTransactions,
             categoryTrendsVisibleCategories: financePreferences.categoryTrendsVisibleCategories,
-            scheduledProjection,
+            scheduledProjection: scheduledProjections.scheduledProjection,
             hideSummaryCardAmounts: financePreferences.hideSummaryCardAmounts,
             pendingScheduledTransactions,
             monthLabel,
