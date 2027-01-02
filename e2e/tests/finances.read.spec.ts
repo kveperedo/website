@@ -4,9 +4,12 @@ import { formatInTimeZone, fromZonedTime } from "date-fns-tz";
 import path from "node:path";
 
 import { formatCurrency } from "../../src/lib/currency";
-import { gotoAndWaitForHydration } from "../helpers/auth";
+import { gotoAndWaitForHydration, waitForHydration } from "../helpers/auth";
 import { seedDatabase } from "../helpers/database";
 import { openNewTransaction } from "../helpers/transactions";
+
+const INCOME_WITH_FOOD_CATEGORY_URL =
+    "/finances/transactions?type=income&categories=%5B%22food_drinks%22%5D";
 
 const TIME_ZONE = "Asia/Manila";
 
@@ -243,6 +246,118 @@ test.describe("transactions", () => {
         await expect(page.getByRole("row", { name: /Salary/ })).toHaveCount(0);
     });
 
+    test("switching from filtered expenses to income clears and hides category filters", async ({
+        page,
+    }) => {
+        await gotoAndWaitForHydration(page, "/finances/transactions");
+
+        await page.getByRole("tab", { name: "Expenses", exact: true }).click();
+        await expect(page).toHaveURL(/type=expense/);
+        await page.getByRole("button", { name: "Food & Drinks" }).click();
+        await expect(page).toHaveURL(/categories=/);
+        await expect(page.getByRole("row", { name: /Client dinner/ })).toBeVisible();
+        await expect(page.getByRole("row", { name: /Groceries run/ })).toHaveCount(0);
+
+        await page.getByRole("tab", { name: "Income", exact: true }).click();
+        await expect(page).toHaveURL(/type=income/);
+        await expect(page).not.toHaveURL(/categories=/);
+        await expect(page.getByRole("row", { name: /Salary/ })).toBeVisible();
+        await expect(page.getByRole("row", { name: /Client dinner/ })).toHaveCount(0);
+        await expect(page.getByRole("group", { name: "Categories" })).toHaveCount(0);
+        const summary = page.getByTestId("transaction-summary");
+        await expect(summary.getByTestId("transaction-summary-income")).toHaveText("₱45,000.00");
+        await expect(summary.getByTestId("transaction-summary-expenses")).toHaveText("₱0.00");
+    });
+
+    test("direct income link drops and hides category filters across reloads", async ({ page }) => {
+        await gotoAndWaitForHydration(page, INCOME_WITH_FOOD_CATEGORY_URL);
+        await expect(page).toHaveURL(/type=income/);
+        await expect(page).not.toHaveURL(/categories=/);
+        await expect(page.getByRole("row", { name: /Salary/ })).toBeVisible();
+        await expect(page.getByRole("row", { name: /Client dinner/ })).toHaveCount(0);
+        await expect(page.getByRole("group", { name: "Categories" })).toHaveCount(0);
+
+        await page.reload();
+        await waitForHydration(page);
+        await expect(page).not.toHaveURL(/categories=/);
+        await expect(page.getByRole("row", { name: /Salary/ })).toBeVisible();
+    });
+
+    test("income edit return keeps canonical filters on desktop", async ({ page }) => {
+        await gotoAndWaitForHydration(page, "/finances/transactions");
+        await page.getByRole("tab", { name: "Income", exact: true }).click();
+        await expect(page).toHaveURL(/type=income/);
+        await expect(page).not.toHaveURL(/categories=/);
+        const listUrl = page.url();
+
+        await page.getByRole("row", { name: /Salary/ }).click();
+        await expect(page).toHaveURL(/\/finances\/transactions\/.+/);
+        await expect(page).not.toHaveURL(/categories=/);
+        await page.getByRole("button", { name: "Cancel" }).click();
+        await expect(page).toHaveURL(listUrl);
+        await expect(page).not.toHaveURL(/categories=/);
+
+        await page.getByRole("row", { name: /Salary/ }).click();
+        await expect(page).toHaveURL(/\/finances\/transactions\/.+/);
+        await page.getByRole("button", { name: "Save Changes" }).click();
+        await expect(page).toHaveURL(listUrl);
+        await expect(page).not.toHaveURL(/categories=/);
+    });
+
+    test("switching from Expenses to All clears the type filter and restores all results", async ({
+        page,
+    }) => {
+        await gotoAndWaitForHydration(page, "/finances/transactions");
+        await page.getByRole("tab", { name: "Expenses", exact: true }).click();
+        await expect(page).toHaveURL(/type=expense/);
+        await expect(page.getByRole("row", { name: /Salary/ })).toHaveCount(0);
+
+        await page.getByRole("tab", { name: "All", exact: true }).click();
+        await expect(page).not.toHaveURL(/type=/);
+        await expect(page.getByRole("row", { name: /Salary/ })).toBeVisible();
+        await expect(page.getByRole("row", { name: /Client dinner/ })).toBeVisible();
+    });
+
+    test("deselecting the last category clears the filter and restores expense results", async ({
+        page,
+    }) => {
+        await gotoAndWaitForHydration(page, "/finances/transactions");
+        await page.getByRole("tab", { name: "Expenses", exact: true }).click();
+        await page.getByRole("button", { name: "Food & Drinks" }).click();
+        await expect(page).toHaveURL(/categories=/);
+        await expect(page.getByRole("row", { name: /Client dinner/ })).toBeVisible();
+        await expect(page.getByRole("row", { name: /Groceries run/ })).toHaveCount(0);
+
+        await page.getByRole("button", { name: "Food & Drinks" }).click();
+        await expect(page).not.toHaveURL(/categories=/);
+        await expect(page.getByRole("row", { name: /Client dinner/ })).toBeVisible();
+        await expect(page.getByRole("row", { name: /Groceries run/ })).toBeVisible();
+    });
+
+    test("expense category filters update both the list and summary", async ({ page }) => {
+        await gotoAndWaitForHydration(page, "/finances/transactions");
+
+        await page.getByRole("tab", { name: "Expenses", exact: true }).click();
+        await page.getByRole("button", { name: "Food & Drinks" }).click();
+        await expect(page).toHaveURL(/categories=/);
+
+        const summary = page.getByTestId("transaction-summary");
+        await expect(page.getByRole("row", { name: /Client dinner/ })).toBeVisible();
+        await expect(page.getByRole("row", { name: /Groceries run/ })).toHaveCount(0);
+        await expect(summary.getByTestId("transaction-summary-expenses")).toHaveText("₱850.00");
+        await expect(summary.getByTestId("transaction-summary-income")).toHaveText("₱0.00");
+
+        await page.reload();
+        await waitForHydration(page);
+        await expect(page.getByRole("button", { name: "Food & Drinks" })).toHaveAttribute(
+            "aria-pressed",
+            "true",
+        );
+        await expect(
+            page.getByTestId("transaction-summary").getByTestId("transaction-summary-expenses"),
+        ).toHaveText("₱850.00");
+    });
+
     test("Cancel returns to the filtered transaction list", async ({ page }) => {
         await gotoAndWaitForHydration(page, "/finances/transactions");
 
@@ -384,6 +499,82 @@ test.describe("mobile finance layout", () => {
         await expect(scheduledLink).toBeInViewport();
         await scheduledLink.click();
         await expect(page).toHaveURL(/\/finances\/scheduled$/);
+    });
+
+    test("compact income tab clears a category filter from expenses", async ({ page }) => {
+        await gotoAndWaitForHydration(page, "/finances/transactions");
+        await page.getByRole("tab", { name: "Expenses", exact: true }).click();
+        await expect(page).toHaveURL(/type=expense/);
+
+        await page.getByRole("button", { name: "Categories" }).click();
+        await page.getByRole("menuitemcheckbox", { name: "Food & Drinks" }).click();
+        await expect(page).toHaveURL(/categories=/);
+        await page.keyboard.press("Escape");
+
+        await page.getByRole("tab", { name: "Income", exact: true }).click();
+        await expect(page).toHaveURL(/type=income/);
+        await expect(page).not.toHaveURL(/categories=/);
+        await expect(page.getByRole("row", { name: /Salary/ })).toBeVisible();
+        await expect(page.getByRole("row", { name: /Client dinner/ })).toHaveCount(0);
+        await expect(page.getByRole("button", { name: "Categories" })).toHaveCount(0);
+    });
+
+    test("compact Expenses to All clears the type filter and restores all results", async ({
+        page,
+    }) => {
+        await gotoAndWaitForHydration(page, "/finances/transactions");
+        await page.getByRole("tab", { name: "Expenses", exact: true }).click();
+        await expect(page).toHaveURL(/type=expense/);
+        await expect(page.getByRole("row", { name: /Salary/ })).toHaveCount(0);
+
+        await page.getByRole("tab", { name: "All", exact: true }).click();
+        await expect(page).not.toHaveURL(/type=/);
+        await expect(page.getByRole("row", { name: /Salary/ })).toBeVisible();
+        await expect(page.getByRole("row", { name: /Client dinner/ })).toBeVisible();
+    });
+
+    test("compact deselecting the last category clears the filter and restores results", async ({
+        page,
+    }) => {
+        await gotoAndWaitForHydration(page, "/finances/transactions");
+        await page.getByRole("tab", { name: "Expenses", exact: true }).click();
+        await page.getByRole("button", { name: "Categories" }).click();
+        await page.getByRole("menuitemcheckbox", { name: "Food & Drinks" }).click();
+        await expect(page).toHaveURL(/categories=/);
+        await page.keyboard.press("Escape");
+        await expect(page.getByRole("row", { name: /Client dinner/ })).toBeVisible();
+        await expect(page.getByRole("row", { name: /Groceries run/ })).toHaveCount(0);
+
+        await page.getByRole("button", { name: "Categories" }).click();
+        await page.getByRole("menuitemcheckbox", { name: "Food & Drinks" }).click();
+        await expect(page).not.toHaveURL(/categories=/);
+        await page.keyboard.press("Escape");
+        await expect(page.getByRole("row", { name: /Client dinner/ })).toBeVisible();
+        await expect(page.getByRole("row", { name: /Groceries run/ })).toBeVisible();
+    });
+
+    test("compact income direct link canonicalizes and keeps edit return clean", async ({
+        page,
+    }) => {
+        await gotoAndWaitForHydration(page, INCOME_WITH_FOOD_CATEGORY_URL);
+        await expect(page).toHaveURL(/type=income/);
+        await expect(page).not.toHaveURL(/categories=/);
+        await expect(page.getByRole("row", { name: /Salary/ })).toBeVisible();
+        await expect(page.getByRole("row", { name: /Client dinner/ })).toHaveCount(0);
+        await expect(page.getByRole("button", { name: "Categories" })).toHaveCount(0);
+
+        await page.reload();
+        await waitForHydration(page);
+        await expect(page).not.toHaveURL(/categories=/);
+        await expect(page.getByRole("row", { name: /Salary/ })).toBeVisible();
+
+        await page.getByRole("row", { name: /Salary/ }).click();
+        await expect(page).toHaveURL(/\/finances\/transactions\/.+/);
+        await expect(page).not.toHaveURL(/categories=/);
+        await page.getByRole("button", { name: "Cancel" }).click();
+        await expect(page).toHaveURL(/type=income/);
+        await expect(page).not.toHaveURL(/categories=/);
+        await expect(page.getByRole("row", { name: /Salary/ })).toBeVisible();
     });
 
     test("editor footer actions remain reachable after scrolling", async ({ page }) => {

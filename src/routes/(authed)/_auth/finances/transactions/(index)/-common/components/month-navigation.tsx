@@ -5,6 +5,7 @@ import { TanstackLinkButton } from "@/components/ui/button";
 import { formatLocal } from "@/lib/date-only";
 
 import { Route } from "../..";
+import { normalizeTransactionFilters } from "../../../../-common/transaction-search";
 
 export function MonthNavigation() {
     const { year, month } = Route.useLoaderData();
@@ -15,9 +16,11 @@ export function MonthNavigation() {
     const transactionSearch = {
         year,
         month,
-        q: search.q || undefined,
-        type: search.type,
-        categories: search.categories?.length ? search.categories : undefined,
+        ...normalizeTransactionFilters({
+            q: search.q,
+            type: search.type,
+            categories: search.categories,
+        }),
     };
 
     return (

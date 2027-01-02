@@ -3,6 +3,7 @@ import { useRouter } from "@tanstack/react-router";
 import type { TransactionCategory, TransactionType } from "@/generated/prisma/enums";
 
 import { Route } from "..";
+import { normalizeTransactionSearch } from "../../../-common/transaction-search";
 
 export function useTransactionFilterNavigation() {
     const { year, month } = Route.useLoaderData();
@@ -21,13 +22,13 @@ export function useTransactionFilterNavigation() {
                 const categories =
                     ("categories" in next ? next.categories : current.categories) ?? [];
 
-                return {
+                return normalizeTransactionSearch({
                     ...current,
                     year: current.year ?? year,
                     month: current.month ?? month,
                     type,
-                    categories: categories.length ? categories : undefined,
-                };
+                    categories: type === "income" ? undefined : categories,
+                });
             },
         });
     };

@@ -55,6 +55,10 @@ const PROJECTS_BY_PATH: Array<[string, Array<string>]> = [
     ["src/app/applications/", ["applications"]],
     ["src/routes/(authed)/_auth/finances/scheduled/", SCHEDULED],
     ["src/app/finance/scheduled/", SCHEDULED],
+    [
+        "src/routes/(authed)/_auth/finances/transactions/(index)/",
+        ["finance.read", "finance.mutations"],
+    ],
     ["src/routes/(authed)/_auth/finances/transactions/", ["finance.mutations"]],
     ["src/app/finance/transactions/", ["finance.mutations"]],
     ["src/app/ai/", ["finance.mutations"]],

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 import { Route } from "../..";
+import { normalizeTransactionSearch } from "../../../../-common/transaction-search";
 
 const SEARCH_DEBOUNCE_MS = 250;
 
@@ -31,12 +32,13 @@ export function TransactionSearch({
         submittedQueryRef.current = q;
         void router.navigate({
             to: "/finances/transactions",
-            search: (current) => ({
-                ...current,
-                year: current.year ?? year,
-                month: current.month ?? month,
-                q,
-            }),
+            search: (current) =>
+                normalizeTransactionSearch({
+                    ...current,
+                    year: current.year ?? year,
+                    month: current.month ?? month,
+                    q,
+                }),
             replace: true,
         });
     }, SEARCH_DEBOUNCE_MS);
@@ -94,12 +96,13 @@ export function TransactionSearch({
                         onClose?.();
                         void router.navigate({
                             to: "/finances/transactions",
-                            search: (current) => ({
-                                ...current,
-                                year: current.year ?? year,
-                                month: current.month ?? month,
-                                q: undefined,
-                            }),
+                            search: (current) =>
+                                normalizeTransactionSearch({
+                                    ...current,
+                                    year: current.year ?? year,
+                                    month: current.month ?? month,
+                                    q: undefined,
+                                }),
                             replace: true,
                         });
                     }}
